@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:client/features/events/features/event_page/presentation/event_tabs_model.dart';
 import 'package:client/app.dart';
 import 'package:client/core/utils/firestore_utils.dart';
 import 'package:client/services.dart';
@@ -20,13 +19,10 @@ In agenda creation - last word disappears if the title is too long.  Try this on
 class UserSubmittedAgendaProvider with ChangeNotifier {
   /// Path to the parent document for these user submitted agenda items.
   final String parentPath;
-  final EventTabsControllerState eventTabsControllerState;
-
   final newSubmissionController = TextEditingController();
 
   UserSubmittedAgendaProvider({
     required this.parentPath,
-    required this.eventTabsControllerState,
   });
 
   String get newSubmissionContent => newSubmissionController.text;
@@ -65,21 +61,10 @@ class UserSubmittedAgendaProvider with ChangeNotifier {
       _suggestedAgendaItemsStreamSubscription =
           _suggestedAgendaItems!.stream.listen(_onSuggestedAgendaItemsUpdate);
     }
-
-    eventTabsControllerState.selectedTabController
-        .addListener(_checkClearUnread);
-  }
-
-  void _checkClearUnread() {
-    if (eventTabsControllerState.isSuggestedAgendaItemsTab()) {
-      _markAllSuggestionsRead();
-    }
   }
 
   @override
   void dispose() {
-    eventTabsControllerState.selectedTabController
-        .removeListener(_checkClearUnread);
     _suggestedAgendaItemsStreamSubscription?.cancel();
     _suggestedAgendaItems?.dispose();
     super.dispose();
@@ -93,8 +78,7 @@ class UserSubmittedAgendaProvider with ChangeNotifier {
   void _onSuggestedAgendaItemsUpdate(
     List<SuggestedAgendaItem> suggestedAgendaItems,
   ) {
-    if (_previousSuggestedAgendaItems == null ||
-        (eventTabsControllerState.isSuggestedAgendaItemsTab())) {
+    if (_previousSuggestedAgendaItems == null) {
       _markAllSuggestionsRead();
     }
 

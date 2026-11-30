@@ -10,8 +10,6 @@ import 'package:client/features/events/features/event_page/data/providers/event_
 import 'package:client/features/events/features/event_page/presentation/widgets/event_tabs.dart';
 import 'package:client/features/events/features/event_page/presentation/event_tabs_model.dart';
 import 'package:client/features/events/features/live_meeting/data/providers/live_meeting_provider.dart';
-import 'package:client/features/events/features/live_meeting/features/meeting_agenda/presentation/widgets/user_submitted_agenda.dart';
-import 'package:client/features/events/features/live_meeting/features/meeting_agenda/data/providers/user_submitted_agenda_provider.dart';
 import 'package:client/features/events/features/event_page/presentation/widgets/add_more_button.dart';
 import 'package:client/features/events/features/event_page/presentation/widgets/event_message_widget.dart';
 import 'package:client/features/events/features/event_page/presentation/views/pre_post_card_widget_page.dart';
@@ -90,13 +88,6 @@ class _EventTabsDefinitionState extends State<EventTabsDefinition> {
           CustomTabAndContent(
             tab: 'Agenda',
             content: (context) => _buildAgendaSection(context),
-          ),
-        if (eventTabsModel.enableUserSubmittedAgenda)
-          CustomTabAndContent(
-            tab: 'Suggest',
-            content: (_) => _buildSuggestSection(context),
-            unreadCount: Provider.of<UserSubmittedAgendaProvider>(context)
-                .numUnreadSuggestions,
           ),
         if (eventTabsModel.enableChat)
           CustomTabAndContent(
@@ -431,21 +422,6 @@ class _EventTabsDefinitionState extends State<EventTabsDefinition> {
       ),
     );
   }
-
-  Widget _buildSuggestSection(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          margin: const EdgeInsets.only(bottom: 10),
-          constraints: BoxConstraints(
-            maxHeight: constraints.hasBoundedHeight
-                ? constraints.maxHeight
-                : responsiveLayoutService.isMobile(context)
-                    ? 400
-                    : MediaQuery.of(context).size.height - 300,
-          ),
-          child: UserSubmittedAgenda(),
-        ),
-      );
 
   Widget _buildAgendaSection(BuildContext context) => SingleChildScrollView(
         controller: ScrollController(),
