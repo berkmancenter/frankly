@@ -1242,7 +1242,7 @@
   "settingHelperFloatingChat": "在活动期间于屏幕底部以气泡形式显示临时聊天通知。",
   "settingHelperMemberEvents": "允许社区成员使用您社区的模板创建和组织活动。",
   "settingHelperMemberTemplates": "允许成员在您的社区内创建和保存可重复使用的活动模板。",
-  "settingHelperRecord": "捕获活动视频，管理员可于稍后下载。（目前限于有主持人活动的主要会议室录制；小组讨论室录制即将推出。）",
+  "settingHelperRecord": "捕获活动视频，管理员可于稍后下载。包括主会议室和分组讨论室的录制内容。",
   "settingHelperRequireMembershipApproval": "所有会员申请都必须经过社区管理员审核和批准才能获得访问权限。活动参与将仅限于会员。",
   "settingHelperTalkTimer": "向参与者显示发言时间指示器，并提供细微提醒以鼓励平衡讨论。",
   "settingRequireApprovalForNewMembers": "新成员需要审批",

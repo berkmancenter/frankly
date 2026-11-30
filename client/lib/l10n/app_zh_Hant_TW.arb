@@ -1238,7 +1238,7 @@
   "settingHelperFloatingChat": "在活動期間於螢幕底部以氣泡形式顯示臨時聊天通知。",
   "settingHelperMemberEvents": "允許社群成員使用您社群的模板創建和組織活動。",
   "settingHelperMemberTemplates": "允許成員在您的社群內創建和保存可重複使用的活動模板。",
-  "settingHelperRecord": "擷取活動影片，管理員可於稍後下載。（目前限於有主持人活動的主要會議室錄影；小組討論室錄影即將推出。）",
+  "settingHelperRecord": "擷取活動影片，管理員可於稍後下載。包含主會議室及分組討論室的錄影。",
   "settingHelperRequireMembershipApproval": "所有會員申請都必須經過社群管理員審核和批准才能獲得存取權限。活動參與將僅限於會員。",
   "settingHelperTalkTimer": "向參與者顯示發言時間指示器，並提供細微提醒以鼓勵平衡討論。",
   "settingRequireApprovalForNewMembers": "新成員需要審核批准",
