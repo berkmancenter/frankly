@@ -6,7 +6,6 @@ import 'package:client/core/utils/navigation_utils.dart';
 import 'package:client/core/utils/toast_utils.dart';
 import 'package:client/core/widgets/media_settings_widget.dart';
 import 'package:client/features/auth/utils/auth_utils.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -89,10 +88,10 @@ class EventInfo extends StatefulHookWidget {
   }) onJoinEvent;
 
   @override
-  _EventInfoState createState() => _EventInfoState();
+  EventInfoState createState() => EventInfoState();
 }
 
-class _EventInfoState extends State<EventInfo> {
+class EventInfoState extends State<EventInfo> {
   EventProvider get _eventProvider => Provider.of<EventProvider>(context);
 
   BehaviorSubjectWrapper<List<Featured>>? _featuredStream;
@@ -267,8 +266,7 @@ class _EventInfoState extends State<EventInfo> {
   Future<void> _showRefreshTemplateDialog() async {
     await ConfirmDialog(
       title: context.l10n.confirmRefreshTemplate,
-      subText: 'Your event will be reset to the original template. '
-          'The list of attendees will not be affected.',
+      subText: context.l10n.resetEventToTemplateWarning,
       confirmText: context.l10n.yesRefresh,
       onConfirm: (context) async {
         await alertOnError(context, () async {
@@ -415,6 +413,7 @@ class _EventInfoState extends State<EventInfo> {
                   shouldShowVideoPreview: true,
                   hostedEvent: widget.event.isHosted,
                   isMirrorCheck: true,
+                  isSelfView: true,
                 );
               },
             );
@@ -910,11 +909,12 @@ class _EventInfoState extends State<EventInfo> {
                     final scheduledTime = eventProvider.event.scheduledTime;
                     if (scheduledTime == null) return SizedBox.shrink();
                     final date = DateFormat('EEE, MMM d').format(scheduledTime);
-                    final start = formatTimeShort(scheduledTime);
+                    final timeFormat = DateFormat('h:mma');
+                    final start = timeFormat.format(scheduledTime);
                     final endDateTime = scheduledTime.add(
                       Duration(minutes: eventProvider.event.durationInMinutes),
                     );
-                    final end = formatTimeShort(endDateTime);
+                    final end = timeFormat.format(endDateTime);
                     return HeightConstrainedText(
                       '$date, $start - $end',
                       style: context.theme.textTheme.titleMedium!.copyWith(
