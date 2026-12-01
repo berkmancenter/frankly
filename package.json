@@ -4,5 +4,8 @@
   "scripts": {
     "dev": "./run-dev.sh",
     "build": "./build-all.sh"
+  },
+  "devDependencies": {
+    "auto-changelog": "^2.7.0"
   }
 }
