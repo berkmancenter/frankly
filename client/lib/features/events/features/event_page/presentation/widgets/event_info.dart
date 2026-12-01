@@ -909,11 +909,12 @@ class EventInfoState extends State<EventInfo> {
                     final scheduledTime = eventProvider.event.scheduledTime;
                     if (scheduledTime == null) return SizedBox.shrink();
                     final date = DateFormat('EEE, MMM d').format(scheduledTime);
-                    final start = formatTimeShort(scheduledTime);
+                    final timeFormat = DateFormat('h:mma');
+                    final start = timeFormat.format(scheduledTime);
                     final endDateTime = scheduledTime.add(
                       Duration(minutes: eventProvider.event.durationInMinutes),
                     );
-                    final end = formatTimeShort(endDateTime);
+                    final end = timeFormat.format(endDateTime);
                     return HeightConstrainedText(
                       '$date, $start - $end',
                       style: context.theme.textTheme.titleMedium!.copyWith(
