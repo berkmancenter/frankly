@@ -14,7 +14,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import Switch from "@mui/material/Switch";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, type SyntheticEvent } from "react";
 import { useApi } from "@/api/ApiProvider";
 import type {
   ExternalIntegration,
@@ -389,7 +389,7 @@ function IntegrationForm({
   const [isActive, setIsActive] = useState(integration?.isActive ?? true);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
-  const save = (event?: FormEvent) => {
+  const save = (event?: SyntheticEvent<HTMLFormElement>) => {
     event?.preventDefault();
     if (saving) return;
     const errors: string[] = [];
