@@ -67,9 +67,13 @@ jobs:
       - name: Lint
         if: steps.client.outputs.exists == 'true'
         working-directory: client/new
-        run: npm run lint
+        run: |
+          if ! npm run lint -- --max-warnings=0; then
+            echo "::error::Linting produced errors or warnings; the build was not attempted."
+            exit 1
+          fi
 
       - name: Build
-        if: steps.client.outputs.exists == 'true'
+        if: success() && steps.client.outputs.exists == 'true'
         working-directory: client/new
         run: npm run build
