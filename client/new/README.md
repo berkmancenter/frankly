@@ -64,6 +64,19 @@ Needs Node ≥ 26.13. Tooling is pinned to majors that run there (Vite 6, React 
 TypeScript 5.9, Vitest 3); the newest majors need a newer Node (Vite 8 ≥ 20.19, Vitest 5 ≥ 22.12,
 React Router 8 ≥ 22.22), so bumping them is a Node upgrade, not a code change.
 
+### External integrations
+
+Set `VITE_ENABLE_EXTERNAL_INTEGRATIONS=true` when building or running React to show
+**Admin → Settings → Integrations**. It is off by default, including in development,
+and is separate from Flutter's `ENABLE_EXTERNAL_INTEGRATIONS` flag.
+
+Admins can add, edit, deactivate, or delete integrations, select recording/transcript
+notifications, set a per-event reference label and the default for new events, and
+rotate signing secrets. Webhook URLs are read from the admin-only endpoint collection;
+configuration writes use the existing Cloud Functions. New signing secrets are shown
+once and must be copied before closing the dialog. See the
+[webhook contract and backend deployment requirements](../../docs/pages/external-integrations.md).
+
 ## Moving another page to React
 
 1. Build the page under `src/features/…` and add its entry to `COMMUNITY_PAGES` in

@@ -24,6 +24,7 @@ export const qk = {
   joinRequests: (communityId: string) => ['community', communityId, 'join-requests'] as const,
   prePostEnabled: (communityId: string) => ['community', communityId, 'pre-post-enabled'] as const,
   donationsEnabled: (communityId: string) => ['community', communityId, 'donations-enabled'] as const,
+  externalIntegrations: (communityId: string) => ['community', communityId, 'external-integrations'] as const,
   template: (communityId: string, templateId: string) => ['community', communityId, 'templates', templateId] as const,
   templateEvents: (communityId: string, templateId: string) => ['community', communityId, 'templates', templateId, 'events'] as const,
   templateTags: (communityId: string) => ['community', communityId, 'template-tags'] as const,

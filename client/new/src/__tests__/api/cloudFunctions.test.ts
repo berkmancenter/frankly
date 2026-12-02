@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('firebase/functions', () => mocks);
+vi.mock('@/utils/dev', () => ({ isDev: true }));
 
 import { CloudFunctions } from '@/api/cloudFunctions';
 
@@ -109,6 +110,24 @@ describe('CloudFunctions', () => {
       'https://app.frankly.org/api/resolveJoinRequest',
     ]);
   });
+
+  it.each(['upsertExternalIntegration', 'rotateExternalIntegrationSecret'])(
+    'does not log the signing secret returned by %s',
+    async (name) => {
+      mocks.getFunctions.mockReturnValue({} as Functions);
+      mocks.httpsCallable.mockReturnValue(vi.fn().mockResolvedValue({
+        data: { integrationId: 'i1', secret: 'one-time-secret' },
+      }));
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+      try {
+        const client = new CloudFunctions({}, {} as FirebaseApp);
+        await expect(client.call(name, {})).resolves.toMatchObject({ secret: 'one-time-secret' });
+        expect(log).not.toHaveBeenCalled();
+      } finally {
+        log.mockRestore();
+      }
+    },
+  );
 
   describe('post', () => {
     const signedIn = (token: string | null = 'firebase-id-token') =>

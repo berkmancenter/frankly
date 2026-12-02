@@ -3348,3 +3348,155 @@ msgstr "YOUTUBE"
 #: src/features/content/agenda/AgendaStepFields.tsx:132
 msgid "youtubeUrl"
 msgstr "YouTube URL"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:140
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:291
+msgid "integrationEventRecordingReady"
+msgstr "錄影已完成"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:142
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:292
+msgid "integrationEventTranscriptReady"
+msgstr "逐字稿已完成"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:133
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:301
+msgid "integrationActive"
+msgstr "已啟用"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:162
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:270
+msgid "addIntegration"
+msgstr "新增整合"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:188
+msgid "copiedToClipboard"
+msgstr "已複製到剪貼簿"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:193
+msgid "integrationCopySecret"
+msgstr "複製密鑰"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:175
+msgid "integrationSecretShownOnce"
+msgstr "請立即複製此密鑰並存放在你的接收端。之後不會再顯示。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:92
+msgid "integrationDeleteConfirm"
+msgstr "要刪除 {name} 嗎？錄影將不再傳送給它。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:81
+msgid "integrationDelete"
+msgstr "刪除整合"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:196
+msgid "integrationDone"
+msgstr "完成"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:269
+msgid "editIntegration"
+msgstr "編輯整合"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:134
+msgid "integrationInactive"
+msgstr "已停用"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:58
+msgid "integrationSaved"
+msgstr "整合已儲存"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/SettingsTab.tsx:240
+msgid "externalIntegrations"
+msgstr "整合"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:284
+msgid "integrationReferenceLabel"
+msgstr "每個活動參考值的標籤（選填）"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:278
+msgid "integrationLogoUrl"
+msgstr "標誌網址 (https)"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:276
+msgid "integrationDisplayName"
+msgstr "名稱"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:239
+msgid "integrationNameRequired"
+msgstr "名稱和 Webhook 網址為必填，且至少要選擇一個事件。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:119
+msgid "noExternalIntegrations"
+msgstr "尚未設定整合。"
+
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:110
+msgid "Retry"
+msgstr "重試"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:80
+msgid "integrationRotateSecret"
+msgstr "更換密鑰"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/SettingsTab.tsx:241
+msgid "externalIntegrationsDescription"
+msgstr "透過簽署的 Webhook 將本社群的錄影和逐字稿傳送到其他工具。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:288
+msgid "integrationEventsToSend"
+msgstr "傳送時機"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:280
+msgid "integrationDescription"
+msgstr "簡短說明"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:171
+msgid "integrationSigningSecret"
+msgstr "簽署密鑰"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:88
+msgid "integrationRotateSecretConfirm"
+msgstr "目前的密鑰會立即失效。請以新密鑰更新你的接收端。要繼續嗎？"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:144
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:299
+msgid "integrationEnabledForNewEvents"
+msgstr "新活動預設開啟"
+
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:246
+msgid "Webhook and logo URLs must be valid HTTPS URLs without credentials."
+msgstr "Webhook 和標誌網址必須是有效的 HTTPS 網址，且不包含認證資訊。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:282
+msgid "integrationWebhookUrl"
+msgstr "Webhook 網址 (https)"
+
+#: src/api/firebaseApi.ts
+msgid "Integration endpoint not found"
+msgstr "找不到整合端點"

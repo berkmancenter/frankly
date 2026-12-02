@@ -15,6 +15,8 @@ import type {
   EventMessage,
   EventSettings,
   EventUpdate,
+  ExternalIntegration,
+  ExternalIntegrationInput,
   JoinRequest,
   PollRecord,
   PrePostCard,
@@ -86,6 +88,15 @@ export type Vote = "like" | "dislike" | "neutral";
 
 /** The client-facing data surface, independent of its Firebase implementation. */
 export interface Api {
+  externalIntegrations: {
+    list(communityId: string): Promise<ExternalIntegration[]>;
+    /** Admin-only URL, stored separately from the public integration metadata. */
+    getWebhookUrl(communityId: string, integrationId: string): Promise<string>;
+    upsert(input: ExternalIntegrationInput): Promise<{ integrationId: string; secret?: string }>;
+    rotateSecret(communityId: string, integrationId: string): Promise<string>;
+    delete(communityId: string, integrationId: string): Promise<void>;
+  };
+
   me: {
     get(): Promise<Me>;
   };

@@ -3349,3 +3349,155 @@ msgstr "YOUTUBE"
 #: src/features/content/agenda/AgendaStepFields.tsx:132
 msgid "youtubeUrl"
 msgstr "URL de YouTube"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:140
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:291
+msgid "integrationEventRecordingReady"
+msgstr "Una grabación está lista"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:142
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:292
+msgid "integrationEventTranscriptReady"
+msgstr "Una transcripción está lista"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:133
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:301
+msgid "integrationActive"
+msgstr "Activa"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:162
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:270
+msgid "addIntegration"
+msgstr "Añadir integración"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:188
+msgid "copiedToClipboard"
+msgstr "Copiado al portapapeles"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:193
+msgid "integrationCopySecret"
+msgstr "Copiar secreto"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:175
+msgid "integrationSecretShownOnce"
+msgstr "Copia este secreto ahora y guárdalo en tu receptor. No se volverá a mostrar."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:92
+msgid "integrationDeleteConfirm"
+msgstr "¿Eliminar {name}? Ya no se le enviarán grabaciones."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:81
+msgid "integrationDelete"
+msgstr "Eliminar integración"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:196
+msgid "integrationDone"
+msgstr "Listo"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:269
+msgid "editIntegration"
+msgstr "Editar integración"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:134
+msgid "integrationInactive"
+msgstr "Inactiva"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:58
+msgid "integrationSaved"
+msgstr "Integración guardada"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/SettingsTab.tsx:240
+msgid "externalIntegrations"
+msgstr "Integraciones"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:284
+msgid "integrationReferenceLabel"
+msgstr "Etiqueta de la referencia por evento (opcional)"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:278
+msgid "integrationLogoUrl"
+msgstr "URL del logotipo (https)"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:276
+msgid "integrationDisplayName"
+msgstr "Nombre"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:239
+msgid "integrationNameRequired"
+msgstr "El nombre y la URL del webhook son obligatorios, y hay que elegir al menos un evento."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:119
+msgid "noExternalIntegrations"
+msgstr "Todavía no hay integraciones."
+
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:110
+msgid "Retry"
+msgstr "Reintentar"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:80
+msgid "integrationRotateSecret"
+msgstr "Cambiar secreto"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/SettingsTab.tsx:241
+msgid "externalIntegrationsDescription"
+msgstr "Envía las grabaciones y transcripciones de esta comunidad a otras herramientas mediante webhooks firmados."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:288
+msgid "integrationEventsToSend"
+msgstr "Enviar cuando"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:280
+msgid "integrationDescription"
+msgstr "Descripción breve"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:171
+msgid "integrationSigningSecret"
+msgstr "Secreto de firma"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:88
+msgid "integrationRotateSecretConfirm"
+msgstr "El secreto actual dejará de funcionar de inmediato. Actualiza tu receptor con el nuevo. ¿Continuar?"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:144
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:299
+msgid "integrationEnabledForNewEvents"
+msgstr "Activar por defecto en los eventos nuevos"
+
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:246
+msgid "Webhook and logo URLs must be valid HTTPS URLs without credentials."
+msgstr "Las URL del webhook y del logotipo deben ser URL HTTPS válidas sin credenciales."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/ExternalIntegrationsSection.tsx:282
+msgid "integrationWebhookUrl"
+msgstr "URL del webhook (https)"
+
+#: src/api/firebaseApi.ts
+msgid "Integration endpoint not found"
+msgstr "No se encontró el destino de la integración"
