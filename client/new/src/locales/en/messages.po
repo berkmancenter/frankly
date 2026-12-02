@@ -3501,3 +3501,27 @@ msgstr "Webhook URL (https)"
 #: src/api/firebaseApi.ts
 msgid "Integration endpoint not found"
 msgstr "Integration endpoint not found"
+
+#. js-lingui-explicit-id
+msgid "integrationFixErrors"
+msgstr "Please fix the following errors:"
+
+#. js-lingui-explicit-id
+msgid "integrationDisplayNameRequired"
+msgstr "Name is required."
+
+#. js-lingui-explicit-id
+msgid "integrationWebhookUrlRequired"
+msgstr "Webhook URL is required."
+
+#. js-lingui-explicit-id
+msgid "integrationWebhookUrlInvalid"
+msgstr "Webhook URL must be a valid HTTPS URL without credentials."
+
+#. js-lingui-explicit-id
+msgid "integrationLogoUrlInvalid"
+msgstr "Logo URL must be a valid HTTPS URL without credentials."
+
+#. js-lingui-explicit-id
+msgid "integrationEventRequired"
+msgstr "Select at least one event to send."

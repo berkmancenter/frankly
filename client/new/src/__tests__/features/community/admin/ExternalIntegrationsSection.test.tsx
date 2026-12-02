@@ -99,22 +99,46 @@ describe("ExternalIntegrationsSection", () => {
     const { api } = setup();
     await openAdd();
     await save();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Name and webhook URL are required");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Please fix the following errors:");
+    expect(within(alert).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Name is required.",
+      "Webhook URL is required.",
+    ]);
     await fillRequired();
     await userEvent.clear(screen.getByRole("textbox", { name: "Webhook URL (https)" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Webhook URL (https)" }), "http://example.test");
     await save();
-    expect(screen.getByRole("alert")).toHaveTextContent("must be valid HTTPS URLs");
+    expect(screen.getByRole("alert")).toHaveTextContent("Webhook URL must be a valid HTTPS URL without credentials.");
+    expect(within(screen.getByRole("alert")).getAllByRole("listitem")).toHaveLength(1);
     await userEvent.clear(screen.getByRole("textbox", { name: "Webhook URL (https)" }));
     await userEvent.type(screen.getByRole("textbox", { name: "Webhook URL (https)" }), endpoint);
     await userEvent.type(screen.getByRole("textbox", { name: "Logo URL (https)" }), "not-a-url");
     await save();
-    expect(screen.getByRole("alert")).toHaveTextContent("must be valid HTTPS URLs");
+    expect(screen.getByRole("alert")).toHaveTextContent("Logo URL must be a valid HTTPS URL without credentials.");
     await userEvent.clear(screen.getByRole("textbox", { name: "Logo URL (https)" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "A recording is ready" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "A transcript is ready" }));
     await save();
-    expect(screen.getByRole("alert")).toHaveTextContent("at least one event must be selected");
+    expect(screen.getByRole("alert")).toHaveTextContent("Select at least one event to send.");
+    expect(api.externalIntegrations.upsert).not.toHaveBeenCalled();
+  });
+
+  it("lists all failures together without duplicating missing and invalid URL errors", async () => {
+    const { api } = setup();
+    await openAdd();
+    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "   ");
+    await userEvent.type(screen.getByRole("textbox", { name: "Webhook URL (https)" }), "http://example.test");
+    await userEvent.type(screen.getByRole("textbox", { name: "Logo URL (https)" }), "not-a-url");
+    await userEvent.click(screen.getByRole("checkbox", { name: "A recording is ready" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "A transcript is ready" }));
+    await save();
+    expect(within(screen.getByRole("alert")).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "Name is required.",
+      "Webhook URL must be a valid HTTPS URL without credentials.",
+      "Logo URL must be a valid HTTPS URL without credentials.",
+      "Select at least one event to send.",
+    ]);
     expect(api.externalIntegrations.upsert).not.toHaveBeenCalled();
   });
 
