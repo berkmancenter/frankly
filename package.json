@@ -6,5 +6,8 @@
     "build": "./build-all.sh",
     "render:firebase-config": "node scripts/render-firebase-config.mjs",
     "test:scripts": "node --test scripts/*.test.mjs"
+  },
+  "devDependencies": {
+    "auto-changelog": "^2.7.0"
   }
 }

@@ -21,7 +21,6 @@ class EventTabsController extends StatefulWidget {
   final WidgetBuilder meetingAgendaBuilder;
   final bool enableAbout;
   final bool enableGuide;
-  final bool enableUserSubmittedAgenda;
   final bool enableChat;
   final bool enablePrePostEvent;
   final bool enableMessages;
@@ -34,7 +33,6 @@ class EventTabsController extends StatefulWidget {
     this.enableChat = false,
     this.enablePrePostEvent = false,
     this.enableMessages = false,
-    this.enableUserSubmittedAgenda = false,
     this.enableAdminPanel = false,
     required this.meetingAgendaBuilder,
     required this.child,
@@ -181,7 +179,6 @@ class EventTabsControllerState extends State<EventTabsController> {
   List<TabType> get tabs => [
         if (widget.enableAbout) TabType.about,
         if (widget.enableGuide) TabType.guide,
-        if (widget.enableUserSubmittedAgenda) TabType.suggestions,
         if (widget.enableChat) TabType.chat,
         if (widget.enableMessages) TabType.messages,
         if (widget.enableAdminPanel) TabType.admin,
@@ -194,8 +191,6 @@ class EventTabsControllerState extends State<EventTabsController> {
   int _getTabIndex(TabType tabType) => tabs.indexWhere((t) => t == tabType);
 
   bool isChatTab() => isTabOpen(TabType.chat);
-
-  bool isSuggestedAgendaItemsTab() => isTabOpen(TabType.suggestions);
 
   bool isTabOpen(TabType type) => _selectedTab == type && _expanded;
 

@@ -59,7 +59,7 @@ class MessageDisplayState extends State<MessageDisplay> {
   @override
   Widget build(BuildContext context) {
     final createdDate = widget.message.createdDate ?? clockService.now();
-    final messageTimeZone = DateFormat('a').format(createdDate).toLowerCase();
+    final messageTimeZone = DateFormat('a').format(createdDate);
     final messageDate = DateFormat('MMM d').format(createdDate);
     final messageTime = DateFormat('hh:mm').format(createdDate);
 

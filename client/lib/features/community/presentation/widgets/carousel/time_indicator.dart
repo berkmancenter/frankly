@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:client/core/utils/date_utils.dart';
 import 'package:client/styles/styles.dart';
 import 'package:client/core/widgets/height_constained_text.dart';
 
@@ -24,9 +23,10 @@ class VerticalTimeAndDateIndicator extends StatelessWidget {
   }) : super(key: key);
 
   String get _timeString {
-    final start = formatTimeShort(time);
+    final timeFormat = DateFormat('h:mma');
+    final start = timeFormat.format(time);
     if (endTime == null) return start;
-    return '$start - ${formatTimeShort(endTime!)}';
+    return '$start - ${timeFormat.format(endTime!)}';
   }
 
   @override

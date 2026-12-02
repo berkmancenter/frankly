@@ -45,7 +45,7 @@ jobs:
         if: steps.changes.outputs.functions == 'true'
         run: npm ci
 
-      - name: Run JavaScript Function Tests
+      - name: Test JS Functions
         if: steps.changes.outputs.functions == 'true'
         run: npm run test:js
 

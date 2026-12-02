@@ -132,7 +132,10 @@ class ParticipantWidgetState extends State<ParticipantWidget> {
         videoViewController = VideoViewController(
           rtcEngine: conferenceRoom.room!.engine,
           // The local Agora user's UID is set to 0.
-          canvas: VideoCanvas(uid: 0),
+          canvas: VideoCanvas(
+            uid: 0,
+            mirrorMode: VideoMirrorModeType.videoMirrorModeEnabled,
+          ),
         );
       }
       isVideoViewInitialized = true;
@@ -209,7 +212,6 @@ class ParticipantWidgetState extends State<ParticipantWidget> {
 
 class _DisabledVideoWidget extends StatelessWidget {
   const _DisabledVideoWidget({
-    super.key,
     required this.participant,
     required this.isNewlyConnected,
     required this.isRemote,
@@ -280,7 +282,6 @@ class _DisabledVideoWidget extends StatelessWidget {
 
 class _VideoOverlayWidget extends StatelessWidget {
   const _VideoOverlayWidget({
-    super.key,
     required this.participant,
     required this.showName,
     required this.audioEnabled,
@@ -404,7 +405,6 @@ class _VideoOverlayWidget extends StatelessWidget {
 
 class _EndRowIcon extends StatelessWidget {
   const _EndRowIcon({
-    super.key,
     required this.asset,
   });
 
