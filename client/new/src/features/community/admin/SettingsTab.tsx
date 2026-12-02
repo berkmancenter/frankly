@@ -238,7 +238,9 @@ export function SettingsTab() {
       />
       {enableExternalIntegrations() && (
         <>
-          <Divider sx={{ my: "30px", borderColor: colors.onPrimaryContainer }} />
+          <Divider
+            sx={{ my: "30px", borderColor: colors.onPrimaryContainer }}
+          />
           <SettingsSection
             title={t({ id: "externalIntegrations", message: "Integrations" })}
             description={t({
@@ -371,20 +373,21 @@ function SwitchRow({ toggle, saving }: { toggle: Toggle; saving: boolean }) {
           sx={{ flex: 1, cursor: "pointer" }}
         >
           {toggle.label}
+          {saving && (
+            <CircularProgress
+              size={12}
+              aria-label={toggle.label}
+              sx={{ mx: "9px" }}
+            />
+          )}
         </Typography>
-        {saving ? (
-          <CircularProgress
-            size={24}
-            aria-label={toggle.label}
-            sx={{ mx: "9px" }}
-          />
-        ) : (
-          <Switch
-            id={inputId}
-            checked={toggle.on}
-            onChange={() => void toggle.flip()}
-          />
-        )}
+
+        <Switch
+          id={inputId}
+          checked={toggle.on}
+          onChange={() => void toggle.flip()}
+          disabled={saving}
+        />
       </Box>
       {toggle.help && (
         <Typography

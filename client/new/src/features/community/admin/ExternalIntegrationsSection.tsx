@@ -16,7 +16,10 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useId, useState, type FormEvent } from "react";
 import { useApi } from "@/api/ApiProvider";
-import type { ExternalIntegration, ExternalIntegrationInput } from "@/api/types";
+import type {
+  ExternalIntegration,
+  ExternalIntegrationInput,
+} from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
@@ -34,7 +37,11 @@ type Editor = { integration?: ExternalIntegration; webhookUrl: string };
 // eslint-disable-next-line lingui/no-unlocalized-strings
 const DEFAULT_EVENTS = ["recording.ready", "transcript.ready"];
 
-export function ExternalIntegrationsSection({ communityId }: { communityId: string }) {
+export function ExternalIntegrationsSection({
+  communityId,
+}: {
+  communityId: string;
+}) {
   const { t } = useLingui();
   const api = useApi();
   const qc = useQueryClient();
@@ -49,7 +56,10 @@ export function ExternalIntegrationsSection({ communityId }: { communityId: stri
     mutationFn: async (action: Operation) => {
       switch (action.kind) {
         case "edit": {
-          const webhookUrl = await api.externalIntegrations.getWebhookUrl(communityId, action.integration.id);
+          const webhookUrl = await api.externalIntegrations.getWebhookUrl(
+            communityId,
+            action.integration.id,
+          );
           setEditor({ integration: action.integration, webhookUrl });
           break;
         }
@@ -57,48 +67,76 @@ export function ExternalIntegrationsSection({ communityId }: { communityId: stri
           const response = await api.externalIntegrations.upsert(action.input);
           setSecret(response.secret ?? null);
           setEditor(null);
-          toast.success(t({ id: "integrationSaved", message: "Integration saved" }));
+          toast.success(
+            t({ id: "integrationSaved", message: "Integration saved" }),
+          );
           break;
         }
         case "rotate":
-          setSecret(await api.externalIntegrations.rotateSecret(communityId, action.integrationId));
+          setSecret(
+            await api.externalIntegrations.rotateSecret(
+              communityId,
+              action.integrationId,
+            ),
+          );
           break;
         case "delete":
-          await api.externalIntegrations.delete(communityId, action.integrationId);
+          await api.externalIntegrations.delete(
+            communityId,
+            action.integrationId,
+          );
           break;
       }
     },
     onSuccess: (_data, action) => {
-      if (action.kind !== "edit") void qc.invalidateQueries({ queryKey: qk.externalIntegrations(communityId) });
+      if (action.kind !== "edit")
+        void qc.invalidateQueries({
+          queryKey: qk.externalIntegrations(communityId),
+        });
     },
   });
   const fallbackError = t({
     id: "somethingWentWrongTryAgain",
     message: "Something went wrong. Please try again.",
   });
-  const error = operation.error ? operation.error.message || fallbackError : undefined;
+  const error = operation.error
+    ? operation.error.message || fallbackError
+    : undefined;
   const busy = operation.isPending;
   const cancel = t({ id: "cancel", message: "Cancel" });
-  const rotateLabel = t({ id: "integrationRotateSecret", message: "Rotate secret" });
-  const deleteLabel = t({ id: "integrationDelete", message: "Delete integration" });
+  const rotateLabel = t({
+    id: "integrationRotateSecret",
+    message: "Rotate secret",
+  });
+  const deleteLabel = t({
+    id: "integrationDelete",
+    message: "Delete integration",
+  });
 
-  const confirmAction = async (integration: ExternalIntegration, kind: "rotate" | "delete") => {
+  const confirmAction = async (
+    integration: ExternalIntegration,
+    kind: "rotate" | "delete",
+  ) => {
     const name = integration.displayName;
-    if (await confirm({
-      title: kind === "rotate" ? rotateLabel : deleteLabel,
-      mainText: kind === "rotate"
-        ? t({
-            id: "integrationRotateSecretConfirm",
-            message: "The current secret stops working right away. Update your receiver with the new one. Continue?",
-          })
-        : t({
-            id: "integrationDeleteConfirm",
-            message: `Delete ${name}? Recordings will no longer be sent to it.`,
-          }),
-      confirmText: kind === "rotate" ? rotateLabel : deleteLabel,
-      cancelText: cancel,
-      destructive: true,
-    })) {
+    if (
+      await confirm({
+        title: kind === "rotate" ? rotateLabel : deleteLabel,
+        mainText:
+          kind === "rotate"
+            ? t({
+                id: "integrationRotateSecretConfirm",
+                message:
+                  "The current secret stops working right away. Update your receiver with the new one. Continue?",
+              })
+            : t({
+                id: "integrationDeleteConfirm",
+                message: `Delete ${name}? Recordings will no longer be sent to it.`,
+              }),
+        confirmText: kind === "rotate" ? rotateLabel : deleteLabel,
+        cancelText: cancel,
+        destructive: true,
+      })
+    ) {
       operation.mutate({ kind, integrationId: integration.id });
     }
   };
@@ -107,66 +145,148 @@ export function ExternalIntegrationsSection({ communityId }: { communityId: stri
     <Box>
       {integrations.isPending && <CircularProgress />}
       {integrations.isError && (
-        <Alert severity="error" action={
-          <ActionButton type="text" onPress={() => integrations.refetch()}>
-            {t`Retry`}
-          </ActionButton>
-        }>
+        <Alert
+          severity="error"
+          action={
+            <ActionButton type="text" onPress={() => integrations.refetch()}>
+              {t`Retry`}
+            </ActionButton>
+          }
+        >
           {integrations.error.message || fallbackError}
         </Alert>
       )}
-      {!editor && error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {!editor && error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
       {integrations.data?.length === 0 && (
         <Typography sx={{ mb: 2 }}>
           {t({ id: "noExternalIntegrations", message: "No integrations yet." })}
         </Typography>
       )}
       {integrations.data?.map((integration) => (
-        <Box key={integration.id} component="article" aria-label={integration.displayName}
-          sx={{ bgcolor: "rgba(255,255,255,.7)", borderRadius: "16px", p: 2, mb: 2 }}>
+        <Box
+          key={integration.id}
+          component="article"
+          aria-label={integration.displayName}
+          sx={{
+            bgcolor: "rgba(255,255,255,.7)",
+            borderRadius: "16px",
+            p: 2,
+            mb: 2,
+          }}
+        >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Avatar src={integration.logoUrl ?? undefined} alt="" sx={{ width: 28, height: 28 }}>
+            <Avatar
+              src={integration.logoUrl ?? undefined}
+              alt=""
+              sx={{ width: 28, height: 28 }}
+            >
               {integration.displayName.slice(0, 1)}
             </Avatar>
-            <Typography component="h3" sx={{ flex: 1, wordBreak: "break-word" }}>
+            <Typography
+              component="h3"
+              sx={{ flex: 1, wordBreak: "break-word" }}
+            >
               {integration.displayName}
             </Typography>
-            <Chip size="small" label={integration.isActive
-              ? t({ id: "integrationActive", message: "Active" })
-              : t({ id: "integrationInactive", message: "Inactive" })} />
+            <Chip
+              size="small"
+              label={
+                integration.isActive
+                  ? t({ id: "integrationActive", message: "Active" })
+                  : t({ id: "integrationInactive", message: "Inactive" })
+              }
+            />
           </Box>
-          {integration.description && <Typography sx={{ mt: 1 }}>{integration.description}</Typography>}
+          {integration.description && (
+            <Typography sx={{ mt: 1 }}>{integration.description}</Typography>
+          )}
           <Typography variant="body2" sx={{ mt: 1 }}>
+            {t({ id: "integrationEvents", message: "Integration Events:" })}
+          </Typography>
+          <Box component="ul" sx={{ mt: 1, mb: 0, pl: 2.5 }}>
             {[
               ...(integration.events.includes("recording.ready")
-                ? [t({ id: "integrationEventRecordingReady", message: "A recording is ready" })] : []),
+                ? [
+                    t({
+                      id: "integrationEventRecordingReady",
+                      message: "A recording is ready",
+                    }),
+                  ]
+                : []),
               ...(integration.events.includes("transcript.ready")
-                ? [t({ id: "integrationEventTranscriptReady", message: "A transcript is ready" })] : []),
+                ? [
+                    t({
+                      id: "integrationEventTranscriptReady",
+                      message: "A transcript is ready",
+                    }),
+                  ]
+                : []),
               ...(integration.enabledForNewEvents
-                ? [t({ id: "integrationEnabledForNewEvents", message: "Turn on for new events by default" })] : []),
-            ].join(" \u00b7 ")}
-          </Typography>
+                ? [
+                    t({
+                      id: "integrationEnabledForNewEvents",
+                      message: "Turn on for new events by default",
+                    }),
+                  ]
+                : []),
+            ].map((item) => (
+              <Typography component="li" variant="body2" key={item}>
+                {item}
+              </Typography>
+            ))}
+          </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1 }}>
-            <ActionButton type="text" disabled={busy} onPress={() => operation.mutate({ kind: "edit", integration })}>
+            <ActionButton
+              type="text"
+              disabled={busy}
+              onPress={() => operation.mutate({ kind: "edit", integration })}
+            >
               {t({ id: "edit", message: "Edit" })}
             </ActionButton>
-            <ActionButton type="text" disabled={busy} onPress={() => confirmAction(integration, "rotate")}>
+            <ActionButton
+              type="text"
+              disabled={busy}
+              onPress={() => confirmAction(integration, "rotate")}
+            >
               {rotateLabel}
             </ActionButton>
-            <ActionButton type="text" textColor="error.main" disabled={busy} onPress={() => confirmAction(integration, "delete")}>
+            <ActionButton
+              type="text"
+              textColor="error.main"
+              disabled={busy}
+              onPress={() => confirmAction(integration, "delete")}
+            >
               {deleteLabel}
             </ActionButton>
           </Box>
         </Box>
       ))}
-      <ActionButton type="outline" disabled={busy || integrations.isPending || integrations.isError}
-        onPress={() => { operation.reset(); setEditor({ webhookUrl: "" }); }}>
+      <ActionButton
+        type="outline"
+        disabled={busy || integrations.isPending || integrations.isError}
+        onPress={() => {
+          operation.reset();
+          setEditor({ webhookUrl: "" });
+        }}
+      >
         {t({ id: "addIntegration", message: "Add integration" })}
       </ActionButton>
       {editor && (
-        <IntegrationForm communityId={communityId} editor={editor} saving={busy} error={error}
-          onClose={() => { setEditor(null); operation.reset(); }}
-          onSave={(input) => operation.mutate({ kind: "save", input })} />
+        <IntegrationForm
+          communityId={communityId}
+          editor={editor}
+          saving={busy}
+          error={error}
+          onClose={() => {
+            setEditor(null);
+            operation.reset();
+          }}
+          onSave={(input) => operation.mutate({ kind: "save", input })}
+        />
       )}
       <Dialog open={secret !== null} aria-labelledby={secretTitleId}>
         <DialogTitle id={secretTitleId}>
@@ -176,22 +296,39 @@ export function ExternalIntegrationsSection({ communityId }: { communityId: stri
           <Typography>
             {t({
               id: "integrationSecretShownOnce",
-              message: "Copy this secret now and store it in your receiver. It will not be shown again.",
+              message:
+                "Copy this secret now and store it in your receiver. It will not be shown again.",
             })}
           </Typography>
-          <Typography component="pre" sx={{ whiteSpace: "pre-wrap", wordBreak: "break-word", userSelect: "all", mt: 2 }}>
+          <Typography
+            component="pre"
+            sx={{
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              userSelect: "all",
+              mt: 2,
+            }}
+          >
             {secret}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <ActionButton type="text" onPress={async () => {
-            try {
-              await navigator.clipboard.writeText(secret!);
-              toast.success(t({ id: "copiedToClipboard", message: "Copied to clipboard" }));
-            } catch {
-              toast.error(fallbackError);
-            }
-          }}>
+          <ActionButton
+            type="text"
+            onPress={async () => {
+              try {
+                await navigator.clipboard.writeText(secret!);
+                toast.success(
+                  t({
+                    id: "copiedToClipboard",
+                    message: "Copied to clipboard",
+                  }),
+                );
+              } catch {
+                toast.error(fallbackError);
+              }
+            }}
+          >
             {t({ id: "integrationCopySecret", message: "Copy secret" })}
           </ActionButton>
           <ActionButton type="text" onPress={() => setSecret(null)}>
@@ -207,13 +344,25 @@ export function ExternalIntegrationsSection({ communityId }: { communityId: stri
 function isHttpsUrl(value: string) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
+    return (
+      url.protocol === "https:" &&
+      !!url.hostname &&
+      !url.username &&
+      !url.password
+    );
   } catch {
     return false;
   }
 }
 
-function IntegrationForm({ communityId, editor, saving, error, onClose, onSave }: {
+function IntegrationForm({
+  communityId,
+  editor,
+  saving,
+  error,
+  onClose,
+  onSave,
+}: {
   communityId: string;
   editor: Editor;
   saving: boolean;
@@ -226,29 +375,65 @@ function IntegrationForm({ communityId, editor, saving, error, onClose, onSave }
   const integration = editor.integration;
   const [name, setName] = useState(integration?.displayName ?? "");
   const [logoUrl, setLogoUrl] = useState(integration?.logoUrl ?? "");
-  const [description, setDescription] = useState(integration?.description ?? "");
+  const [description, setDescription] = useState(
+    integration?.description ?? "",
+  );
   const [webhookUrl, setWebhookUrl] = useState(editor.webhookUrl);
-  const [referenceLabel, setReferenceLabel] = useState(integration?.externalReferenceLabel ?? "");
+  const [referenceLabel, setReferenceLabel] = useState(
+    integration?.externalReferenceLabel ?? "",
+  );
   const [events, setEvents] = useState(integration?.events ?? DEFAULT_EVENTS);
-  const [enabledForNewEvents, setEnabledForNewEvents] = useState(integration?.enabledForNewEvents ?? false);
+  const [enabledForNewEvents, setEnabledForNewEvents] = useState(
+    integration?.enabledForNewEvents ?? false,
+  );
   const [isActive, setIsActive] = useState(integration?.isActive ?? true);
-  const [validationError, setValidationError] = useState<string>();
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   const save = (event?: FormEvent) => {
     event?.preventDefault();
     if (saving) return;
-    if (!name.trim() || !webhookUrl.trim() || events.length === 0) {
-      setValidationError(t({
-        id: "integrationNameRequired",
-        message: "Name and webhook URL are required, and at least one event must be selected.",
-      }));
-      return;
+    const errors: string[] = [];
+    if (!name.trim()) {
+      errors.push(
+        t({
+          id: "integrationDisplayNameRequired",
+          message: "Name is required.",
+        }),
+      );
     }
-    if (!isHttpsUrl(webhookUrl.trim()) || (logoUrl.trim() && !isHttpsUrl(logoUrl.trim()))) {
-      setValidationError(t`Webhook and logo URLs must be valid HTTPS URLs without credentials.`);
-      return;
+    if (!webhookUrl.trim()) {
+      errors.push(
+        t({
+          id: "integrationWebhookUrlRequired",
+          message: "Webhook URL is required.",
+        }),
+      );
+    } else if (!isHttpsUrl(webhookUrl.trim())) {
+      errors.push(
+        t({
+          id: "integrationWebhookUrlInvalid",
+          message: "Webhook URL must be a valid HTTPS URL without credentials.",
+        }),
+      );
     }
-    setValidationError(undefined);
+    if (logoUrl.trim() && !isHttpsUrl(logoUrl.trim())) {
+      errors.push(
+        t({
+          id: "integrationLogoUrlInvalid",
+          message: "Logo URL must be a valid HTTPS URL without credentials.",
+        }),
+      );
+    }
+    if (events.length === 0) {
+      errors.push(
+        t({
+          id: "integrationEventRequired",
+          message: "Select at least one event to send.",
+        }),
+      );
+    }
+    setValidationErrors(errors);
+    if (errors.length > 0) return;
     onSave({
       communityId,
       ...(integration ? { integrationId: integration.id } : {}),
@@ -264,8 +449,15 @@ function IntegrationForm({ communityId, editor, saving, error, onClose, onSave }
   };
 
   return (
-    <Dialog open maxWidth="sm" fullWidth aria-labelledby={titleId}
-      onClose={(_event, reason) => { if (!saving && reason !== "backdropClick") onClose(); }}>
+    <Dialog
+      open
+      maxWidth="sm"
+      fullWidth
+      aria-labelledby={titleId}
+      onClose={(_event, reason) => {
+        if (!saving && reason !== "backdropClick") onClose();
+      }}
+    >
       <DialogTitle id={titleId}>
         {integration
           ? t({ id: "editIntegration", message: "Edit integration" })
@@ -273,35 +465,140 @@ function IntegrationForm({ communityId, editor, saving, error, onClose, onSave }
       </DialogTitle>
       <DialogContent>
         <Box component="form" onSubmit={save} noValidate>
-          <Box component="fieldset" disabled={saving} sx={{ border: 0, m: 0, p: 0, minWidth: 0, display: "grid", gap: 2, pt: 1 }}>
-            {(validationError || error) && <Alert severity="error">{validationError || error}</Alert>}
-            <TextField autoFocus required label={t({ id: "integrationDisplayName", message: "Name" })}
-              value={name} onChange={(e) => setName(e.target.value)} slotProps={{ htmlInput: { maxLength: 80 } }} />
-            <TextField type="url" label={t({ id: "integrationLogoUrl", message: "Logo URL (https)" })}
-              value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} />
-            <TextField multiline minRows={2} label={t({ id: "integrationDescription", message: "Short description" })}
-              value={description} onChange={(e) => setDescription(e.target.value)} slotProps={{ htmlInput: { maxLength: 500 } }} />
-            <TextField required type="url" label={t({ id: "integrationWebhookUrl", message: "Webhook URL (https)" })}
-              value={webhookUrl} onChange={(e) => setWebhookUrl(e.target.value)} />
-            <TextField label={t({ id: "integrationReferenceLabel", message: "Label for the per-event reference (optional)" })}
-              value={referenceLabel} onChange={(e) => setReferenceLabel(e.target.value)} slotProps={{ htmlInput: { maxLength: 60 } }} />
+          <Box
+            component="fieldset"
+            disabled={saving}
+            sx={{
+              border: 0,
+              m: 0,
+              p: 0,
+              minWidth: 0,
+              display: "grid",
+              gap: 2,
+              pt: 1,
+            }}
+          >
+            {validationErrors.length > 0 && (
+              <Alert severity="error">
+                {t({
+                  id: "integrationFixErrors",
+                  message: "Please fix the following errors:",
+                })}
+                <Box component="ul" sx={{ my: 0, pl: 2 }}>
+                  {validationErrors.map((message) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </Box>
+              </Alert>
+            )}
+            {error && <Alert severity="error">{error}</Alert>}
+            <TextField
+              autoFocus
+              required
+              label={t({ id: "integrationDisplayName", message: "Name" })}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 80 } }}
+            />
+            <TextField
+              type="url"
+              label={t({
+                id: "integrationLogoUrl",
+                message: "Logo URL (https)",
+              })}
+              value={logoUrl}
+              onChange={(e) => setLogoUrl(e.target.value)}
+            />
+            <TextField
+              multiline
+              minRows={2}
+              label={t({
+                id: "integrationDescription",
+                message: "Short description",
+              })}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 500 } }}
+            />
+            <TextField
+              required
+              type="url"
+              label={t({
+                id: "integrationWebhookUrl",
+                message: "Webhook URL (https)",
+              })}
+              value={webhookUrl}
+              onChange={(e) => setWebhookUrl(e.target.value)}
+            />
+            <TextField
+              label={t({
+                id: "integrationReferenceLabel",
+                message: "Label for the per-event reference (optional)",
+              })}
+              value={referenceLabel}
+              onChange={(e) => setReferenceLabel(e.target.value)}
+              slotProps={{ htmlInput: { maxLength: 60 } }}
+            />
             <Box component="fieldset" sx={{ border: 0, m: 0, p: 0 }}>
               <Typography component="legend">
                 {t({ id: "integrationEventsToSend", message: "Send when" })}
               </Typography>
               {[
-                { value: "recording.ready", label: t({ id: "integrationEventRecordingReady", message: "A recording is ready" }) },
-                { value: "transcript.ready", label: t({ id: "integrationEventTranscriptReady", message: "A transcript is ready" }) },
+                {
+                  value: "recording.ready",
+                  label: t({
+                    id: "integrationEventRecordingReady",
+                    message: "A recording is ready",
+                  }),
+                },
+                {
+                  value: "transcript.ready",
+                  label: t({
+                    id: "integrationEventTranscriptReady",
+                    message: "A transcript is ready",
+                  }),
+                },
               ].map(({ value, label }) => (
-                <FormControlLabel key={value} sx={{ display: "flex" }} label={label}
-                  control={<Checkbox checked={events.includes(value)} onChange={(_e, checked) =>
-                    setEvents((current) => checked ? [...current, value] : current.filter((entry) => entry !== value))} />} />
+                <FormControlLabel
+                  key={value}
+                  sx={{ display: "flex" }}
+                  label={label}
+                  control={
+                    <Checkbox
+                      checked={events.includes(value)}
+                      onChange={(_e, checked) =>
+                        setEvents((current) =>
+                          checked
+                            ? [...current, value]
+                            : current.filter((entry) => entry !== value),
+                        )
+                      }
+                    />
+                  }
+                />
               ))}
             </Box>
-            <FormControlLabel label={t({ id: "integrationEnabledForNewEvents", message: "Turn on for new events by default" })}
-              control={<Switch checked={enabledForNewEvents} onChange={(_e, checked) => setEnabledForNewEvents(checked)} />} />
-            <FormControlLabel label={t({ id: "integrationActive", message: "Active" })}
-              control={<Switch checked={isActive} onChange={(_e, checked) => setIsActive(checked)} />} />
+            <FormControlLabel
+              label={t({
+                id: "integrationEnabledForNewEvents",
+                message: "Turn on for new events by default",
+              })}
+              control={
+                <Switch
+                  checked={enabledForNewEvents}
+                  onChange={(_e, checked) => setEnabledForNewEvents(checked)}
+                />
+              }
+            />
+            <FormControlLabel
+              label={t({ id: "integrationActive", message: "Active" })}
+              control={
+                <Switch
+                  checked={isActive}
+                  onChange={(_e, checked) => setIsActive(checked)}
+                />
+              }
+            />
           </Box>
         </Box>
       </DialogContent>
@@ -309,8 +606,11 @@ function IntegrationForm({ communityId, editor, saving, error, onClose, onSave }
         <ActionButton type="text" disabled={saving} onPress={onClose}>
           {t({ id: "cancel", message: "Cancel" })}
         </ActionButton>
-        <ActionButton disabled={saving} onPress={() => save()}
-          icon={saving ? <CircularProgress size={24} /> : undefined}>
+        <ActionButton
+          disabled={saving}
+          onPress={() => save()}
+          icon={saving ? <CircularProgress size={24} /> : undefined}
+        >
           {t({ id: "save", message: "Save" })}
         </ActionButton>
       </DialogActions>
