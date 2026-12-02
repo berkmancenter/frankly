@@ -2133,15 +2133,6 @@ class MockAgendaProvider extends _i1.Mock implements _i9.AgendaProvider {
       ) as Duration);
 
   @override
-  void viewSuggestions(_i16.BuildContext? context) => super.noSuchMethod(
-        Invocation.method(
-          #viewSuggestions,
-          [context],
-        ),
-        returnValueForMissingStub: null,
-      );
-
-  @override
   _i40.Future<void> checkReadyToAdvance({
     String? agendaItemId,
     bool? ready = true,
@@ -7235,16 +7226,6 @@ class MockEventTabsControllerState extends _i1.Mock
       ) as bool);
 
   @override
-  bool isSuggestedAgendaItemsTab() => (super.noSuchMethod(
-        Invocation.method(
-          #isSuggestedAgendaItemsTab,
-          [],
-        ),
-        returnValue: false,
-        returnValueForMissingStub: false,
-      ) as bool);
-
-  @override
   bool isTabOpen(_i87.TabType? type) => (super.noSuchMethod(
         Invocation.method(
           #isTabOpen,
@@ -12195,6 +12176,15 @@ class MockLiveMeetingProvider extends _i1.Mock
           ),
         )),
       ) as _i40.Future<_i20.BreakoutRoom>);
+
+  @override
+  void sendPostEventEmailIfDue() => super.noSuchMethod(
+        Invocation.method(
+          #sendPostEventEmailIfDue,
+          [],
+        ),
+        returnValueForMissingStub: null,
+      );
 
   @override
   _i40.Future<void> leaveMeeting() => (super.noSuchMethod(

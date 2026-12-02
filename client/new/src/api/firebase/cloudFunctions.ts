@@ -110,7 +110,14 @@ export class CloudFunctions {
           options,
         );
         const result = await callable(data);
-        if (isDev) console.log(`Callable result for ${name}:`, result.data);
+        // Filter out sensitive callables that can print, e.g., one-time signing secrets
+        if (
+          isDev &&
+          name !== "upsertExternalIntegration" &&
+          name !== "rotateExternalIntegrationSecret"
+        ) {
+          console.log(`Callable result for ${name}:`, result.data);
+        }
         return result.data;
       } catch (error) {
         if (
@@ -129,7 +136,10 @@ export class CloudFunctions {
    * Calls a plain HTTP function (not a callable) with the signed-in user's token, and returns its
    * JSON body. Rejects on any status but 200.
    */
-  async post<Response = unknown>(name: string, body: unknown): Promise<Response> {
+  async post<Response = unknown>(
+    name: string,
+    body: unknown,
+  ): Promise<Response> {
     const auth = this.auth ?? getAuth(this.app ?? getApp());
     const idToken = await auth.currentUser?.getIdToken();
     if (!idToken) throw new Error("Not authenticated");

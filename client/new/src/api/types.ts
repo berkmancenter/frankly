@@ -50,6 +50,24 @@ export interface NotificationSettings {
   notifyEvents: boolean;
 }
 
+export interface ExternalIntegration {
+  id: string;
+  communityId: string;
+  displayName: string;
+  logoUrl: string | null;
+  description: string | null;
+  externalReferenceLabel: string | null;
+  isActive: boolean;
+  enabledForNewEvents: boolean;
+  /** Keep unknown event types so newer server values survive editing. */
+  events: string[];
+}
+
+export type ExternalIntegrationInput = Omit<ExternalIntegration, "id"> & {
+  integrationId?: string;
+  webhookUrl: string;
+};
+
 export interface PublicUser {
   id: string;
   displayName: string;
