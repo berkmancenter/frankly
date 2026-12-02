@@ -222,7 +222,7 @@
     },
     {
       "target": "react",
-      "public": "client/new/hosting",
+      "public": "client/new/dist",
       "rewrites": [
         {
           "source": "/share/**",
@@ -500,11 +500,7 @@
           ]
         }
       ],
-      "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**"
-      ],
+      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
       "redirects": [
         {
           "regex": "/home/community/(.*)",
