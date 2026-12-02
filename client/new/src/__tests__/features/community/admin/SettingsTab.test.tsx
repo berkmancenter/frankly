@@ -6,14 +6,18 @@ import type { Community } from "@/api/types";
 import { community } from "@/__tests__/support/fixtures";
 import { renderInCommunity } from "@/__tests__/support/renderWithProviders";
 import { SettingsTab } from "@/features/community/admin/SettingsTab";
-import { enableDevAdminSettings } from "@/utils/appInfo";
+import { enableDevAdminSettings, enableExternalIntegrations } from "@/utils/appInfo";
 
 vi.mock("@/utils/appInfo", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/utils/appInfo")>()),
   enableDevAdminSettings: vi.fn(() => false),
+  enableExternalIntegrations: vi.fn(() => false),
 }));
 
-beforeEach(() => vi.mocked(enableDevAdminSettings).mockReturnValue(false));
+beforeEach(() => {
+  vi.mocked(enableDevAdminSettings).mockReturnValue(false);
+  vi.mocked(enableExternalIntegrations).mockReturnValue(false);
+});
 
 const base = community();
 
@@ -30,6 +34,25 @@ function setup(over: Partial<Community> = {}, update = vi.fn<(community: Communi
 const toggle = (name: string) => screen.findByRole("switch", { name });
 
 describe("SettingsTab", () => {
+  it("does not fetch integrations when the feature is off", async () => {
+    const { api } = setup();
+    await toggle("Chat");
+    expect(screen.queryByRole("heading", { name: "Integrations" })).not.toBeInTheDocument();
+    expect(api.externalIntegrations.list).not.toHaveBeenCalled();
+  });
+
+  it("shows integration settings when enabled", async () => {
+    vi.mocked(enableExternalIntegrations).mockReturnValue(true);
+    const current = community();
+    renderInCommunity(<SettingsTab />, {
+      community: current,
+      status: "admin",
+      api: { externalIntegrations: { list: async () => [] } },
+    });
+    expect(await screen.findByText("No integrations yet.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Integrations" })).toBeInTheDocument();
+  });
+
   it("shows how the community is set up", async () => {
     setup({
       settings: { ...base.settings, dontAllowMembersToCreateMeetings: true, allowUnofficialTemplates: true, disableEmailDigests: true },

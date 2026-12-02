@@ -20,6 +20,10 @@ export const enableDevAdminSettings = (): boolean =>
   import.meta.env.NODE_ENV !== "production" ||
   import.meta.env.VITE_ENABLE_DEV_ADMIN_SETTINGS === "true";
 
-/** Developer-only features when the app is served from `localhost`. */
+// External integrations are opt-in, including in development.
+export const enableExternalIntegrations = (): boolean =>
+  import.meta.env.VITE_ENABLE_EXTERNAL_INTEGRATIONS === "true";
+
+// Developer-only features when the app is served from `localhost`.
 export const isLocalhost = (): boolean =>
   window.location.hostname === "localhost";

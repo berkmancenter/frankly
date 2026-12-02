@@ -15,9 +15,13 @@ import { useToast } from "@/components/Toast";
 import { useUpdateCommunity } from "@/queries/communities";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { colors, fontSizes } from "@/theme/tokens";
-import { enableDevAdminSettings } from "@/utils/appInfo";
+import {
+  enableDevAdminSettings,
+  enableExternalIntegrations,
+} from "@/utils/appInfo";
 import { humanizeKey } from "@/utils/strings";
 import { useIsMobile } from "@/utils/useResponsive";
+import { ExternalIntegrationsSection } from "./ExternalIntegrationsSection";
 
 interface Toggle {
   /** Identifies the switch while its change is saving. */
@@ -232,6 +236,24 @@ export function SettingsTab() {
         toggles={eventToggles}
         saving={saving}
       />
+      {enableExternalIntegrations() && (
+        <>
+          <Divider sx={{ my: "30px", borderColor: colors.onPrimaryContainer }} />
+          <SettingsSection
+            title={t({ id: "externalIntegrations", message: "Integrations" })}
+            description={t({
+              id: "externalIntegrationsDescription",
+              message:
+                "Send this community's recordings and transcripts to other tools through signed webhooks.",
+            })}
+          >
+            <ExternalIntegrationsSection
+              key={community.id}
+              communityId={community.id}
+            />
+          </SettingsSection>
+        </>
+      )}
       {enableDevAdminSettings() && (
         <Box component="section" sx={{ pt: "30px" }}>
           <Divider
@@ -268,11 +290,13 @@ function SettingsSection({
   description,
   toggles,
   saving,
+  children,
 }: {
   title: string;
   description?: string;
-  toggles: Toggle[];
-  saving: ReadonlySet<string>;
+  toggles?: Toggle[];
+  saving?: ReadonlySet<string>;
+  children?: ReactNode;
 }) {
   const isMobile = useIsMobile();
   return (
@@ -297,14 +321,19 @@ function SettingsSection({
         )}
       </Box>
       <Box sx={{ pt: isMobile ? 0 : "28px" }}>
-        <Card>
-          {toggles.map((toggle, index) => (
-            <Fragment key={toggle.id}>
-              <SwitchRow toggle={toggle} saving={saving.has(toggle.id)} />
-              {index < toggles.length - 1 && <Divider sx={{ mx: "16px" }} />}
-            </Fragment>
-          ))}
-        </Card>
+        {children ?? (
+          <Card>
+            {toggles?.map((toggle, index) => (
+              <Fragment key={toggle.id}>
+                <SwitchRow
+                  toggle={toggle}
+                  saving={saving?.has(toggle.id) ?? false}
+                />
+                {index < toggles.length - 1 && <Divider sx={{ mx: "16px" }} />}
+              </Fragment>
+            ))}
+          </Card>
+        )}
       </Box>
     </Box>
   );
