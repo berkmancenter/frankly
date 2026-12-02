@@ -3500,3 +3500,27 @@ msgstr "Webhook 网址 (https)"
 #: src/api/firebaseApi.ts
 msgid "Integration endpoint not found"
 msgstr "找不到集成端点"
+
+#. js-lingui-explicit-id
+msgid "integrationFixErrors"
+msgstr "请修正以下错误："
+
+#. js-lingui-explicit-id
+msgid "integrationDisplayNameRequired"
+msgstr "名称为必填项。"
+
+#. js-lingui-explicit-id
+msgid "integrationWebhookUrlRequired"
+msgstr "Webhook 网址为必填项。"
+
+#. js-lingui-explicit-id
+msgid "integrationWebhookUrlInvalid"
+msgstr "Webhook 网址必须是有效的 HTTPS 网址，且不包含凭据。"
+
+#. js-lingui-explicit-id
+msgid "integrationLogoUrlInvalid"
+msgstr "徽标网址必须是有效的 HTTPS 网址，且不包含凭据。"
+
+#. js-lingui-explicit-id
+msgid "integrationEventRequired"
+msgstr "请至少选择一个要发送的事件。"
