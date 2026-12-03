@@ -271,12 +271,19 @@ export interface Api {
       threadId: string,
       patch: { content?: string; imageUrl?: string },
     ): Promise<DiscussionThread>;
-    vote(threadId: string, vote: Vote): Promise<DiscussionThread>;
+    vote(
+      communityId: string,
+      threadId: string,
+      vote: Vote,
+    ): Promise<DiscussionThread>;
     setEmotion(
       threadId: string,
       emotion: EmotionType | null,
     ): Promise<DiscussionThread>;
-    listComments(threadId: string): Promise<DiscussionThreadComment[]>;
+    listComments(
+      threadId: string,
+      communityId: string,
+    ): Promise<DiscussionThreadComment[]>;
     addComment(
       threadId: string,
       communityId: string,

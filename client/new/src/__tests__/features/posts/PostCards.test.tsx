@@ -84,28 +84,28 @@ describe("VoteCluster", () => {
     await waitFor(() => expect(like).toHaveAttribute("aria-pressed", "true"));
 
     await user.click(like);
-    expect(api.threads.vote).toHaveBeenCalledWith("th1", "neutral");
+    expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "neutral");
   });
 
   it("sends a like when I have not voted yet", async () => {
     const user = userEvent.setup();
     const { api } = renderVotes(thread({ id: "th1" }));
     await user.click(await screen.findByRole("button", { name: "Like" }));
-    expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+    expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
   });
 
   it("sends a dislike, or a neutral vote when the dislike is undone", async () => {
     const user = userEvent.setup();
     const first = renderVotes(thread({ id: "th1" }));
     await user.click(await screen.findByRole("button", { name: "Dislike" }));
-    expect(first.api.threads.vote).toHaveBeenCalledWith("th1", "dislike");
+    expect(first.api.threads.vote).toHaveBeenCalledWith("c1", "th1", "dislike");
     first.unmount();
 
     const second = renderVotes(thread({ id: "th1", dislikedBy: [ME] }));
     const dislike = await screen.findByRole("button", { name: "Dislike" });
     await waitFor(() => expect(dislike).toHaveAttribute("aria-pressed", "true"));
     await user.click(dislike);
-    expect(second.api.threads.vote).toHaveBeenCalledWith("th1", "neutral");
+    expect(second.api.threads.vote).toHaveBeenCalledWith("c1", "th1", "neutral");
   });
 });
 
@@ -193,7 +193,7 @@ describe("PostPreviewCard", () => {
     const { api } = renderCard({}, { api: { threads: { listComments: async () => [], vote: async () => thread() } } });
     await user.click(await screen.findByRole("button", { name: "Like" }));
 
-    expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+    expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
     expect(screen.getByTestId("location").textContent).not.toContain("/post/");
   });
 

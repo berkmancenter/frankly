@@ -2614,22 +2614,23 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return mapThread(threadId, communityId, snapshot.data());
       },
 
-      async vote(threadId, vote) {
+      async vote(communityId, threadId, vote) {
         const user = await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
-        const changes = {
+        const threadRef = doc(
+          client.firestore,
+          "community",
+          communityId,
+          "discussion-threads",
+          threadId,
+        );
+        await updateDoc(threadRef, {
           likedByIds:
             vote === "like" ? arrayUnion(user.uid) : arrayRemove(user.uid),
           dislikedByIds:
             vote === "dislike" ? arrayUnion(user.uid) : arrayRemove(user.uid),
-        };
-        await updateDoc(threadRef, changes);
+        });
         const snapshot = await getDoc(threadRef);
-        return mapThread(
-          threadId,
-          threadRef.path.split("/")[1],
-          snapshot.data(),
-        );
+        return mapThread(threadId, communityId, snapshot.data());
       },
 
       async setEmotion(threadId, emotion) {
@@ -2661,14 +2662,16 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         );
       },
 
-      async listComments(threadId) {
+      async listComments(threadId, communityId) {
         await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
         const snapshots = await getDocs(
           query(
             collection(
               client.firestore,
-              threadRef.path,
+              "community",
+              communityId,
+              "discussion-threads",
+              threadId,
               "discussion-thread-comments",
             ),
             orderBy("createdAt", "desc"),

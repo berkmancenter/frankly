@@ -67,7 +67,7 @@ function votingServer() {
   return {
     list: async () => list,
     listComments: async () => [],
-    vote: async (threadId: string, vote: Vote) => {
+    vote: async (_communityId: string, threadId: string, vote: Vote) => {
       list = list.map((t) =>
         t.id !== threadId
           ? t
@@ -444,7 +444,7 @@ describe("PostsPage", () => {
         "aria-pressed",
         "true",
       );
-      expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+      expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
 
       release();
       // Server truth (two likes) replaces the guess after the refetch.
@@ -463,7 +463,7 @@ describe("PostsPage", () => {
       );
 
       await user.click(first.getByRole("button", { name: "Dislike" }));
-      expect(api.threads.vote).toHaveBeenLastCalledWith("th1", "neutral");
+      expect(api.threads.vote).toHaveBeenLastCalledWith("c1", "th1", "neutral");
       await waitFor(() => expect(first.getByText("0")).toBeInTheDocument());
     });
 

@@ -37,9 +37,7 @@ export function VoteCluster({
   const count = thread.likedBy.length - thread.dislikedBy.length;
   return (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      <Typography
-        sx={{ color: colors.onSurfaceVariant, mr: gap }}
-      >
+      <Typography sx={{ color: colors.onSurfaceVariant, mr: gap }}>
         {compactNumber(count)}
       </Typography>
       <ButtonBase
@@ -97,7 +95,7 @@ export function PostPreviewCard({
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const me = useCurrentUser();
-  const comments = useThreadComments(thread.id);
+  const comments = useThreadComments(thread.id, community.id);
   const emotion = useSetThreadEmotion(community.id, me?.id);
   const latest = comments.data?.find((c) => !c.deleted);
   const open = () =>
@@ -205,9 +203,7 @@ export function PostPreviewCard({
             >
               {latest.comment}
             </Typography>
-            <Typography
-              sx={{ textDecoration: "underline", mt: "4px" }}
-            >
+            <Typography sx={{ textDecoration: "underline", mt: "4px" }}>
               <Trans>See more</Trans>
             </Typography>
           </Box>
@@ -227,9 +223,7 @@ export function PostPreviewCard({
           }}
         >
           <Avatar name={me?.displayName} imageUrl={me?.imageUrl} size={42} />
-          <Typography
-            sx={{ color: colors.onSurfaceVariant }}
-          >
+          <Typography sx={{ color: colors.onSurfaceVariant }}>
             <Trans>Reply</Trans>
           </Typography>
         </ButtonBase>
