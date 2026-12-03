@@ -2557,6 +2557,23 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         );
       },
 
+      async get(communityId, threadId) {
+        await requireUser(client);
+        const snapshot = await getDoc(
+          doc(
+            client.firestore,
+            "community",
+            communityId,
+            "discussion-threads",
+            threadId,
+          ),
+        );
+        if (!snapshot.exists() || snapshot.data().isDeleted === true) {
+          throw new ApiError("notFound", t`Post not found`);
+        }
+        return mapThread(threadId, communityId, snapshot.data());
+      },
+
       async create(communityId, input) {
         const user = await requireUser(client);
         const threadRef = doc(
