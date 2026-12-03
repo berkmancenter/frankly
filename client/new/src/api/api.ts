@@ -120,6 +120,11 @@ export interface Api {
     listForUser(userId: string): Promise<Tag[]>;
     /** Existing tags whose title starts with `input`. */
     suggest(input: string): Promise<Tag[]>;
+    setForTemplate(
+      communityId: string,
+      templateId: string,
+      tags: Tag[],
+    ): Promise<void>;
     /** Tags the signed-in user's profile, creating the shared definition when it is new. */
     addToMyProfile(title: string): Promise<Tag>;
     removeFromMyProfile(tagId: string): Promise<void>;
@@ -185,6 +190,14 @@ export interface Api {
   templates: {
     list(communityId: string): Promise<Template[]>;
     get(communityId: string, templateId: string): Promise<Template>;
+    create(
+      communityId: string,
+      input: Pick<Template, "title" | "description" | "image">,
+    ): Promise<Template>;
+    update(
+      template: Template,
+      patch: Pick<Template, "title" | "description" | "image">,
+    ): Promise<Template>;
     /** Saves the card shown after sign-up (`pre`) or after the event (`post`); `null` removes it. */
     updatePrePost(
       template: Template,

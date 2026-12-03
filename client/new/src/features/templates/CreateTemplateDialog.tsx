@@ -1,0 +1,225 @@
+import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
+import Box from "@mui/material/Box";
+import Chip from "@mui/material/Chip";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useLingui } from "@lingui/react/macro";
+import { useEffect, useState } from "react";
+import type { Tag, Template } from "@/api/types";
+import { ActionButton } from "@/components/ActionButton";
+import { AppDialog } from "@/components/AppDialog";
+import { Upload } from "@/components/Upload";
+import { useToast } from "@/components/Toast";
+import { useApi } from "@/api/ApiProvider";
+import { useTemplateTags } from "@/queries/tags";
+import { useQueryClient } from "@tanstack/react-query";
+import { qk } from "@/queries/keys";
+import { useCommunityScope } from "@/scopes/CommunityScope";
+import { colors } from "@/theme/tokens";
+import { useIsMobile } from "@/utils/useResponsive";
+
+export type TemplateActionType = "create" | "edit" | "duplicate";
+
+/** Create, edit, or duplicate a community template. */
+export function CreateTemplateDialog({
+  // eslint-disable-next-line lingui/no-unlocalized-strings -- internal action enum, not UI text
+  action = "create",
+  template,
+  onClose,
+  afterSubmit,
+}: {
+  action?: TemplateActionType;
+  template?: Template;
+  onClose: () => void;
+  afterSubmit?: (template: Template) => void | Promise<void>;
+}) {
+  const { t } = useLingui();
+  const { community } = useCommunityScope();
+  const api = useApi();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const isMobile = useIsMobile();
+  const allTemplateTags = useTemplateTags(community.id).data ?? [];
+  const initialTags = allTemplateTags
+    .filter(({ templateId }) => templateId === template?.id)
+    .map(({ tag }) => tag);
+  const [title, setTitle] = useState(
+    action === "create" ? "" : (template?.title ?? ""),
+  );
+  const [description, setDescription] = useState(template?.description ?? "");
+  const [image, setImage] = useState(template?.image);
+  const [tags, setTags] = useState<Tag[]>(initialTags);
+  const [tagInput, setTagInput] = useState("");
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const editing = action === "edit" && !!template;
+
+  useEffect(() => {
+    if (template && initialTags.length > 0) setTags(initialTags);
+  }, [template, allTemplateTags]);
+
+  const addTag = () => {
+    const value = tagInput.trim();
+    if (!value || tags.some((tag) => tag.title.toLowerCase() === value.toLowerCase()))
+      return;
+    setTags((current) => [...current, { id: "", title: value }]);
+    setTagInput("");
+  };
+
+  const submit = async () => {
+    if (!title.trim()) return;
+    setSubmitting(true);
+    try {
+      const saved = editing
+        ? await api.templates.update(template!, {
+            title,
+            description,
+            image,
+          })
+        : await api.templates.create(community.id, { title, description, image });
+      await api.tags.setForTemplate(community.id, saved.id, tags);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: qk.templates(community.id) }),
+        queryClient.invalidateQueries({ queryKey: qk.templateTags(community.id) }),
+      ]);
+      await afterSubmit?.(saved);
+      onClose();
+    } catch {
+      toast.error(t`Something went wrong. Please try again.`);
+      setSubmitting(false);
+    }
+  };
+
+  const heading = editing ? t`Update template` : t`Create a template`;
+  return (
+    <AppDialog
+      open
+      onClose={onClose}
+      maxWidth={760}
+      fullscreenOnMobile
+      padding={30}
+      hideClose={submitting}
+      ariaLabel={heading}
+    >
+      <Typography component="h2" variant="h4" sx={{ pr: "40px", mb: "25px" }}>
+        {heading}
+      </Typography>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: isMobile ? "column" : "row",
+          alignItems: isMobile ? "stretch" : "flex-start",
+          gap: "16px",
+        }}
+      >
+        <Box
+          onClick={() => setUploadOpen(true)}
+          sx={{
+            width: isMobile ? "100%" : 160,
+            height: isMobile ? 200 : 160,
+            flexShrink: 0,
+            borderRadius: "12px",
+            overflow: "hidden",
+            bgcolor: colors.surfaceContainer,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+          }}
+        >
+          {image ? (
+            <img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          ) : (
+            <AddPhotoAlternateOutlinedIcon sx={{ fontSize: 40 }} />
+          )}
+        </Box>
+        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: "12px" }}>
+          <TextField
+            label={t`Template name`}
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            slotProps={{ htmlInput: { maxLength: 80 } }}
+            error={title.length > 80}
+          />
+          <TextField
+            label={t`Description`}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            multiline
+            minRows={4}
+            maxRows={4}
+          />
+        </Box>
+      </Box>
+      <Box sx={{ mt: "20px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+        {tags.map((tag) => (
+          <Chip
+            key={tag.id || tag.title}
+            label={`#${tag.title}`}
+            onDelete={() => setTags((current) => current.filter((item) => item !== tag))}
+          />
+        ))}
+        <TextField
+          label={t`Add tag`}
+          size="small"
+          value={tagInput}
+          onChange={(event) => setTagInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addTag();
+            }
+          }}
+          sx={{ minWidth: 180 }}
+        />
+        <ActionButton text={t`Add`} type="outline" disabled={!tagInput.trim()} onPress={addTag} />
+      </Box>
+      <Box sx={{ display: "flex", justifyContent: "flex-end", mt: "24px" }}>
+        <ActionButton
+          text={editing ? t`Update` : action === "duplicate" ? t`Duplicate` : t`Create`}
+          disabled={!title.trim() || submitting}
+          onPress={submit}
+        />
+      </Box>
+      <AppDialog
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        maxWidth={500}
+        padding={30}
+        ariaLabel={t`Upload image`}
+      >
+        <Upload
+          onUploaded={({ url }) => {
+            setImage(url);
+            setUploadOpen(false);
+          }}
+        />
+      </AppDialog>
+    </AppDialog>
+  );
+}
+
+export type CreateTemplateStart = {
+  action?: TemplateActionType;
+  template?: Template;
+  afterSubmit?: (template: Template) => void | Promise<void>;
+};
+
+/**
+ * Owner of the create-template dialog state. Callers render `dialog`; its form state exists only
+ * while that caller keeps it open, avoiding a global dialog store.
+ */
+export function useCreateTemplateDialog() {
+  const [state, setState] = useState<CreateTemplateStart | null>(null);
+  return {
+    open: (start: CreateTemplateStart = {}) => setState(start),
+    dialog: state ? (
+      <CreateTemplateDialog
+        action={state.action}
+        template={state.template}
+        afterSubmit={state.afterSubmit}
+        onClose={() => setState(null)}
+      />
+    ) : null,
+  };
+}

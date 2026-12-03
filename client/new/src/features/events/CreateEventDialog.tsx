@@ -29,6 +29,7 @@ import { useIsMobile } from "@/utils/useResponsive";
 import { useCreateEvent } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { colors, fontSizes } from "@/theme/tokens";
+// import Button from "@mui/material/Button";
 
 type StepId = "template" | "visibility" | "date" | "time";
 
@@ -351,7 +352,6 @@ function TemplateStep({
       >
         {canCreateTemplate && (
           <ButtonBase
-            onClick={onCreateTemplate}
             sx={{
               flex: "0 0 156px",
               height: 156,
@@ -362,6 +362,7 @@ function TemplateStep({
               color: "primary.main",
               bgcolor: colors.surfaceContainerLowest,
             }}
+            onClick={onCreateTemplate}
           >
             <AddIcon />
             <Typography
@@ -371,10 +372,22 @@ function TemplateStep({
                 color: "primary.main",
                 px: 1,
               }}
-            >
-              <Trans>Create a new template</Trans>
-            </Typography>
+            ></Typography>
           </ButtonBase>
+          // <Button
+          //   variant="contained"
+          //   size="large"
+          //   sx={{
+          //     flexDirection: "column",
+          //     gap: 1,
+          //     py: 3,
+          //     px: 4,
+          //     maxWidth: 200,
+          //   }}
+          // >
+          //   <AddIcon />
+          //   <Trans>Create a new template</Trans>
+          // </Button>
         )}
         {visible.map((t) => {
           const isSelected = selected?.id === t.id;
