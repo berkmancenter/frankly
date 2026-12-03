@@ -1,4 +1,5 @@
 import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import CloseIcon from "@mui/icons-material/Close";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import Dialog from "@mui/material/Dialog";
@@ -92,7 +93,7 @@ export function CreatePostDialog({
       >
         <Avatar name={me?.displayName} imageUrl={me?.imageUrl} size={42} />
         <IconButton aria-label={t`Close`} onClick={onClose}>
-          <img src="/media/x.png" alt="" width={30} height={30} />
+          <CloseIcon />
         </IconButton>
       </Box>
       <Box sx={{ pt: "20px", overflowY: "auto", flex: 1 }}>
@@ -108,7 +109,7 @@ export function CreatePostDialog({
                 display: "block",
               }}
             />
-            <ButtonBase
+            <IconButton
               aria-label={t`Remove image`}
               onClick={() => setImageUrl(undefined)}
               sx={{
@@ -120,14 +121,14 @@ export function CreatePostDialog({
                 p: "6px",
               }}
             >
-              <img
-                src="/media/x.png"
-                alt=""
-                width={18}
-                height={18}
-                style={{ filter: "invert(1)" }}
+              <CloseIcon
+                sx={{
+                  fontSize: 18,
+                  color: "primary.contrastText",
+                  "button:hover &": { color: "primary.main" },
+                }}
               />
-            </ButtonBase>
+            </IconButton>
           </Box>
         )}
         <Box
@@ -195,7 +196,7 @@ export function CreatePostDialog({
               onClick={() => setText((t) => `${t}${EMOJI_CHARS[i]}`)}
               sx={{ p: "6px", borderRadius: "8px", flexShrink: 0 }}
             >
-              <img src={`/media/${e.src}`} alt="" width={24} height={24} />
+              <Typography sx={{ fontSize: 24 }}>{EMOJI_CHARS[i]}</Typography>
             </ButtonBase>
           ))}
         </Box>

@@ -3,6 +3,7 @@ import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
+import CloseIcon from "@mui/icons-material/Close";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useId, useState } from "react";
 import type { DiscussionThread } from "@/api/types";
@@ -67,7 +68,7 @@ export function AddCommentDialog({
           <Trans>Add comment</Trans>
         </Typography>
         <IconButton aria-label={t`Close`} onClick={onClose}>
-          <img src="/media/x.png" alt="" width={32} height={32} />
+          <CloseIcon />
         </IconButton>
       </Box>
       <TextField
