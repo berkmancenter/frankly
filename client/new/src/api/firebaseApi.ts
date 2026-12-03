@@ -1696,17 +1696,25 @@ export function createFirebaseApi(client: FirebaseClient): Api {
           collection(client.firestore, "community", communityId, "templates"),
         );
         const data = {
+          id: reference.id,
+          collectionPath: reference.parent.path,
+          orderingPriority: 0,
+          creatorId: user.uid,
+          prerequisiteTemplateId: null,
+          createdDate: serverTimestamp(),
           title: input.title.trim(),
-          description: input.description?.trim() ?? "",
+          url: null,
           image:
             input.image ??
             `https://picsum.photos/seed/${reference.id}/300`,
-          status: "active",
-          creatorId: user.uid,
+          description: input.description?.trim() ?? "",
+          category: null,
+          eventSettings: null,
           isOfficial: false,
-          orderingPriority: 0,
+          status: "active",
           agendaItems: [],
-          createdDate: serverTimestamp(),
+          preEventCardData: null,
+          postEventCardData: null,
         };
         await setDoc(reference, data);
         return mapTemplate(reference.id, communityId, {
