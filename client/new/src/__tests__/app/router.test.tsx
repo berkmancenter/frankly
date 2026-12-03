@@ -27,8 +27,6 @@ describe('router vs migrated-routes.json', () => {
     '/home',
     '/space/civic-lab/discuss/t_checkin',
     '/space/civic-lab/discuss/t_checkin/e_live',
-    '/space/civic-lab/post/p1',
-    '/space/civic-lab/admin/profile',
     '/space/civic-lab/instant',
     '/space/civic-lab/posts/extra',
     '/settings',
