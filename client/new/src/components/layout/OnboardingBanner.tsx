@@ -29,22 +29,22 @@ const COPY: Record<
   { icon: string; title: MessageDescriptor; section: MessageDescriptor }
 > = {
   brandSpace: {
-    icon: "emoji-sparkle.png",
+    icon: "✨",
     title: msg`Looking good`,
     section: msg`Brand your space`,
   },
   createTemplate: {
-    icon: "emoji-notepad.png",
+    icon: "📝",
     title: msg`Looking good`,
     section: msg`Create a template`,
   },
   hostEvent: {
-    icon: "emoji-megaphone.png",
+    icon: "📣",
     title: msg`Get people talking`,
     section: msg`Schedule an event`,
   },
   inviteSomeone: {
-    icon: "emoji-calendar.png",
+    icon: "📅",
     title: msg`Get it on the books`,
     section: msg`Invite your people`,
   },
@@ -95,7 +95,10 @@ export function OnboardingBanner({
       <LinearProgress
         variant="determinate"
         value={(done / total) * 100}
-        aria-label={t({ id: "onboardingBanner.progress", message: "Onboarding progress" })}
+        aria-label={t({
+          id: "onboardingBanner.progress",
+          message: "Onboarding progress",
+        })}
         sx={{
           bgcolor: "primary.contrastText",
           "& .MuiLinearProgress-bar": { bgcolor: colors.primaryFixedDim },
@@ -111,10 +114,8 @@ export function OnboardingBanner({
       onClick={act}
       sx={{ color: "primary.contrastText", textAlign: "left", gap: "5px" }}
     >
-      <img src={`/media/${copy.icon}`} alt="" width={16} height={16} />
-      <Typography
-        sx={{ fontSize: 16, fontWeight: 600, color: "inherit" }}
-      >
+      <span>{copy.icon}</span>
+      <Typography sx={{ fontSize: 16, fontWeight: 600, color: "inherit" }}>
         {i18n._(copy.title)}
       </Typography>
       <Typography
@@ -129,7 +130,10 @@ export function OnboardingBanner({
   return (
     <Box
       role="region"
-      aria-label={t({ id: "onboardingBanner.region", message: "Community onboarding" })}
+      aria-label={t({
+        id: "onboardingBanner.region",
+        message: "Community onboarding",
+      })}
       sx={{ bgcolor: colors.primaryContainer, py: "5px", px: "10px" }}
     >
       {isMobile ? (
@@ -141,7 +145,10 @@ export function OnboardingBanner({
             </Typography>
             <IconButton
               size="small"
-              aria-label={t({ id: "onboardingBanner.dismiss", message: "Dismiss onboarding" })}
+              aria-label={t({
+                id: "onboardingBanner.dismiss",
+                message: "Dismiss onboarding",
+              })}
               onClick={onDismiss}
               sx={{ color: "primary.contrastText" }}
             >
@@ -162,7 +169,10 @@ export function OnboardingBanner({
               {done}/{total}
             </Typography>
             <IconButton
-              aria-label={t({ id: "onboardingBanner.dismiss", message: "Dismiss onboarding" })}
+              aria-label={t({
+                id: "onboardingBanner.dismiss",
+                message: "Dismiss onboarding",
+              })}
               onClick={onDismiss}
               sx={{ color: "primary.contrastText", ml: "12px" }}
             >

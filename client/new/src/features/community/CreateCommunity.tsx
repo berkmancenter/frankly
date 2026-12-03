@@ -290,7 +290,13 @@ function Created({
         textAlign: "center",
       }}
     >
-      <img src="/media/congrats.png" alt="" width={80} height={80} />
+      <span
+        role="img"
+        aria-label={t({ id: "celebrationEmoji", message: "celebration emoji" })}
+        style={{ fontSize: 80, lineHeight: 1, display: "inline-block" }}
+      >
+        🎉
+      </span>
       <Typography
         component="h2"
         sx={{ fontSize: fontSizes["3xl"], fontWeight: 700 }}
