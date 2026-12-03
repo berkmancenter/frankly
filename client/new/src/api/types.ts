@@ -414,7 +414,11 @@ export interface NewEventInput {
  * state machine) is written in terms of these payloads, so they stay until it is revisited.
  * ------------------------------------------------------------------------- */
 
-/** The seven emotions of the Flutter `EmotionType` (chat reactions + post/comment reactions). */
+/**
+ * The seven emotions of the (chat reactions + post/comment reactions).
+ * Backported from old Flutter app to maintain compatibility.
+ * See `EMOTION_EMOJIS` for the corresponding emoji characters.
+ */
 export type EmotionType =
   | "thumbsUp"
   | "heart"
@@ -423,6 +427,16 @@ export type EmotionType =
   | "plusOne"
   | "laughWithTears"
   | "heartEyes";
+
+export const EMOTION_EMOJIS: Record<EmotionType, string> = {
+  thumbsUp: "👍",
+  heart: "❤️",
+  hundred: "💯",
+  exclamation: "‼️",
+  plusOne: "➕",
+  laughWithTears: "😂",
+  heartEyes: "😍",
+};
 
 export interface EmotionVote {
   userId: string;
@@ -528,12 +542,16 @@ export interface Announcement {
   createdDate?: string;
 }
 
-
 /* ----------------------------------------------------------------------------
  * What admins download about an event
  * ------------------------------------------------------------------------- */
 
-export type RecordingSessionStatus = "starting" | "recording" | "stopping" | "stopped" | "failed";
+export type RecordingSessionStatus =
+  | "starting"
+  | "recording"
+  | "stopping"
+  | "stopped"
+  | "failed";
 
 /** One recording of an event's main room or of a breakout room. */
 export interface RecordingSession {

@@ -516,7 +516,7 @@ describe("PostsPage", () => {
       await user.click(first.getByRole("button", { name: "Add reaction" }));
       await user.click(screen.getByRole("button", { name: "Heart" }));
 
-      expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "heart");
+      expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
       // The strip of emoji + total appears before the server has answered.
       await waitFor(() => expect(first.getByText("1")).toBeInTheDocument());
       expect(

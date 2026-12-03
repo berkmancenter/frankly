@@ -30,7 +30,7 @@ export function AddCommentDialog({
   const toast = useToast();
   const add = useAddComment(thread.id, community.id);
   const [text, setText] = useState("");
-  const [touched, setTouched] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const empty = isBlank(text);
   const titleId = useId();
 
@@ -73,21 +73,19 @@ export function AddCommentDialog({
       <TextField
         sx={{ mt: "16px" }}
         label={t`Comment`}
-        autoFocus
         multiline
         minRows={3}
         maxRows={15}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onBlur={() => setTouched(true)}
-        error={touched && empty}
-        helperText={touched && empty ? t`Comment cannot be empty` : undefined}
+        error={submitted && empty}
+        helperText={submitted && empty ? t`Comment cannot be empty` : undefined}
       />
       <Box sx={{ display: "flex", justifyContent: "flex-end", mt: "16px" }}>
         <ActionButton
           text={t`Add comment`}
           onPress={async () => {
-            setTouched(true);
+            setSubmitted(true);
             if (empty) return;
             try {
               await add.mutateAsync({ comment: text.trim(), replyToCommentId });

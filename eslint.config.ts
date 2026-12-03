@@ -189,6 +189,7 @@ export default defineConfig(
             "gridTemplateColumns",
             "rowGap",
             "justifyItems",
+            "alignContent",
             "fontFamily",
             "borderTop",
             "borderLeft",
