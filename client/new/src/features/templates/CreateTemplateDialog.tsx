@@ -1,10 +1,6 @@
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
-import FormControl from "@mui/material/FormControl";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useLingui } from "@lingui/react/macro";
@@ -57,40 +53,14 @@ export function CreateTemplateDialog({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const editing = action === "edit" && !!template;
-  const availableTags = [
-    ...allTemplateTags.map(({ tag }) => tag),
-    ...tags,
-  ].filter(
-    (tag, index, items) =>
-      items.findIndex(
-        (candidate) =>
-          candidate.title.toLowerCase() === tag.title.toLowerCase(),
-      ) === index,
-  );
-  const isSelected = (tag: Tag) =>
-    tags.some(
-      (selected) => selected.title.toLowerCase() === tag.title.toLowerCase(),
-    );
-  const toggleTag = (tag: Tag) =>
-    setTags((current) =>
-      isSelected(tag)
-        ? current.filter(
-            (selected) =>
-              selected.title.toLowerCase() !== tag.title.toLowerCase(),
-          )
-        : [...current, tag],
-    );
 
   useEffect(() => {
-    if (template) setTags(initialTags);
+    if (template && initialTags.length > 0) setTags(initialTags);
   }, [template, allTemplateTags]);
 
   const addTag = () => {
     const value = tagInput.trim();
-    if (
-      !value ||
-      tags.some((tag) => tag.title.toLowerCase() === value.toLowerCase())
-    )
+    if (!value || tags.some((tag) => tag.title.toLowerCase() === value.toLowerCase()))
       return;
     setTags((current) => [...current, { id: "", title: value }]);
     setTagInput("");
@@ -106,17 +76,11 @@ export function CreateTemplateDialog({
             description,
             image,
           })
-        : await api.templates.create(community.id, {
-            title,
-            description,
-            image,
-          });
+        : await api.templates.create(community.id, { title, description, image });
       await api.tags.setForTemplate(community.id, saved.id, tags);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: qk.templates(community.id) }),
-        queryClient.invalidateQueries({
-          queryKey: qk.templateTags(community.id),
-        }),
+        queryClient.invalidateQueries({ queryKey: qk.templateTags(community.id) }),
       ]);
       await afterSubmit?.(saved);
       onClose();
@@ -164,23 +128,12 @@ export function CreateTemplateDialog({
           }}
         >
           {image ? (
-            <img
-              src={image}
-              alt=""
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
+            <img src={image} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           ) : (
             <AddPhotoAlternateOutlinedIcon sx={{ fontSize: 40 }} />
           )}
         </Box>
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            gap: "12px",
-          }}
-        >
+        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: "12px" }}>
           <TextField
             label={t`Template name`}
             value={title}
@@ -198,88 +151,32 @@ export function CreateTemplateDialog({
           />
         </Box>
       </Box>
-      <Box sx={{ mt: "20px" }}>
-        {isMobile ? (
-          <FormControl fullWidth size="small">
-            <InputLabel id="template-tags-label">{t`Tags`}</InputLabel>
-            <Select
-              labelId="template-tags-label"
-              label={t`Tags`}
-              multiple
-              value={tags.map((tag) => tag.title)}
-              onChange={(event) => {
-                const values = event.target.value as string[];
-                setTags(
-                  availableTags.filter((tag) => values.includes(tag.title)),
-                );
-              }}
-              renderValue={(selected) => (
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
-                  {(selected as string[]).map((title) => (
-                    <Chip key={title} label={`#${title}`} size="small" />
-                  ))}
-                </Box>
-              )}
-            >
-              {availableTags.map((tag) => (
-                <MenuItem key={tag.id || tag.title} value={tag.title}>
-                  #{tag.title}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        ) : (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-            {availableTags.map((tag) => (
-              <Chip
-                key={tag.id || tag.title}
-                label={`#${tag.title}`}
-                color={isSelected(tag) ? "primary" : "default"}
-                aria-pressed={isSelected(tag)}
-                onClick={() => toggleTag(tag)}
-              />
-            ))}
-          </Box>
-        )}
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "8px",
-            alignItems: "center",
-            mt: availableTags.length > 0 ? "12px" : 0,
+      <Box sx={{ mt: "20px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+        {tags.map((tag) => (
+          <Chip
+            key={tag.id || tag.title}
+            label={`#${tag.title}`}
+            onDelete={() => setTags((current) => current.filter((item) => item !== tag))}
+          />
+        ))}
+        <TextField
+          label={t`Add tag`}
+          size="small"
+          value={tagInput}
+          onChange={(event) => setTagInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              addTag();
+            }
           }}
-        >
-          <TextField
-            label={t`Add tag`}
-            size="small"
-            value={tagInput}
-            onChange={(event) => setTagInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                addTag();
-              }
-            }}
-            sx={{ maxWidth: 180, flex: 1 }}
-          />
-          <ActionButton
-            text={t`Add`}
-            type="outline"
-            disabled={!tagInput.trim()}
-            onPress={addTag}
-          />
-        </Box>
+          sx={{ minWidth: 180 }}
+        />
+        <ActionButton text={t`Add`} type="outline" disabled={!tagInput.trim()} onPress={addTag} />
       </Box>
       <Box sx={{ display: "flex", justifyContent: "flex-end", mt: "24px" }}>
         <ActionButton
-          text={
-            editing
-              ? t`Update`
-              : action === "duplicate"
-                ? t`Duplicate`
-                : t`Create`
-          }
+          text={editing ? t`Update` : action === "duplicate" ? t`Duplicate` : t`Create`}
           disabled={!title.trim() || submitting}
           onPress={submit}
         />
