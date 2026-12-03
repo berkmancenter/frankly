@@ -17,6 +17,14 @@ export function useThreads(communityId: string | undefined) {
   });
 }
 
+export function useThread(communityId: string, threadId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: qk.thread(threadId),
+    queryFn: () => api.threads.get(communityId, threadId),
+  });
+}
+
 export function useThreadComments(threadId: string, communityId: string) {
   const api = useApi();
   return useQuery({

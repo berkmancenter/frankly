@@ -291,6 +291,7 @@ export interface Api {
 
   threads: {
     list(communityId: string): Promise<DiscussionThread[]>;
+    get(communityId: string, threadId: string): Promise<DiscussionThread>;
     create(
       communityId: string,
       input: { title?: string; content: string; imageUrl?: string },
