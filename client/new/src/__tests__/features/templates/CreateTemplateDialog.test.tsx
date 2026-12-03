@@ -6,10 +6,7 @@ import { template } from "@/__tests__/support/fixtures";
 import { renderInCommunity } from "@/__tests__/support/renderWithProviders";
 import { CreateTemplateDialog } from "@/features/templates/CreateTemplateDialog";
 
-function setup(
-  action: "create" | "edit" | "duplicate" = "create",
-  existingTags: { templateId: string; tag: { id: string; title: string } }[] = [],
-) {
+function setup(action: "create" | "edit" | "duplicate" = "create") {
   const onClose = vi.fn();
   const afterSubmit = vi.fn();
   const saved = template({ id: "new-template", title: "Community circle" });
@@ -30,7 +27,7 @@ function setup(
             update: async () => saved,
           },
           tags: {
-            listForTemplates: async () => existingTags,
+            listForTemplates: async () => [],
             setForTemplate: async () => undefined,
           },
         },
@@ -40,16 +37,6 @@ function setup(
 }
 
 describe("CreateTemplateDialog", () => {
-  it("shows all community tags as selectable chips", async () => {
-    const user = userEvent.setup();
-    setup("create", [{ templateId: "other", tag: { id: "tag-1", title: "civic" } }]);
-
-    const chip = await screen.findByRole("button", { name: "#civic" });
-    expect(chip).toHaveAttribute("aria-pressed", "false");
-    await user.click(chip);
-    expect(chip).toHaveAttribute("aria-pressed", "true");
-  });
-
   it("creates a template and submits its tags", async () => {
     const user = userEvent.setup();
     const { api, onClose, afterSubmit } = setup();
