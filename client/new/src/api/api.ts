@@ -313,7 +313,6 @@ export interface Api {
     addComment(
       communityId: string,
       threadId: string,
-      communityId: string,
       input: { comment: string; replyToCommentId?: string },
     ): Promise<DiscussionThreadComment>;
   };

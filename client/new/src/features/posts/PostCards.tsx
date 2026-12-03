@@ -3,17 +3,16 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 import type { DiscussionThread } from "@/api/types";
 import { paths } from "@/app/paths";
 import { Avatar } from "@/components/Avatar";
 import { ProfileChip } from "@/components/ProfileChip";
-import { useGuardSignedIn } from "@/features/auth/SignInDialog";
 import { compactNumber } from "@/utils/format";
 import { useIsMobile } from "@/utils/useResponsive";
 import {
-  useLatestComment,
   useSetThreadEmotion,
+  useThreadComments,
   useVoteThread,
 } from "@/queries/threads";
 import { useCurrentUser, useCurrentUserId } from "@/queries/me";
@@ -33,16 +32,12 @@ export function VoteCluster({
   const { community } = useCommunityScope();
   const me = useCurrentUserId();
   const vote = useVoteThread(community.id, me);
-  // An anonymous session can reach the API; voting is for people with an account.
-  const { guard, dialog } = useGuardSignedIn();
   const liked = !!me && thread.likedBy.includes(me);
   const disliked = !!me && thread.dislikedBy.includes(me);
   const count = thread.likedBy.length - thread.dislikedBy.length;
   return (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      <Typography
-        sx={{ color: colors.onSurfaceVariant, mr: gap }}
-      >
+      <Typography sx={{ color: colors.onSurfaceVariant, mr: gap }}>
         {compactNumber(count)}
       </Typography>
       <ButtonBase
@@ -50,12 +45,10 @@ export function VoteCluster({
         aria-pressed={liked}
         onClick={(e) => {
           e.stopPropagation();
-          void guard(() =>
-            vote.mutate({
-              threadId: thread.id,
-              vote: liked ? "neutral" : "like",
-            }),
-          );
+          vote.mutate({
+            threadId: thread.id,
+            vote: liked ? "neutral" : "like",
+          });
         }}
         sx={{ borderRadius: 1 }}
       >
@@ -71,12 +64,10 @@ export function VoteCluster({
         aria-pressed={disliked}
         onClick={(e) => {
           e.stopPropagation();
-          void guard(() =>
-            vote.mutate({
-              threadId: thread.id,
-              vote: disliked ? "neutral" : "dislike",
-            }),
-          );
+          vote.mutate({
+            threadId: thread.id,
+            vote: disliked ? "neutral" : "dislike",
+          });
         }}
         sx={{ borderRadius: 1, ml: "5px" }}
       >
@@ -87,7 +78,6 @@ export function VoteCluster({
           height={20}
         />
       </ButtonBase>
-      {dialog}
     </Box>
   );
 }
@@ -105,11 +95,11 @@ export function PostPreviewCard({
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const me = useCurrentUser();
-  const latest = useLatestComment(community.id, thread.id).data;
+  const comments = useThreadComments(thread.id, community.id);
   const emotion = useSetThreadEmotion(community.id, me?.id);
-  const { guard, dialog } = useGuardSignedIn();
-  const postPath = paths.community(community.displayId).post(thread.id);
-  const open = () => navigate(postPath);
+  const latest = comments.data?.find((c) => !c.deleted);
+  const open = () =>
+    navigate(paths.community(community.displayId).post(thread.id));
 
   return (
     <Box
@@ -156,16 +146,10 @@ export function PostPreviewCard({
           }}
         />
       )}
-      {/* A real link, so the post can be opened from the keyboard; the card's own click does the
-          same for the mouse, and must not run again on top of it. */}
       <Typography
-        component={Link}
-        to={postPath}
-        onClick={(e: React.MouseEvent) => e.stopPropagation()}
         sx={{
           fontSize: fontSizes.md,
           color: colors.onSurfaceVariant,
-          textDecoration: "none",
           px: "20px",
           display: "-webkit-box",
           WebkitLineClamp: 5,
@@ -194,9 +178,7 @@ export function PostPreviewCard({
             emotions={thread.emotions}
             myUserId={me?.id}
             onSelect={(e) =>
-              void guard(() =>
-                emotion.mutate({ threadId: thread.id, emotion: e }),
-              )
+              emotion.mutate({ threadId: thread.id, emotion: e })
             }
           />
         </Box>
@@ -221,17 +203,7 @@ export function PostPreviewCard({
             >
               {latest.comment}
             </Typography>
-            <Typography
-              component={Link}
-              to={postPath}
-              onClick={(e: React.MouseEvent) => e.stopPropagation()}
-              sx={{
-                display: "inline-block",
-                color: "inherit",
-                textDecoration: "underline",
-                mt: "4px",
-              }}
-            >
+            <Typography sx={{ textDecoration: "underline", mt: "4px" }}>
               <Trans>See more</Trans>
             </Typography>
           </Box>
@@ -251,14 +223,11 @@ export function PostPreviewCard({
           }}
         >
           <Avatar name={me?.displayName} imageUrl={me?.imageUrl} size={42} />
-          <Typography
-            sx={{ color: colors.onSurfaceVariant }}
-          >
+          <Typography sx={{ color: colors.onSurfaceVariant }}>
             <Trans>Reply</Trans>
           </Typography>
         </ButtonBase>
       </Box>
-      {dialog}
     </Box>
   );
 }
