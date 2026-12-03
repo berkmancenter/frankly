@@ -1224,6 +1224,56 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return { id, title: clean };
       },
 
+      async setForTemplate(communityId, templateId, tags) {
+        await requireUser(client);
+        const reference = collection(
+          client.firestore,
+          "community",
+          communityId,
+          "templates",
+          templateId,
+          TAGS,
+        );
+        const existing = await getDocs(reference);
+        await Promise.all(existing.docs.map((snapshot) => deleteDoc(snapshot.ref)));
+        await Promise.all(
+          tags.map(async (tag) => {
+            let definitionId = tag.id;
+            if (!definitionId) {
+              const title = tag.title.trim();
+              const matches = await getDocs(
+                query(
+                  collection(client.firestore, TAG_DEFINITIONS),
+                  where("title", "==", title),
+                  limit(1),
+                ),
+              );
+              const existingDefinition = matches.docs[0];
+              if (existingDefinition) {
+                definitionId = existingDefinition.id;
+              } else {
+                const definition = doc(
+                  collection(client.firestore, TAG_DEFINITIONS),
+                );
+                await setDoc(definition, {
+                  id: definition.id,
+                  title,
+                  searchKey: normalizeSearchKey(title),
+                });
+                definitionId = definition.id;
+              }
+            }
+            await setDoc(doc(reference, definitionId), {
+              communityId,
+              // eslint-disable-next-line lingui/no-unlocalized-strings -- Firestore enum value, not UI text
+              taggedItemType: "template",
+              taggedItemId: templateId,
+              definitionId,
+            });
+          }),
+        );
+      },
+
       async removeFromMyProfile(tagId) {
         const user = await requireUser(client);
         await deleteDoc(
@@ -1638,6 +1688,47 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         if (!snapshot.exists())
           throw new ApiError("notFound", t`This template was not found.`);
         return mapTemplate(snapshot.id, communityId, snapshot.data());
+      },
+
+      async create(communityId, input) {
+        const user = await requireUser(client);
+        const reference = doc(
+          collection(client.firestore, "community", communityId, "templates"),
+        );
+        const data = {
+          title: input.title.trim(),
+          description: input.description?.trim() ?? "",
+          image:
+            input.image ??
+            `https://picsum.photos/seed/${reference.id}/300`,
+          status: "active",
+          creatorId: user.uid,
+          isOfficial: false,
+          orderingPriority: 0,
+          agendaItems: [],
+          createdDate: serverTimestamp(),
+        };
+        await setDoc(reference, data);
+        return mapTemplate(reference.id, communityId, {
+          ...data,
+          createdDate: new Date().toISOString(),
+        });
+      },
+
+      async update(template, patch) {
+        await requireUser(client);
+        const reference = templateDocument(
+          client,
+          template.communityId,
+          template.id,
+        );
+        await updateDoc(reference, {
+          title: patch.title.trim(),
+          description: patch.description?.trim() ?? "",
+          image: patch.image ?? deleteField(),
+        });
+        const snapshot = await getDoc(reference);
+        return mapTemplate(template.id, template.communityId, snapshot.data());
       },
 
       async updatePrePost(template, which, card) {

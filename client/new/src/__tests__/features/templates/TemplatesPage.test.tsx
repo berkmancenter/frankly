@@ -27,6 +27,18 @@ describe("TemplatesPage", () => {
     expect(screen.queryByText("Old Thing")).not.toBeInTheDocument();
   });
 
+  it("opens the create-template dialog from Add New", async () => {
+    renderInCommunity(<TemplatesPage />, {
+      status: "moderator",
+      api: {
+        templates: { list: async () => [checkIn] },
+        tags: { listForTemplates: async () => [] },
+      },
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Add New" }));
+    expect(await screen.findByRole("dialog")).toHaveAccessibleName("Create a template");
+  });
+
   it("searches by title", async () => {
     setup([checkIn, townHall]);
     await userEvent.type(await screen.findByLabelText("Search templates"), "town");

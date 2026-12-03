@@ -18,7 +18,7 @@ import { useTemplates } from "@/queries/templates";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { colors } from "@/theme/tokens";
 import { filterTemplates, templateCategories } from "@/utils/templateSearch";
-import { useCreateEventDialog } from "../events/CreateEventDialog";
+import { useCreateTemplateDialog } from "./CreateTemplateDialog";
 
 // Templates shown at first, and added by each "View more".
 const PAGE_SIZE = 30;
@@ -29,8 +29,9 @@ const PAGE_SIZE = 30;
  */
 export function TemplatesPage() {
   const { t } = useLingui();
-  const { community } = useCommunityScope();
-  const createEvent = useCreateEventDialog();
+  const { community, permissions } = useCommunityScope();
+
+  const createTemplate = useCreateTemplateDialog();
 
   const templates = useTemplates(community.id);
   const [query, setQuery] = useState("");
@@ -83,34 +84,20 @@ export function TemplatesPage() {
               <EmptyPageContent
                 type="templates"
                 showContainer={false}
-                onButtonPress={() => createEvent.open()}
+                onButtonPress={
+                  permissions.canCreateTemplate
+                    ? () => createTemplate.open()
+                    : undefined
+                }
               />
-              {createEvent.dialog}
+              {createTemplate.dialog}
             </Box>
           ) : (
             <>
-              <TextField
-                fullWidth
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setShown(PAGE_SIZE);
-                }}
-                label={t({
-                  id: "searchTemplates",
-                  message: "Search templates",
-                })}
-                sx={{ maxWidth: 450, mb: "12px" }}
-                slotProps={{
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
+              {/* 
+                Note: category filters are in the data model, but have never been exposed in the UI. 
+                Here for posterity.
+               */}
               {categories.length > 0 && (
                 <Box
                   sx={{
@@ -163,6 +150,43 @@ export function TemplatesPage() {
                   ))}
                 </Box>
               )}
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  mb: "12px",
+                }}
+              >
+                <TextField
+                  fullWidth
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setShown(PAGE_SIZE);
+                  }}
+                  label={t({
+                    id: "searchTemplates",
+                    message: "Search templates",
+                  })}
+                  sx={{ maxWidth: 450 }}
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <SearchIcon />
+                        </InputAdornment>
+                      ),
+                    },
+                  }}
+                />
+                {permissions.canCreateTemplate && (
+                  <ActionButton
+                    text={t`Add New`}
+                    onPress={() => createTemplate.open()}
+                  />
+                )}
+              </Box>
               {matching.length === 0 ? (
                 <Typography
                   sx={{
@@ -207,6 +231,7 @@ export function TemplatesPage() {
           )}
         </Box>
       </ConstrainedBody>
+      {createTemplate.dialog}
     </Box>
   );
 }
