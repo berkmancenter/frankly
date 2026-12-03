@@ -2633,9 +2633,15 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return mapThread(threadId, communityId, snapshot.data());
       },
 
-      async setEmotion(threadId, emotion) {
+      async setEmotion(communityId, threadId, emotion) {
         const user = await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
+        const threadRef = doc(
+          client.firestore,
+          "community",
+          communityId,
+          "discussion-threads",
+          threadId,
+        );
         await runTransaction(client.firestore, async (transaction) => {
           const snapshot = await transaction.get(threadRef);
           if (!snapshot.exists()) {
@@ -2655,11 +2661,7 @@ export function createFirebaseApi(client: FirebaseClient): Api {
           });
         });
         const snapshot = await getDoc(threadRef);
-        return mapThread(
-          threadId,
-          threadRef.path.split("/")[1],
-          snapshot.data(),
-        );
+        return mapThread(threadId, communityId, snapshot.data());
       },
 
       async listComments(threadId, communityId) {

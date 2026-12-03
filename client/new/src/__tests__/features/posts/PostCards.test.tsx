@@ -216,7 +216,7 @@ describe("PostPreviewCard", () => {
     await user.click(await screen.findByRole("button", { name: "Add reaction" }));
     await user.click(screen.getByRole("button", { name: "Heart" }));
 
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "heart");
+    expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
     expect(screen.getByTestId("location").textContent).not.toContain("/post/");
   });
 
@@ -231,7 +231,7 @@ describe("PostPreviewCard", () => {
     await waitFor(() => expect(heart).toHaveAttribute("aria-pressed", "true"));
 
     await user.click(heart);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", null);
+    expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", null);
   });
 
   it("shows the reactions already on the post with their total", async () => {

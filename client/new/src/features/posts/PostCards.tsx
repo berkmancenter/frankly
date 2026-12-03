@@ -1,6 +1,11 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
+import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
+import ThumbDownIcon from "@mui/icons-material/ThumbDown";
+import ThumbDownOutlinedIcon from "@mui/icons-material/ThumbDownOutlined";
+import ThumbUpIcon from "@mui/icons-material/ThumbUp";
+import ThumbUpOutlinedIcon from "@mui/icons-material/ThumbUpOutlined";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useNavigate } from "react-router";
@@ -40,9 +45,11 @@ export function VoteCluster({
       <Typography sx={{ color: colors.onSurfaceVariant, mr: gap }}>
         {compactNumber(count)}
       </Typography>
-      <ButtonBase
+      <IconButton
         aria-label={t`Like`}
         aria-pressed={liked}
+        color={liked ? "primary" : "default"}
+        size="large"
         onClick={(e) => {
           e.stopPropagation();
           vote.mutate({
@@ -50,18 +57,18 @@ export function VoteCluster({
             vote: liked ? "neutral" : "like",
           });
         }}
-        sx={{ borderRadius: 1 }}
       >
-        <img
-          src={`/media/${liked ? "like-selected" : "like"}.png`}
-          alt=""
-          width={20}
-          height={20}
-        />
-      </ButtonBase>
-      <ButtonBase
+        {liked ? (
+          <ThumbUpIcon fontSize="small" />
+        ) : (
+          <ThumbUpOutlinedIcon fontSize="small" />
+        )}
+      </IconButton>
+      <IconButton
         aria-label={t`Dislike`}
         aria-pressed={disliked}
+        color={disliked ? "primary" : "default"}
+        size="large"
         onClick={(e) => {
           e.stopPropagation();
           vote.mutate({
@@ -69,15 +76,14 @@ export function VoteCluster({
             vote: disliked ? "neutral" : "dislike",
           });
         }}
-        sx={{ borderRadius: 1, ml: "5px" }}
+        sx={{ ml: "5px" }}
       >
-        <img
-          src={`/media/${disliked ? "dislike-selected" : "dislike"}.png`}
-          alt=""
-          width={20}
-          height={20}
-        />
-      </ButtonBase>
+        {disliked ? (
+          <ThumbDownIcon fontSize="small" />
+        ) : (
+          <ThumbDownOutlinedIcon fontSize="small" />
+        )}
+      </IconButton>
     </Box>
   );
 }
