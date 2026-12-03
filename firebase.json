@@ -222,7 +222,7 @@
     },
     {
       "target": "react",
-      "public": "client/new/dist",
+      "public": "client/new/hosting",
       "rewrites": [
         {
           "source": "/share/**",
@@ -437,6 +437,10 @@
           "destination": "/_new/index.html"
         },
         {
+          "regex": "^/space/[^/]+/admin/[^/]+/?$",
+          "destination": "/_new/index.html"
+        },
+        {
           "source": "**",
           "function": "ServeIndex"
         }
@@ -500,7 +504,11 @@
           ]
         }
       ],
-      "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
       "redirects": [
         {
           "regex": "/home/community/(.*)",
