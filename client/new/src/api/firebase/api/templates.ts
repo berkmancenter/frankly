@@ -5,6 +5,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  serverTimestamp,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import type { Api } from "../../api";
@@ -91,6 +93,47 @@ export function createTemplatesApi(client: FirebaseClient): Api["templates"] {
       if (!snapshot.exists())
         throw new ApiError("notFound", t`This template was not found.`);
       return mapTemplate(snapshot.id, communityId, snapshot.data());
+    },
+
+    async create(communityId, input) {
+      const user = await requireUser(client);
+      const reference = doc(
+        collection(client.firestore, "community", communityId, "templates"),
+      );
+      const data = {
+        title: input.title.trim(),
+        description: input.description?.trim() ?? "",
+        image:
+          input.image ??
+          `https://picsum.photos/seed/${reference.id}/300`,
+        status: "active",
+        creatorId: user.uid,
+        isOfficial: false,
+        orderingPriority: 0,
+        agendaItems: [],
+        createdDate: serverTimestamp(),
+      };
+      await setDoc(reference, data);
+      return mapTemplate(reference.id, communityId, {
+        ...data,
+        createdDate: new Date().toISOString(),
+      });
+    },
+
+    async update(template, patch) {
+      await requireUser(client);
+      const reference = templateDocument(
+        client,
+        template.communityId,
+        template.id,
+      );
+      await updateDoc(reference, {
+        title: patch.title.trim(),
+        description: patch.description?.trim() ?? "",
+        image: patch.image ?? deleteField(),
+      });
+      const snapshot = await getDoc(reference);
+      return mapTemplate(template.id, template.communityId, snapshot.data());
     },
 
     async updatePrePost(template, which, card) {

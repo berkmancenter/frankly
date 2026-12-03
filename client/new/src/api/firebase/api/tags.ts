@@ -193,6 +193,58 @@ export function createTagsApi(client: FirebaseClient): Api["tags"] {
       await deleteDoc(resourceTagRef(client, communityId, resourceId, tagId));
     },
 
+    async setForTemplate(communityId, templateId, tags) {
+      await requireUser(client);
+      const reference = collection(
+        client.firestore,
+        "community",
+        communityId,
+        "templates",
+        templateId,
+        TAGS,
+      );
+      const existing = await getDocs(reference);
+      await Promise.all(
+        existing.docs.map((snapshot) => deleteDoc(snapshot.ref)),
+      );
+      await Promise.all(
+        tags.map(async (tag) => {
+          let definitionId = tag.id;
+          if (!definitionId) {
+            const title = tag.title.trim();
+            const matches = await getDocs(
+              query(
+                collection(client.firestore, TAG_DEFINITIONS),
+                where("title", "==", title),
+                limit(1),
+              ),
+            );
+            const existingDefinition = matches.docs[0];
+            if (existingDefinition) {
+              definitionId = existingDefinition.id;
+            } else {
+              const definition = doc(
+                collection(client.firestore, TAG_DEFINITIONS),
+              );
+              await setDoc(definition, {
+                id: definition.id,
+                title,
+                searchKey: normalizeSearchKey(title),
+              });
+              definitionId = definition.id;
+            }
+          }
+          await setDoc(doc(reference, definitionId), {
+            communityId,
+            // eslint-disable-next-line lingui/no-unlocalized-strings -- Firestore enum value, not UI text
+            taggedItemType: "template",
+            taggedItemId: templateId,
+            definitionId,
+          });
+        }),
+      );
+    },
+
     async addToMyProfile(title) {
       const user = await requireUser(client);
       const tag = await lookupOrCreateDefinition(client, title);
