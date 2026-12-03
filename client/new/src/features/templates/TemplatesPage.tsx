@@ -18,6 +18,7 @@ import { useTemplates } from "@/queries/templates";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { colors } from "@/theme/tokens";
 import { filterTemplates, templateCategories } from "@/utils/templateSearch";
+import { useCreateEventDialog } from "../events/CreateEventDialog";
 
 // Templates shown at first, and added by each "View more".
 const PAGE_SIZE = 30;
@@ -29,6 +30,8 @@ const PAGE_SIZE = 30;
 export function TemplatesPage() {
   const { t } = useLingui();
   const { community } = useCommunityScope();
+  const createEvent = useCreateEventDialog();
+
   const templates = useTemplates(community.id);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>();
@@ -36,7 +39,8 @@ export function TemplatesPage() {
   const [shown, setShown] = useState(PAGE_SIZE);
 
   const active = useMemo(
-    () => (templates.data ?? []).filter((template) => template.status === "active"),
+    () =>
+      (templates.data ?? []).filter((template) => template.status === "active"),
     [templates.data],
   );
   const categories = useMemo(() => templateCategories(active), [active]);
@@ -54,7 +58,9 @@ export function TemplatesPage() {
     const found = filterTemplates(active, query, category);
     if (!tagId) return found;
     const tagged = new Set(
-      (templateTags ?? []).filter(({ tag }) => tag.id === tagId).map(({ templateId }) => templateId),
+      (templateTags ?? [])
+        .filter(({ tag }) => tag.id === tagId)
+        .map(({ templateId }) => templateId),
     );
     return found.filter((template) => tagged.has(template.id));
   }, [active, query, category, tagId, templateTags]);
@@ -74,7 +80,12 @@ export function TemplatesPage() {
             />
           ) : active.length === 0 ? (
             <Box sx={{ pt: "30px", display: "flex", justifyContent: "center" }}>
-              <EmptyPageContent type="templates" showContainer={false} />
+              <EmptyPageContent
+                type="templates"
+                showContainer={false}
+                onButtonPress={() => createEvent.open()}
+              />
+              {createEvent.dialog}
             </Box>
           ) : (
             <>
@@ -85,7 +96,10 @@ export function TemplatesPage() {
                   setQuery(event.target.value);
                   setShown(PAGE_SIZE);
                 }}
-                label={t({ id: "searchTemplates", message: "Search templates" })}
+                label={t({
+                  id: "searchTemplates",
+                  message: "Search templates",
+                })}
                 sx={{ maxWidth: 450, mb: "12px" }}
                 slotProps={{
                   input: {
@@ -98,7 +112,14 @@ export function TemplatesPage() {
                 }}
               />
               {categories.length > 0 && (
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px", mb: "20px" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "4px",
+                    mb: "20px",
+                  }}
+                >
                   {categories.map((name) => (
                     <Chip
                       key={name}
@@ -114,9 +135,19 @@ export function TemplatesPage() {
                 </Box>
               )}
               {tags.length > 0 && (
-                <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "4px", mb: "20px" }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "4px",
+                    mb: "20px",
+                  }}
+                >
                   <TuneIcon aria-hidden sx={{ mr: "6px" }} />
-                  <Typography sx={{ mr: "10px" }}>{t({ id: "filter", message: "Filter" })}</Typography>
+                  <Typography sx={{ mr: "10px" }}>
+                    {t({ id: "filter", message: "Filter" })}
+                  </Typography>
                   {tags.map((tag) => (
                     <Chip
                       key={tag.id}
@@ -133,24 +164,42 @@ export function TemplatesPage() {
                 </Box>
               )}
               {matching.length === 0 ? (
-                <Typography sx={{ py: "40px", textAlign: "center", color: colors.onSurfaceVariant }}>
-                  {t({ id: "noTemplatesFound", message: "No templates found." })}
+                <Typography
+                  sx={{
+                    py: "40px",
+                    textAlign: "center",
+                    color: colors.onSurfaceVariant,
+                  }}
+                >
+                  {t({
+                    id: "noTemplatesFound",
+                    message: "No templates found.",
+                  })}
                 </Typography>
               ) : (
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: "14px 8px" }}>
+                <Box
+                  sx={{ display: "flex", flexWrap: "wrap", gap: "14px 8px" }}
+                >
                   {matching.slice(0, shown).map((template) => (
                     <TemplateCard
                       key={template.id}
                       template={template}
-                      to={paths.community(community.displayId).template(template.id)}
+                      to={paths
+                        .community(community.displayId)
+                        .template(template.id)}
                     />
                   ))}
                 </Box>
               )}
               {shown < matching.length && (
-                <Box sx={{ py: "20px", display: "flex", justifyContent: "center" }}>
+                <Box
+                  sx={{ py: "20px", display: "flex", justifyContent: "center" }}
+                >
                   <ActionButton onPress={() => setShown((n) => n + PAGE_SIZE)}>
-                    {t({ id: "viewMoreTemplates", message: "View more templates" })}
+                    {t({
+                      id: "viewMoreTemplates",
+                      message: "View more templates",
+                    })}
                   </ActionButton>
                 </Box>
               )}
