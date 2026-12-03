@@ -92,7 +92,9 @@ export interface Api {
     list(communityId: string): Promise<ExternalIntegration[]>;
     /** Admin-only URL, stored separately from the public integration metadata. */
     getWebhookUrl(communityId: string, integrationId: string): Promise<string>;
-    upsert(input: ExternalIntegrationInput): Promise<{ integrationId: string; secret?: string }>;
+    upsert(
+      input: ExternalIntegrationInput,
+    ): Promise<{ integrationId: string; secret?: string }>;
     rotateSecret(communityId: string, integrationId: string): Promise<string>;
     delete(communityId: string, integrationId: string): Promise<void>;
   };
@@ -126,7 +128,10 @@ export interface Api {
   notifications: {
     /** The user's email settings for a community (both on until they say otherwise). */
     get(communityId: string): Promise<NotificationSettings>;
-    update(communityId: string, patch: Partial<NotificationSettings>): Promise<NotificationSettings>;
+    update(
+      communityId: string,
+      patch: Partial<NotificationSettings>,
+    ): Promise<NotificationSettings>;
   };
 
   communities: {
@@ -181,7 +186,11 @@ export interface Api {
     list(communityId: string): Promise<Template[]>;
     get(communityId: string, templateId: string): Promise<Template>;
     /** Saves the card shown after sign-up (`pre`) or after the event (`post`); `null` removes it. */
-    updatePrePost(template: Template, which: 'pre' | 'post', card: PrePostCard | null): Promise<void>;
+    updatePrePost(
+      template: Template,
+      which: "pre" | "post",
+      card: PrePostCard | null,
+    ): Promise<void>;
     clearAgenda(template: Template): Promise<void>;
     upsertAgendaItem(template: Template, item: AgendaItem): Promise<void>;
     deleteAgendaItem(template: Template, itemId: string): Promise<void>;
@@ -196,7 +205,11 @@ export interface Api {
     /** Active events the signed-in user is registered for, across every community. */
     listMine(): Promise<Event[]>;
     create(input: NewEventInput): Promise<Event>;
-    get(communityId: string, templateId: string, eventId: string): Promise<Event>;
+    get(
+      communityId: string,
+      templateId: string,
+      eventId: string,
+    ): Promise<Event>;
     listParticipants(eventId: string): Promise<ParticipantWithUser[]>;
     /**
      * The signed-in user's own registration, or `undefined` if they never RSVP'd. Readable even
@@ -205,7 +218,10 @@ export interface Api {
      */
     getMyParticipant(eventId: string): Promise<Participant | undefined>;
     /** RSVPs the signed-in user; with `joinCommunity` they also follow the community. */
-    join(event: Event, options?: { joinCommunity?: boolean; survey?: SurveyAnswer[] }): Promise<void>;
+    join(
+      event: Event,
+      options?: { joinCommunity?: boolean; survey?: SurveyAnswer[] },
+    ): Promise<void>;
     /** Withdraws an RSVP: the signed-in user's, or `participantId`'s when the host or a moderator removes them. */
     leave(event: Event, participantId?: string): Promise<void>;
     cancel(event: Event): Promise<void>;
@@ -225,15 +241,25 @@ export interface Api {
     /** Puts the steps in this order; rejects when the ids no longer match the agenda. */
     reorderAgenda(event: Event, ids: string[]): Promise<void>;
     /** Saves the sign-up questions used to match people into breakout rooms. */
-    saveSurveyQuestions(event: Event, questions: SurveyQuestion[]): Promise<void>;
+    saveSurveyQuestions(
+      event: Event,
+      questions: SurveyQuestion[],
+    ): Promise<void>;
     /** Changes how people are split into breakout rooms (defining breakouts if they were not yet). */
     updateBreakoutSettings(
       event: Event,
-      patch: { assignmentMethod?: BreakoutAssignmentMethod; targetParticipants?: number },
+      patch: {
+        assignmentMethod?: BreakoutAssignmentMethod;
+        targetParticipants?: number;
+      },
     ): Promise<void>;
     /** Saves the card shown after sign-up (`pre`) or after the event (`post`); `null` removes it. */
-    updatePrePost(event: Event, which: 'pre' | 'post', card: PrePostCard | null): Promise<void>;
-    updateSettings(event: Event, settings: EventSettingsUpdate): Promise<Event>;
+    updatePrePost(
+      event: Event,
+      which: "pre" | "post",
+      card: PrePostCard | null,
+    ): Promise<void>;
+    updateSettings(event: Event, settings: EventSettings): Promise<Event>;
     hasAttendedTemplate(templateId: string): Promise<boolean>;
     /** Who signed up, with member details; for admins only. */
     registrants(event: Event): Promise<RegistrantRecord[]>;
@@ -265,7 +291,11 @@ export interface Api {
       threadId: string,
       patch: { content?: string; imageUrl?: string },
     ): Promise<DiscussionThread>;
-    vote(communityId: string, threadId: string, vote: Vote): Promise<DiscussionThread>;
+    vote(
+      communityId: string,
+      threadId: string,
+      vote: Vote,
+    ): Promise<DiscussionThread>;
     setEmotion(
       communityId: string,
       threadId: string,
@@ -283,6 +313,7 @@ export interface Api {
     addComment(
       communityId: string,
       threadId: string,
+      communityId: string,
       input: { comment: string; replyToCommentId?: string },
     ): Promise<DiscussionThreadComment>;
   };
