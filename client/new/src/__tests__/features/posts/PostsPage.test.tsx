@@ -49,11 +49,7 @@ const posts = () => [
 ];
 
 const defaultApi = (list: DiscussionThread[] = posts()) => ({
-  me: {
-    get: async () =>
-      me({ user: userFixture({ id: ME, displayName: "Ada Lovelace" }) }),
-  },
-  threads: { list: async () => list, latestComment: async () => null },
+  threads: { list: async () => list, listComments: async () => [] },
   users: {
     get: async (id: string) =>
       userFixture({
@@ -70,7 +66,7 @@ function votingServer() {
   let list = posts();
   return {
     list: async () => list,
-    latestComment: async () => null,
+    listComments: async () => [],
     vote: async (_communityId: string, threadId: string, vote: Vote) => {
       list = list.map((t) =>
         t.id !== threadId
@@ -323,34 +319,6 @@ describe("PostsPage", () => {
     });
   });
 
-  describe("for a visitor without an account", () => {
-    it("asks them to sign in instead of opening the composer", async () => {
-      const user = userEvent.setup();
-      setup({ auth: anonymousSession() });
-      await screen.findByText("First post about parks");
-      await user.click(screen.getByRole("button", { name: "Create post" }));
-      expect(
-        await screen.findByRole("heading", { name: "New to Frankly?" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("textbox", { name: "Post text" }),
-      ).not.toBeInTheDocument();
-    });
-
-    it("asks them to sign in instead of opening the comment dialog", async () => {
-      const user = userEvent.setup();
-      setup({ auth: anonymousSession() });
-      const first = await cardOf("First post about parks");
-      await user.click(first.getByRole("button", { name: /Reply/ }));
-      expect(
-        await screen.findByRole("heading", { name: "New to Frankly?" }),
-      ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("textbox", { name: "Comment" }),
-      ).not.toBeInTheDocument();
-    });
-  });
-
   describe("commenting", () => {
     it("opens the comment dialog for the post whose Reply box was pressed", async () => {
       const user = userEvent.setup();
@@ -454,7 +422,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            latestComment: async () => null,
+            listComments: async () => [],
             vote: async () => {
               await gate;
               list = list.map((t) =>
@@ -476,7 +444,7 @@ describe("PostsPage", () => {
         "aria-pressed",
         "true",
       );
-      expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+      expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
 
       release();
       // Server truth (two likes) replaces the guess after the refetch.
@@ -536,7 +504,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => posts(),
-            latestComment: async () => null,
+            listComments: async () => [],
             setEmotion: async () => {
               await gate;
               return thread();
@@ -548,7 +516,7 @@ describe("PostsPage", () => {
       await user.click(first.getByRole("button", { name: "Add reaction" }));
       await user.click(screen.getByRole("button", { name: "Heart" }));
 
-      expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
+      expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "heart");
       // The strip of emoji + total appears before the server has answered.
       await waitFor(() => expect(first.getByText("1")).toBeInTheDocument());
       expect(

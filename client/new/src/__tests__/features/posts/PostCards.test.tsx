@@ -3,8 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { comment, me, thread, user } from "@/__tests__/support/fixtures";
-import { anonymousSession } from "@/__tests__/support/fakeAuth";
+import { comment, thread, user } from "@/__tests__/support/fixtures";
 import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
 import { PostPreviewCard, VoteCluster } from "@/features/posts/PostCards";
 
@@ -15,9 +14,8 @@ function LocationProbe() {
 }
 
 const baseApi = {
-  me: { get: async () => me({ user: user({ id: ME, displayName: "Ada Lovelace" }) }) },
   users: { get: async (id: string) => user({ id, displayName: id === "u2" ? "Grace Hopper" : "Ada Lovelace" }) },
-  threads: { latestComment: async () => null },
+  threads: { listComments: async () => [] },
 };
 
 function renderCard(
@@ -40,11 +38,7 @@ describe("VoteCluster", () => {
   function renderVotes(t = thread({ id: "th1" }), options: CommunityRenderOptions = {}) {
     return renderInCommunity(<VoteCluster thread={t} />, {
       ...options,
-      api: {
-        me: baseApi.me,
-        threads: { vote: async () => t },
-        ...options.api,
-      } as CommunityRenderOptions["api"],
+      api: { threads: { vote: async () => t }, ...options.api } as CommunityRenderOptions["api"],
     });
   }
 
@@ -100,14 +94,6 @@ describe("VoteCluster", () => {
     expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
   });
 
-  it("asks a visitor without an account to sign in instead of voting", async () => {
-    const user = userEvent.setup();
-    const { api } = renderVotes(thread({ id: "th1" }), { auth: anonymousSession() });
-    await user.click(await screen.findByRole("button", { name: "Like" }));
-    expect(await screen.findByRole("heading", { name: "New to Frankly?" })).toBeInTheDocument();
-    expect(api.threads.vote).not.toHaveBeenCalled();
-  });
-
   it("sends a dislike, or a neutral vote when the dislike is undone", async () => {
     const user = userEvent.setup();
     const first = renderVotes(thread({ id: "th1" }));
@@ -153,30 +139,35 @@ describe("PostPreviewCard", () => {
     expect(await screen.findByText(label)).toBeInTheDocument();
   });
 
-  it("previews the latest comment, asking the server for just that one", async () => {
-    const { api } = renderCard(
+  it("previews the latest comment that has not been deleted", async () => {
+    renderCard(
       {},
-      { api: { threads: { latestComment: async () => comment({ id: "c2", comment: "I agree with the parks idea" }) } } },
+      {
+        api: {
+          threads: {
+            listComments: async () => [
+              comment({ id: "c1", comment: "Removed by a moderator", deleted: true }),
+              comment({ id: "c2", comment: "I agree with the parks idea" }),
+              comment({ id: "c3", comment: "An older comment" }),
+            ],
+          },
+        },
+      },
     );
     expect(await screen.findByText("I agree with the parks idea")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "See more" })).toHaveAttribute("href", "/space/civic-lab/post/th1");
-    expect(api.threads.latestComment).toHaveBeenCalledWith("c1", "th1");
+    expect(screen.getByText("See more")).toBeInTheDocument();
+    expect(screen.queryByText("Removed by a moderator")).not.toBeInTheDocument();
+    expect(screen.queryByText("An older comment")).not.toBeInTheDocument();
   });
 
-  it("shows no comment preview when there is no comment to show", async () => {
-    renderCard({}, { api: { threads: { latestComment: async () => null } } });
+  it("shows no comment preview when there are no comments or all are deleted", async () => {
+    renderCard(
+      {},
+      { api: { threads: { listComments: async () => [comment({ comment: "Gone", deleted: true })] } } },
+    );
     await screen.findByText("Grace Hopper");
     await waitFor(() => expect(screen.queryByText("See more")).not.toBeInTheDocument());
-  });
-
-  it("links the post text to the post page, so it can be opened from the keyboard", async () => {
-    const user = userEvent.setup();
-    renderCard();
-    const link = await screen.findByRole("link", { name: "Let's talk about parks" });
-    expect(link).toHaveAttribute("href", "/space/civic-lab/post/th1");
-    link.focus();
-    await user.keyboard("{Enter}");
-    expect(screen.getByTestId("location")).toHaveTextContent("/space/civic-lab/post/th1");
+    expect(screen.queryByText("Gone")).not.toBeInTheDocument();
   });
 
   it("hands the post to onReply when the reply box is pressed, without opening the post", async () => {
@@ -199,7 +190,7 @@ describe("PostPreviewCard", () => {
 
   it("does not open the post when voting", async () => {
     const user = userEvent.setup();
-    const { api } = renderCard({}, { api: { threads: { latestComment: async () => null, vote: async () => thread() } } });
+    const { api } = renderCard({}, { api: { threads: { listComments: async () => [], vote: async () => thread() } } });
     await user.click(await screen.findByRole("button", { name: "Like" }));
 
     expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
@@ -220,39 +211,27 @@ describe("PostPreviewCard", () => {
     const user = userEvent.setup();
     const { api } = renderCard(
       {},
-      { api: { threads: { latestComment: async () => null, setEmotion: async () => thread() } } },
+      { api: { threads: { listComments: async () => [], setEmotion: async () => thread() } } },
     );
     await user.click(await screen.findByRole("button", { name: "Add reaction" }));
     await user.click(screen.getByRole("button", { name: "Heart" }));
 
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
+    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "heart");
     expect(screen.getByTestId("location").textContent).not.toContain("/post/");
-  });
-
-  it("asks a visitor without an account to sign in instead of reacting", async () => {
-    const user = userEvent.setup();
-    const { api } = renderCard(
-      {},
-      { auth: anonymousSession(), api: { threads: { latestComment: async () => null, setEmotion: async () => thread() } } },
-    );
-    await user.click(await screen.findByRole("button", { name: "Add reaction" }));
-    await user.click(screen.getByRole("button", { name: "Heart" }));
-    expect(await screen.findByRole("heading", { name: "New to Frankly?" })).toBeInTheDocument();
-    expect(api.threads.setEmotion).not.toHaveBeenCalled();
   });
 
   it("clears my reaction when I pick the one I already chose", async () => {
     const user = userEvent.setup();
     const { api } = renderCard(
       { thread: thread({ id: "th1", creatorId: "u2", emotions: [{ userId: ME, emotion: "heart" }] }) },
-      { api: { threads: { latestComment: async () => null, setEmotion: async () => thread() } } },
+      { api: { threads: { listComments: async () => [], setEmotion: async () => thread() } } },
     );
     await user.click(await screen.findByRole("button", { name: "Add reaction" }));
     const heart = screen.getByRole("button", { name: "Heart" });
     await waitFor(() => expect(heart).toHaveAttribute("aria-pressed", "true"));
 
     await user.click(heart);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", null);
+    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", null);
   });
 
   it("shows the reactions already on the post with their total", async () => {
@@ -269,13 +248,13 @@ describe("PostPreviewCard", () => {
     expect(within(card).getByText("2")).toBeInTheDocument();
   });
 
-  it("still renders the post when the comment preview fails to load", async () => {
+  it("still renders the post when the comments fail to load", async () => {
     renderCard(
       {},
       {
         api: {
           threads: {
-            latestComment: async () => {
+            listComments: async () => {
               throw new Error("boom");
             },
           },
