@@ -27,6 +27,7 @@ describe("AddCommentDialog", () => {
     expect(await screen.findByRole("heading", { name: "Add comment" })).toBeInTheDocument();
     expect(await textbox()).toHaveValue("");
     expect(submitButton()).toBeEnabled();
+    expect(screen.queryByText("Comment cannot be empty")).not.toBeInTheDocument();
   });
 
   it("focuses the comment box so typing can start straight away", async () => {
@@ -42,7 +43,7 @@ describe("AddCommentDialog", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.threads.addComment).toHaveBeenCalledTimes(1);
-    expect(api.threads.addComment).toHaveBeenCalledWith("th7", { comment: "Great idea!", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th7", "c1", { comment: "Great idea!", replyToCommentId: undefined });
   });
 
   it("keeps multi-line comments intact", async () => {
@@ -52,7 +53,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
       comment: "First line\nSecond line",
       replyToCommentId: undefined,
     });
@@ -65,7 +66,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", { comment: "I disagree", replyToCommentId: "cm42" });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", { comment: "I disagree", replyToCommentId: "cm42" });
   });
 
   it("refuses an empty comment, explaining why, without calling the API", async () => {
@@ -170,6 +171,6 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", { comment: "From my phone", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", { comment: "From my phone", replyToCommentId: undefined });
   });
 });

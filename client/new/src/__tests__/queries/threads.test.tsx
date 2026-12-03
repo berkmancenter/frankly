@@ -423,7 +423,7 @@ describe("useSetThreadEmotion", () => {
       queryClient.getQueryData<DiscussionThread[]>(qk.threads(COMMUNITY))?.[0]
         ?.emotions,
     ).toHaveLength(2);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "hundred");
+    expect(api.threads.setEmotion).toHaveBeenCalledWith(COMMUNITY, "th1", "hundred");
 
     await act(async () => pending.resolve(thread()));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -475,7 +475,7 @@ describe("useSetThreadEmotion", () => {
     expect(detailOf(queryClient)?.emotions).toEqual([
       { userId: "u2", emotion: "heart" },
     ]);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", null);
+    expect(api.threads.setEmotion).toHaveBeenCalledWith(COMMUNITY, "th1", null);
   });
 
   it("restores the previous reactions when the request fails", async () => {

@@ -277,6 +277,7 @@ export interface Api {
       vote: Vote,
     ): Promise<DiscussionThread>;
     setEmotion(
+      communityId: string,
       threadId: string,
       emotion: EmotionType | null,
     ): Promise<DiscussionThread>;

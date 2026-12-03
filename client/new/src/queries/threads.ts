@@ -136,7 +136,7 @@ export function useSetThreadEmotion(
     }: {
       threadId: string;
       emotion: EmotionType | null;
-    }) => api.threads.setEmotion(threadId, emotion),
+    }) => api.threads.setEmotion(communityId, threadId, emotion),
     onMutate: ({ threadId, emotion }) =>
       opt.apply(threadId, (t) => {
         const emotions = t.emotions.filter((e) => e.userId !== userId);
