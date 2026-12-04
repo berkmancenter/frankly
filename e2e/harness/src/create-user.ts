@@ -1,5 +1,11 @@
+// Packages
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
+// methods
+import { loadUser } from "./loader.ts";
+import { toFirebaseAuthUser } from './schema.ts';
+// types
+import type { User } from './schema.ts';
 
 // TODO: Load from YAML
 const projectId = "demo-default";
@@ -12,13 +18,18 @@ if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
 // Sets up initial config for firebase
 initializeApp({ projectId });
 
-// WIP: Will be generated from yaml
-const testUser = {
-  uid: "homestar",
-  email: "homestar@frankly.test",
-  password: "local-password",
-  displayName: "Homestar Runner"
-}
+// Create users
+const homestarDefinition: User = loadUser("users/homestar.yaml");
+const homestarFirebaseAuth = toFirebaseAuthUser(homestarDefinition);
+const homestarUser = await getAuth().createUser(homestarFirebaseAuth);
+console.log(`Created ${homestarUser.uid}`);
 
-const user = await getAuth().createUser(testUser);
-console.log(`Created ${user.uid}`);
+const strongbadDefinition: User = loadUser("users/strongbad.yaml");
+const strongbadFirebaseAuth = toFirebaseAuthUser(strongbadDefinition);
+const strongbadUser = await getAuth().createUser(strongbadFirebaseAuth);
+console.log(`Created ${strongbadUser.uid}`);
+
+const thecheatDefinition: User = loadUser("users/thecheat.yaml");
+const thecheatFirebaseAuth = toFirebaseAuthUser(thecheatDefinition);
+const thecheatUser = await getAuth().createUser(thecheatFirebaseAuth);
+console.log(`Created ${thecheatUser.uid}`);

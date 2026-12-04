@@ -4,7 +4,7 @@ import { z } from "zod";
 const SCHEMA_VERSION = 1;
 
 // Defines structure expected from user yaml files
-export const User = z.stringObject({
+export const User = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: z.string().min(1),
   account: z.strictObject({
@@ -16,3 +16,12 @@ export const User = z.stringObject({
 });
 
 export type User = z.infer<typeof User>;
+
+export const toFirebaseAuthUser = ({ id, account, profile }: User) => {
+  return {
+    uid: id,
+    email: account.email,
+    displayName: profile.displayName,
+    password: "local-password",
+  }
+}
