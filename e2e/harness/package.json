@@ -5,7 +5,9 @@
   "private": true,
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "harness:up": "firebase emulators:start --config firebase.json --only auth --project demo-default",
+    "harness:run": "FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 tsx src/run-spec.ts"
   },
   "keywords": [],
   "author": "",

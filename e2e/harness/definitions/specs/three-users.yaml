@@ -1,0 +1,11 @@
+schemaVersion: 1
+id: three-users
+users:
+  - homestar # definitions/users/homestar.yaml
+  - strongbad
+  - thecheat
+  - id: marzipan # inline definition
+    account:
+      email: marzipan@frankly.test
+    profile:
+      displayName: Marzipan

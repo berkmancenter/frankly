@@ -1,27 +1,20 @@
 // Using zod for yaml parsing.
 import { z } from "zod";
+import { UserEntry } from "./schema/user.ts";
+import { SCHEMA_VERSION } from "./schema/version.ts";
 
-const SCHEMA_VERSION = 1;
-
-// Defines structure expected from user yaml files
-export const User = z.strictObject({
+export const TestSpec = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: z.string().min(1),
-  account: z.strictObject({
-    email: z.email(),
-  }),
-  profile: z.strictObject({
-    displayName: z.string().min(1),
-  }),
+  users: z
+    .array(UserEntry)
+    .refine((entries) => {
+      const ids = entries.map((e) => (typeof e === "string" ? e : e.id));
+      return new Set(ids).size === ids.length;
+    }, "User IDs must be unique")
+    .default([]),
 });
 
-export type User = z.infer<typeof User>;
+export type TestSpec = z.infer<typeof TestSpec>;
 
-export const toFirebaseAuthUser = ({ id, account, profile }: User) => {
-  return {
-    uid: id,
-    email: account.email,
-    displayName: profile.displayName,
-    password: "local-password",
-  }
-}
+export * from "./schema/user.ts";

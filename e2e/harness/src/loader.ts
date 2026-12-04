@@ -2,15 +2,16 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { z } from "zod";
-// methods
-import { User } from "./schema.ts";
+import { TestSpec, UserFile } from "./schema.ts";
 
-// Read a user file and validate it
-export function loadUser(path: string): User {
-  const data: unknown = parse(readFileSync(path, "utf8"));
-  const result = User.safeParse(data);
+// Read a YAML file and validate it
+const loadYaml = <T>(path: string, schema: z.ZodType<T>): T => {
+  const result = schema.safeParse(parse(readFileSync(path, "utf8")));
   if (!result.success) {
-    throw new Error(`Invalid user in ${path}:\n${z.prettifyError(result.error)}`);
+    throw new Error(`Invalid file ${path}:\n${z.prettifyError(result.error)}`);
   }
-  return result.data;
+  return result.data
 }
+
+export const loadUser = (path: string) => loadYaml(path, UserFile);
+export const loadTestSpec = (path: string) => loadYaml(path, TestSpec);
