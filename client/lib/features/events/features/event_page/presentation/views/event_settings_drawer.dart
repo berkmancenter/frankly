@@ -241,6 +241,18 @@ class _EventSettingsDrawerState extends State<EventSettingsDrawer>
           SizedBox(height: 16),
           _SwitchAndTooltip(
             onUpdate: (isSelected) => _presenter.updateSetting(
+              EventSettings.kFieldDistributeFacilitatorsEvenly,
+              isSelected,
+            ),
+            text: context.l10n.distributeFacilitatorsEvenly,
+            val: _model.eventSettings.distributeFacilitatorsEvenly ?? true,
+            isIndicatorShown: _presenter.isSettingNotDefaultIndicatorShown(
+              (settings) => settings.distributeFacilitatorsEvenly ?? true,
+            ),
+          ),
+          SizedBox(height: 16),
+          _SwitchAndTooltip(
+            onUpdate: (isSelected) => _presenter.updateSetting(
               EventSettings.kFieldAutoEndMeeting,
               isSelected,
             ),
