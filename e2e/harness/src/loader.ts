@@ -20,7 +20,7 @@ const loadYaml = <T>(path: string, schema: z.ZodType<T>): T => {
   if (!result.success) {
     throw new Error(`Invalid file ${path}:\n${z.prettifyError(result.error)}`);
   }
-  return result.data
+  return result.data;
 }
 
 export const loadUser = (path: string) => loadYaml(path, UserFile);

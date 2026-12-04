@@ -1,7 +1,7 @@
 import { getAuth } from "firebase-admin/auth";
 import type { User } from "../schema/user.ts";
 
-export const DEFAULT_LOCAL_PASSWORD = "local-password"
+export const DEFAULT_LOCAL_PASSWORD = "local-password";
 
 export const createUser = async ({ id, account, profile }: User) =>
   getAuth().createUser({

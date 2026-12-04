@@ -25,14 +25,24 @@ describe("committed definitions", () => {
     expect(`${user.id}.yaml`).toBe(file);
   });
 
-  it.each(readdirSync(join(definitions, "specs")))("loads spec %s", (file) => {
+    it.each(readdirSync(join(definitions, "specs")))("loads spec %s", (file) => {
     const spec = loadTestSpec(join(definitions, "specs", file));
     expect(`${spec.id}.yaml`).toBe(file);
+
+    // Every referenced user must load
+    for (const entry of spec.users) {
+      if (typeof entry === "string") loadUser(join(definitions, "users", `${entry}.yaml`));
+    }
   });
 });
 
 describe("loadTestSpec", () => {
   const version = `schemaVersion: ${SCHEMA_VERSION}\n`;
+
+  it("names the file when it is missing", () => {
+    const path = join(temp, "missing.yaml");
+    expect(() => loadTestSpec(path)).toThrow(path);
+  });
 
   it("defaults users to an empty list", () => {
     const path = yamlFile("empty", `${version}id: empty\n`);

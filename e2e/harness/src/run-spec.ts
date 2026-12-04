@@ -1,9 +1,9 @@
- import { join } from "node:path";
- import { initializeApp } from "firebase-admin/app";
- import { createUser } from "./actions/user.ts";
- import { loadTestSpec, loadUser } from "./loader.ts";
+import { join } from "node:path";
+import { initializeApp } from "firebase-admin/app";
+import { createUser } from "./actions/user.ts";
+import { loadTestSpec, loadUser } from "./loader.ts";
 
- const DEFAULT_PROJECT_ID = "demo-default"
+const DEFAULT_PROJECT_ID = "demo-default";
 
  // Require an emulator host to avoid touching a live project
 if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -22,7 +22,7 @@ const users = spec.users.map((entry) =>
   typeof entry === "string" ? loadUser(join(root, "users", `${entry}.yaml`)) : entry,
 );
 
-initializeApp({ projectId: DEFAULT_PROJECT_ID})
+initializeApp({ projectId: DEFAULT_PROJECT_ID })
 
 console.log(`Running ${spec.id} with ${users.length} users`);
 for (const user of users) {
