@@ -458,8 +458,6 @@ class AssignToBreakouts {
     List<String> supportIn(int roomIndex) =>
         roomParticipants[roomIndex].where(supportMemberIds.contains).toList();
 
-    print('Initial room participants: $roomParticipants');
-
     while (true) {
       var maxIndex = 0;
       var minIndex = 0;
@@ -474,7 +472,6 @@ class AssignToBreakouts {
             (support == maxSupport &&
                 size > roomParticipants[maxIndex].length)) {
           maxIndex = i;
-          print('New maxIndex: $maxIndex');
         }
 
         // Give to the room with the fewest support members, preferring the
@@ -484,24 +481,18 @@ class AssignToBreakouts {
             (support == minSupport &&
                 size < roomParticipants[minIndex].length)) {
           minIndex = i;
-          print('New minIndex: $minIndex');
         }
       }
 
       if (supportIn(maxIndex).length - supportIn(minIndex).length <= 1) {
-        print(
-          'Support members are balanced: maxIndex $maxIndex, minIndex $minIndex',
-        );
         break;
       }
 
       final moved = supportIn(maxIndex).last;
       roomParticipants[maxIndex].remove(moved);
       roomParticipants[minIndex].add(moved);
-      print('Moved $moved from room $maxIndex to room $minIndex');
     }
 
-    print('Final room participants: $roomParticipants');
     return [
       for (var i = 0; i < rooms.length; i++)
         rooms[i].copyWith(
