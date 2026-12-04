@@ -82,6 +82,18 @@ class BreakoutRoomPresenter extends ChangeNotifier {
     await _updateEventDetails();
   }
 
+  bool get distributeFacilitatorsEvenly =>
+      eventProvider.distributeFacilitatorsEvenly;
+
+  Future<void> updateDistributeFacilitatorsEvenly(bool value) async {
+    await eventProvider.updateDistributeFacilitatorsEvenly(value);
+    showRegularToast(
+      appLocalizationService.getLocalization().breakoutUpdated,
+      ToastType.success,
+    );
+    notifyListeners();
+  }
+
   Future<void> updateParticipants({required int participantsNumber}) async {
     _breakoutRoomDefinition = _breakoutRoomDefinition.copyWith(
       targetParticipants: participantsNumber,
