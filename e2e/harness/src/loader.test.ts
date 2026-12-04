@@ -1,0 +1,61 @@
+// Packages
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+// Methods
+import { loadTestSpec, loadUser } from "./loader.ts";
+import { SCHEMA_VERSION } from "./schema/version.ts";
+
+const definitions = join(import.meta.dirname, "..", "definitions");
+const temp = mkdtempSync(join(tmpdir(), "harness-"));
+
+afterAll(() => rmSync(temp, { recursive: true }));
+
+// Write a throwaway YAML file and return its path
+const yamlFile = (name: string, content: string) => {
+  const path = join(temp, `${name}.yaml`);
+  writeFileSync(path, content);
+  return path;
+};
+
+describe("committed definitions", () => {
+  it.each(readdirSync(join(definitions, "users")))("loads user %s", (file) => {
+    const user = loadUser(join(definitions, "users", file));
+    expect(`${user.id}.yaml`).toBe(file);
+  });
+
+  it.each(readdirSync(join(definitions, "specs")))("loads spec %s", (file) => {
+    const spec = loadTestSpec(join(definitions, "specs", file));
+    expect(`${spec.id}.yaml`).toBe(file);
+  });
+});
+
+describe("loadTestSpec", () => {
+  const version = `schemaVersion: ${SCHEMA_VERSION}\n`;
+
+  it("defaults users to an empty list", () => {
+    const path = yamlFile("empty", `${version}id: empty\n`);
+    expect(loadTestSpec(path).users).toEqual([]);
+  });
+
+  it("rejects duplicate users", () => {
+    const path = yamlFile("dup", `${version}id: dup\nusers: [a, a]\n`);
+    expect(() => loadTestSpec(path)).toThrow("User IDs must be unique");
+  });
+
+  it("rejects unknown keys", () => {
+    const path = yamlFile("typo", `${version}id: typo\nuser: [a]\n`);
+    expect(() => loadTestSpec(path)).toThrow('Unrecognized key: "user"');
+  });
+
+  it("rejects an unknown schema version", () => {
+    const path = yamlFile("future", `schemaVersion: ${SCHEMA_VERSION + 1}\nid: future\n`);
+    expect(() => loadTestSpec(path)).toThrow("schemaVersion");
+  });
+
+  it("names the file when YAML is malformed", () => {
+    const path = yamlFile("broken", "users: [a\n");
+    expect(() => loadTestSpec(path)).toThrow(path);
+  });
+});
