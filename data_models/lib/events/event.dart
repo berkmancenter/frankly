@@ -230,6 +230,8 @@ class EventSettings with _$EventSettings {
   static const kFieldAgendaPreview = 'agendaPreview';
   static const kFieldAutoEndMeeting = 'autoEndMeeting';
   static const kFieldAutoEndGracePeriodMinutes = 'autoEndGracePeriodMinutes';
+  static const kFieldDistributeFacilitatorsEvenly =
+      'distributeFacilitatorsEvenly';
 
   static const EventSettings defaultSettings = EventSettings(
     reminderEmails: true,
@@ -246,6 +248,7 @@ class EventSettings with _$EventSettings {
     agendaPreview: true,
     autoEndMeeting: false,
     autoEndGracePeriodMinutes: 0,
+    distributeFacilitatorsEvenly: true,
   );
 
   const factory EventSettings({
@@ -265,6 +268,10 @@ class EventSettings with _$EventSettings {
     bool? agendaPreview,
     bool? autoEndMeeting,
     int? autoEndGracePeriodMinutes,
+
+    /// When true (the default), facilitators, moderators and admins who join
+    /// breakouts are spread as evenly as possible across rooms.
+    bool? distributeFacilitatorsEvenly,
   }) = _EventSettings;
 
   factory EventSettings.fromJson(Map<String, dynamic> json) =>
