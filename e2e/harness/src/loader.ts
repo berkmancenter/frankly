@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { z } from "zod";
-import { TestSpec, UserFile } from "./schema.ts";
+// methods
+import { Bot, TestSpec, UserFile } from "./schema.ts";
 
 // Parse a YAML file and name it in any syntax error
 const readYaml = (path: string): unknown => {
@@ -24,4 +25,5 @@ const loadYaml = <T>(path: string, schema: z.ZodType<T>): T => {
 }
 
 export const loadUser = (path: string) => loadYaml(path, UserFile);
+export const loadBot = (path: string) => loadYaml(path, Bot);
 export const loadTestSpec = (path: string) => loadYaml(path, TestSpec);

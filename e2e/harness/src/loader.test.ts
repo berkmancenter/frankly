@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 // Methods
-import { loadTestSpec, loadUser } from "./loader.ts";
+import { loadBot, loadTestSpec, loadUser } from "./loader.ts";
 import { SCHEMA_VERSION } from "./schema/version.ts";
 
 const definitions = join(import.meta.dirname, "..", "definitions");
@@ -20,12 +20,23 @@ const yamlFile = (name: string, content: string) => {
 };
 
 describe("committed definitions", () => {
+  // Users
   it.each(readdirSync(join(definitions, "users")))("loads user %s", (file) => {
     const user = loadUser(join(definitions, "users", file));
     expect(`${user.id}.yaml`).toBe(file);
   });
 
-    it.each(readdirSync(join(definitions, "specs")))("loads spec %s", (file) => {
+  // Bots
+  it.each(readdirSync(join(definitions, "bots")))("loads bot %s", (file) => {
+    const bot = loadBot(join(definitions, "bots", file));
+    expect(`${bot.id}.yaml`).toBe(file);
+
+    // The referenced user must load
+    loadUser(join(definitions, "users", `${bot.user}.yaml`));
+  });
+
+  // Specs
+  it.each(readdirSync(join(definitions, "specs")))("loads spec %s", (file) => {
     const spec = loadTestSpec(join(definitions, "specs", file));
     expect(`${spec.id}.yaml`).toBe(file);
 
@@ -83,3 +94,32 @@ describe("loadTestSpec", () => {
     expect(() => loadTestSpec(path)).toThrow(path);
   });
 });
+
+describe("loadUser", () => {
+  const user = "id: a\naccount:\n  email: a@frankly.test\nprofile:\n  displayName: A\n";
+
+  it("requires a schema version", () => {
+    const path = yamlFile("no-version", user);
+    expect(() => loadUser(path)).toThrow("schemaVersion");
+  });
+
+  it("rejects a bad email", () => {
+    const bad = user.replace("a@frankly.test", "nope");
+    const path = yamlFile("bad-email", `schemaVersion: ${SCHEMA_VERSION}\n${bad}`);
+    expect(() => loadUser(path)).toThrow("account.email");
+  });
+});
+
+describe("loadBot", () => {
+  const version = `schemaVersion: ${SCHEMA_VERSION}\n`;
+
+  it("rejects a bot without a user", () => {
+    const path = yamlFile("no-user", `${version}id: no-user\n`);
+    expect(() => loadBot(path)).toThrow("at user");
+  });
+
+  it("rejects unknown keys", () => {
+    const path = yamlFile("extra", `${version}id: extra\nuser: a\nmeetingRole: host\n`);
+    expect(() => loadBot(path)).toThrow('Unrecognized key: "meetingRole"');
+  });
+})

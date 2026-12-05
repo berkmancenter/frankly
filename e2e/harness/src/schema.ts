@@ -20,4 +20,5 @@ export const TestSpec = z.strictObject({
 export type TestSpec = z.infer<typeof TestSpec>;
 
 export * from "./schema/actions.ts";
+export * from "./schema/bot.ts";
 export * from "./schema/user.ts";
