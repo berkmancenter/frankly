@@ -20,7 +20,7 @@ pnpm install
 2. In a second terminal, run a spec:
 
    ```sh
-   pnpm harness:run three-users
+   pnpm harness:run four-users
    ```
 3. Press Ctrl-C in the first terminal to stop the emulator and clear its emulated data
 

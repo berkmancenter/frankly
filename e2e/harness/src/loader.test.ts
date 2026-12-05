@@ -54,6 +54,20 @@ describe("loadTestSpec", () => {
     expect(() => loadTestSpec(path)).toThrow("User IDs must be unique");
   });
 
+  it("loads actions in order", () => {
+    const actions = [
+      { type: "deleteUser", userId: "a" },
+      { type: "deleteUser", userId: "b" },
+    ];
+    const path = yamlFile("acts", `${version}id: acts\nactions: ${JSON.stringify(actions)}\n`);
+    expect(loadTestSpec(path).actions).toEqual(actions);
+  });
+
+  it("rejects an unknown action", () => {
+    const path = yamlFile("bad-act", `${version}id: bad-act\nactions:\n  - type: explode\n`);
+    expect(() => loadTestSpec(path)).toThrow("actions[0].type");
+  });
+
   it("rejects unknown keys", () => {
     const path = yamlFile("typo", `${version}id: typo\nuser: [a]\n`);
     expect(() => loadTestSpec(path)).toThrow('Unrecognized key: "user"');

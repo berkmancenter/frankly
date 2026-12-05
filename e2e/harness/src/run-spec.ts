@@ -1,11 +1,14 @@
+// Packages
 import { join } from "node:path";
 import { initializeApp } from "firebase-admin/app";
+// Methods
 import { createUser } from "./actions/user.ts";
 import { loadTestSpec, loadUser } from "./loader.ts";
+import { dispatchAction } from "./actions/dispatch.ts";
 
 const DEFAULT_PROJECT_ID = "demo-default";
 
- // Require an emulator host to avoid touching a live project
+// Require an emulator host to avoid touching a live project
 if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
   throw new Error("Set FIREBASE_AUTH_EMULATOR_HOST to run locally.");
 }
@@ -24,8 +27,14 @@ const users = spec.users.map((entry) =>
 
 initializeApp({ projectId: DEFAULT_PROJECT_ID })
 
+// Hard-coded for now
 console.log(`Running ${spec.id} with ${users.length} users`);
 for (const user of users) {
   const created = await createUser(user);
-  console.log(`Created ${created.uid}`);
+  console.log(`createUser ${user.id}`);
+}
+
+for (const action of spec.actions) {
+  await dispatchAction(action);
+  console.log(`${action.type} ${action.userId}`);
 }
