@@ -11,5 +11,5 @@ export const createUser = async ({ id, account, profile }: User) =>
     password: DEFAULT_LOCAL_PASSWORD,
   });
 
-export const backendChangeEmail = async (user: User, email: string) =>
-  getAuth().updateUser(user.id, { email });
+export const deleteUser = async (userId: string) =>
+  getAuth().deleteUser(userId);

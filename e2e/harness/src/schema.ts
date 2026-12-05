@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { UserEntry } from "./schema/user.ts";
 import { SCHEMA_VERSION } from "./schema/version.ts";
+import { Action } from "./schema/actions.ts";
 
 export const TestSpec = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -13,6 +14,7 @@ export const TestSpec = z.strictObject({
       return new Set(ids).size === ids.length;
     }, "User IDs must be unique")
     .default([]),
+  actions: z.array(Action).default([]),
 });
 
 export type TestSpec = z.infer<typeof TestSpec>;
