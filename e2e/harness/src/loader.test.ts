@@ -44,6 +44,9 @@ describe("committed definitions", () => {
     for (const entry of spec.users) {
       if (typeof entry === "string") loadUser(join(definitions, "users", `${entry}.yaml`));
     }
+
+    // Every referenced bot must load
+    for (const id of spec.bots) loadBot(join(definitions, "bots", `${id}.yaml`));
   });
 });
 
@@ -63,6 +66,11 @@ describe("loadTestSpec", () => {
   it("rejects duplicate users", () => {
     const path = yamlFile("dup", `${version}id: dup\nusers: [a, a]\n`);
     expect(() => loadTestSpec(path)).toThrow("User IDs must be unique");
+  });
+
+  it("rejects duplicate bots", () => {
+    const path = yamlFile("dup-bot", `${version}id: dup-bot\nbots: [a, a]\n`);
+    expect(() => loadTestSpec(path)).toThrow("Bot IDs must be unique");
   });
 
   it("loads actions in order", () => {

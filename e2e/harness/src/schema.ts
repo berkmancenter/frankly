@@ -14,6 +14,10 @@ export const TestSpec = z.strictObject({
       return new Set(ids).size === ids.length;
     }, "User IDs must be unique")
     .default([]),
+  bots: z
+    .array(z.string().min(1))
+    .refine((ids) => new Set(ids).size === ids.length, "Bot IDs must be unique")
+    .default([]),
   actions: z.array(Action).default([]),
 });
 
