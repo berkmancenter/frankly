@@ -10,3 +10,4 @@ client/new/src/locales/**/messages.js
 
 # Firebase hosting deploy cache
 .firebase/
+firebase/functions/data
