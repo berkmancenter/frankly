@@ -5,6 +5,7 @@
     "dev": "../../run-dev.sh",
     "emulators": "chmod +x ./emulators-start.sh && ./emulators-start.sh",
     "emulators:stop": "chmod +x ./emulators-stop.sh && ./emulators-stop.sh",
+    "emulators:seed": "chmod +x ./seed-emulator.sh && ./seed-emulator.sh",
     "emulators:reset": "chmod +x ./emulators-stop.sh ./emulators-start.sh && (./emulators-stop.sh || true) && ./emulators-start.sh",
     "test": "dart test --concurrency=1",
     "test:js": "node --test js/*.test.js js/external-integrations/*.test.js",
