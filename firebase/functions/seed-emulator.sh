@@ -31,10 +31,14 @@ if lsof -nP -iTCP:8080 -iTCP:9099 -iTCP:4400 -sTCP:LISTEN >/dev/null 2>&1; then
   exit 1
 fi
 
+IMPORT_ARGS=()
 if [[ -d "$DATA_DIR" ]]; then
   BACKUP="$SCRIPT_DIR/data.bak-$(date +%Y%m%d-%H%M%S)"
   cp -R "$DATA_DIR" "$BACKUP"
   echo "Backed up existing export to $BACKUP"
+  IMPORT_ARGS=("--import=$DATA_DIR")
+else
+  echo "No existing export at $DATA_DIR; starting from empty emulators."
 fi
 
 export FIRESTORE_EMULATOR_HOST=localhost:8080
@@ -47,7 +51,7 @@ LOG="$SCRIPT_DIR/seed-emulator.log"
   firebase emulators:start \
     --only firestore,auth,database \
     --project "$PROJECT_ID" \
-    ${DATA_DIR:+"--import=$DATA_DIR"} \
+    ${IMPORT_ARGS[@]+"${IMPORT_ARGS[@]}"} \
     >"$LOG" 2>&1
 ) &
 EMULATOR_PID=$!
