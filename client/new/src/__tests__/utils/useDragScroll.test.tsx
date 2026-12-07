@@ -13,11 +13,25 @@ function Strip({ onItemClick }: { onItemClick: () => void }) {
 }
 
 // jsdom has no PointerEvent; MouseEvent carries the same fields the hook reads.
-const pointer = (target: Element | Window, type: string, init: { x: number; button?: number; pointerType?: string }) => {
-  const event = new MouseEvent(type, { clientX: init.x, button: init.button ?? 0, bubbles: true });
-  Object.defineProperty(event, "pointerType", { value: init.pointerType ?? "mouse" });
+const pointer = (
+  target: Element | Window,
+  type: string,
+  init: { x: number; button?: number; pointerType?: string },
+) => {
+  const event = new MouseEvent(type, {
+    clientX: init.x,
+    button: init.button ?? 0,
+    bubbles: true,
+  });
+  Object.defineProperty(event, "pointerType", {
+    value: init.pointerType ?? "mouse",
+  });
   fireEvent(target, event);
 };
+
+// A real mouse click always has `detail >= 1` (its click count); the hook uses `detail === 0` to
+// tell a keyboard- or script-triggered click apart from one ending a drag, so this must set it.
+const mouseClick = (target: Element) => fireEvent.click(target, { detail: 1 });
 
 describe("useDragScroll", () => {
   it("scrolls the element opposite to a mouse drag", () => {
@@ -59,12 +73,14 @@ describe("useDragScroll", () => {
 
     pointer(strip, "pointerdown", { x: 200 });
     pointer(window, "pointermove", { x: 120 });
-    pointer(window, "pointerup", { x: 120 });
-    fireEvent.click(card);
+    // Released over the card itself, same as ending a real drag there: `window`'s listener still
+    // gets it (it bubbles), but `e.target` must be inside the strip for the hook to keep `moved`.
+    pointer(card, "pointerup", { x: 120 });
+    mouseClick(card);
     expect(onItemClick).not.toHaveBeenCalled();
 
     // The suppression is one-shot: the next click goes through.
-    fireEvent.click(card);
+    mouseClick(card);
     expect(onItemClick).toHaveBeenCalledTimes(1);
   });
 
@@ -75,7 +91,7 @@ describe("useDragScroll", () => {
     pointer(strip, "pointerdown", { x: 200 });
     pointer(window, "pointermove", { x: 198 });
     pointer(window, "pointerup", { x: 198 });
-    fireEvent.click(screen.getByRole("button", { name: "Card" }));
+    mouseClick(screen.getByRole("button", { name: "Card" }));
     expect(onItemClick).toHaveBeenCalledTimes(1);
   });
 });
