@@ -15,7 +15,8 @@ export function startState(scheduled: Date, now: Date): StartState {
   const days = calendarDayDiff(scheduled, now);
   const ms = scheduled.getTime() - now.getTime();
   if (days > 1) return { kind: "days", days };
-  if (days === 1) return { kind: "tomorrow" };
+  if (days === 1 && ms > MINUTES_BEFORE_EVENT_TO_JOIN * 60_000)
+    return { kind: "tomorrow" };
   if (days === 0 && ms / 60_000 > MINUTES_BEFORE_EVENT_TO_JOIN)
     return { kind: "countdown", ms };
   if (days < 0) return { kind: "ended" };

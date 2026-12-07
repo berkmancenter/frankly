@@ -3,7 +3,7 @@ export const COMMUNITY_FIELD_MAX_LENGTH = 80;
 
 /** Characters allowed in a community name: letters, digits, `_` and whitespace. */
 export function filterCommunityName(value: string): string {
-  return value.replace(/[^\s\w]/g, "");
+  return value.replace(/[^\p{L}\p{M}0-9_\s]/gu, "");
 }
 
 /** The URL slug suggested by a community name */

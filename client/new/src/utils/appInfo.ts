@@ -7,8 +7,8 @@ export const termsUrl: string = import.meta.env.VITE_TERMS_URL || "";
 // Developer switches in the event settings: always outside production builds, and on a deployed
 // test environment when `VITE_ENABLE_DEV_EVENT_SETTINGS=true`.
 export const enableDevEventSettings = (): boolean =>
-  import.meta.env.NODE_ENV !== "production" ||
-  import.meta.env.VITE_ENABLE_DEV_SETTINGS === "true";
+  import.meta.env.DEV ||
+  import.meta.env.VITE_ENABLE_DEV_EVENT_SETTINGS === "true";
 
 /** Developer-only features when the app is served from `localhost`. */
 export const isLocalhost = (): boolean =>
