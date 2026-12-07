@@ -100,6 +100,7 @@ export default defineConfig(
           ],
           ignoreNames: [
             "aria-labelledby",
+            "aria-hidden",
             "id",
             "type",
             "contentAlign",
