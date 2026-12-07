@@ -43,7 +43,9 @@ function CommentCard({
       }}
     >
       <ProfileChip userId={comment.creatorId} nameWeight={600} />
-      <Typography sx={{ mt: "12px", whiteSpace: "pre-wrap", fontSize: fontSizes.md }}>
+      <Typography
+        sx={{ mt: "12px", whiteSpace: "pre-wrap", fontSize: fontSizes.md }}
+      >
         {comment.comment}
       </Typography>
       {!comment.replyToCommentId && (
@@ -52,7 +54,7 @@ function CommentCard({
           sx={{ mt: "12px", gap: "8px", borderRadius: 1, px: "4px" }}
         >
           <ChatBubbleOutlineIcon fontSize="small" />
-          <Typography sx={{ fontSize: fontSizes.sm }}>
+          <Typography>
             <Trans>Reply</Trans>
           </Typography>
         </ButtonBase>
@@ -74,16 +76,20 @@ export function DiscussionThreadPage() {
   const comments = useThreadComments(threadId, community.id);
   const emotion = useSetThreadEmotion(community.id, me?.id);
   const commentsRef = useRef<HTMLDivElement>(null);
-  const [replyToCommentId, setReplyToCommentId] = useState<string | undefined>();
+  const [replyToCommentId, setReplyToCommentId] = useState<
+    string | undefined
+  >();
   const [commentOpen, setCommentOpen] = useState(false);
 
   useEffect(() => {
     if (searchParams.get("scrollToComments") === "true" && comments.data) {
+      // eslint-disable-next-line lingui/no-unlocalized-strings
       commentsRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [comments.data, searchParams]);
 
-  if (thread.isPending || comments.isPending) return <LoadingState height={400} />;
+  if (thread.isPending || comments.isPending)
+    return <LoadingState height={400} />;
   if (thread.isError) {
     return <ErrorState message={t`Something went wrong loading this post.`} />;
   }
@@ -121,7 +127,13 @@ export function DiscussionThreadPage() {
             gap: "20px",
           }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <ProfileChip userId={thread.data.creatorId} nameWeight={600} />
             <VoteCluster thread={thread.data} />
           </Box>
@@ -129,13 +141,23 @@ export function DiscussionThreadPage() {
             <img
               src={thread.data.imageUrl}
               alt=""
-              style={{ width: "100%", maxHeight: isMobile ? 300 : 500, objectFit: "cover" }}
+              style={{
+                width: "100%",
+                maxHeight: isMobile ? 300 : 500,
+                objectFit: "cover",
+              }}
             />
           )}
           <Typography sx={{ whiteSpace: "pre-wrap", fontSize: fontSizes.md }}>
             {thread.data.content}
           </Typography>
-          <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
             <Typography sx={{ color: colors.onSurfaceVariant }}>
               {visibleComments.length === 0
                 ? t`No Comments`
@@ -149,7 +171,13 @@ export function DiscussionThreadPage() {
           </Box>
         </Box>
         <Box ref={commentsRef} sx={{ px: isMobile ? "20px" : 0, mt: "20px" }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: "10px" }}>
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              mb: "10px",
+            }}
+          >
             <Typography>
               {t`${plural(visibleComments.length, { one: "# Comment", other: "# Comments" })}`}
             </Typography>
