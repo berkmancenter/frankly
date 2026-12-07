@@ -292,6 +292,7 @@ export function SideBar({ onClose }: { onClose: () => void }) {
         <ActionButton
           type="text"
           contentAlign="start"
+          ariaLabel={t({ id: "sidebar.franklyHome", message: "Frankly Home" })}
           onPress={() => {
             onClose();
             navigate(paths.root);
@@ -299,7 +300,6 @@ export function SideBar({ onClose }: { onClose: () => void }) {
           icon={
             <svg
               id="Frankly"
-              data-name="Frankly"
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 512 512"
               width="20"

@@ -51,9 +51,12 @@ export interface CreateEventStart {
 function CreateEventDialog({
   onClose,
   start,
+  onCreateTemplate,
 }: {
   onClose: () => void;
   start?: CreateEventStart;
+  /** Called (after `onClose`) when the host starts creating a template from here instead. */
+  onCreateTemplate?: () => void;
 }) {
   const { t } = useLingui();
   const { community, permissions, templates } = useCommunityScope();
@@ -154,10 +157,10 @@ function CreateEventDialog({
             selected={template}
             onSelect={setTemplate}
             canCreateTemplate={permissions.canCreateTemplate}
-            // Creating templates is not migrated: this hands off to Flutter.
-            onCreateTemplate={() =>
-              navigate(paths.community(community.displayId).templates)
-            }
+            onCreateTemplate={() => {
+              onClose();
+              onCreateTemplate?.();
+            }}
           />
         )}
         {step === "visibility" && (
@@ -360,7 +363,7 @@ function TemplateStep({
               flexDirection: "column",
               gap: "6px",
               color: "primary.main",
-              bgcolor: colors.surfaceContainerLowest,
+              bgcolor: colors.onPrimary,
             }}
             onClick={onCreateTemplate}
           >
@@ -372,22 +375,10 @@ function TemplateStep({
                 color: "primary.main",
                 px: 1,
               }}
-            ></Typography>
+            >
+              <Trans>Create a new template</Trans>
+            </Typography>
           </ButtonBase>
-          // <Button
-          //   variant="contained"
-          //   size="large"
-          //   sx={{
-          //     flexDirection: "column",
-          //     gap: 1,
-          //     py: 3,
-          //     px: 4,
-          //     maxWidth: 200,
-          //   }}
-          // >
-          //   <AddIcon />
-          //   <Trans>Create a new template</Trans>
-          // </Button>
         )}
         {visible.map((t) => {
           const isSelected = selected?.id === t.id;
@@ -491,12 +482,16 @@ function TemplateStep({
  * nav, empty state) calls this hook and renders `dialog`; the dialog (and its state) exists only
  * while open and is owned by that component — no global dialog store.
  */
-export function useCreateEventDialog() {
+export function useCreateEventDialog(options?: { onCreateTemplate?: () => void }) {
   const [state, setState] = useState<{ start?: CreateEventStart } | null>(null);
   return {
     open: (start?: CreateEventStart) => setState({ start }),
     dialog: state ? (
-      <CreateEventDialog start={state.start} onClose={() => setState(null)} />
+      <CreateEventDialog
+        start={state.start}
+        onClose={() => setState(null)}
+        onCreateTemplate={options?.onCreateTemplate}
+      />
     ) : null,
   };
 }
