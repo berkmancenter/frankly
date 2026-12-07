@@ -1,8 +1,11 @@
 // Seeds the Firebase emulators (Firestore + Auth) with a realistic community:
 // users across every membership role, a few templates, and a spread of past
-// and upcoming events with registrations. Run through ../../seed-emulator.sh,
-// which starts the emulators from the existing export and exports the result
-// back into firebase/functions/data.
+// and upcoming events with registrations. If the emulator export has no
+// community yet (or SEED_COMMUNITY_ID names one that doesn't exist), a seed
+// community and owner are created; otherwise the existing community is
+// reused and its real owner is left untouched. Run through
+// ../../seed-emulator.sh, which starts the emulators from the existing
+// export and exports the result back into firebase/functions/data.
 //
 // Every seeded document id starts with "seed-", so rerunning the script
 // overwrites the same documents instead of piling up duplicates.
@@ -479,36 +482,100 @@ const eventSettings = {
 // Main
 // ---------------------------------------------------------------------------
 
-async function findCommunity(): Promise<{ id: string; ownerId: string }> {
+const DEFAULT_COMMUNITY_ID = 'seed-community';
+
+// If an existing community is found (e.g. the previous export already had
+// one, or SEED_COMMUNITY_ID points at one), it is reused as-is and its real
+// owner is left untouched. Otherwise a fresh seed community is created along
+// with a seed owner user, so the script works from an empty export too.
+async function findOrCreateCommunity(
+  now: Date,
+): Promise<{ id: string; ownerId: string; owner?: SeedUser }> {
   const argCommunity = process.env.SEED_COMMUNITY_ID;
   const snapshot = argCommunity
     ? [await db.collection('community').doc(argCommunity).get()]
     : (await db.collection('community').limit(1).get()).docs;
   const doc = snapshot[0];
-  if (!doc?.exists) {
-    throw new Error(
-      'No community found in the emulator. Start the emulators with --import so the existing community is present, or set SEED_COMMUNITY_ID.',
-    );
+  if (doc?.exists) {
+    const ownerId = doc.get('creatorId') as string | undefined;
+    if (!ownerId) throw new Error(`Community ${doc.id} has no creatorId`);
+    return { id: doc.id, ownerId };
   }
-  const ownerId = doc.get('creatorId') as string | undefined;
-  if (!ownerId) throw new Error(`Community ${doc.id} has no creatorId`);
-  return { id: doc.id, ownerId };
+
+  const communityId = argCommunity ?? DEFAULT_COMMUNITY_ID;
+  const owner: SeedUser = {
+    id: 'seed-owner-1',
+    role: 'owner',
+    displayName: 'Amara Owner',
+    email: 'amara.owner1@example.com',
+    about: 'Founder of this community.',
+  };
+
+  await db
+    .collection('community')
+    .doc(communityId)
+    .set({
+      id: communityId,
+      displayIds: [communityId],
+      name: 'Seed Community',
+      tagLine: 'A community seeded for local development.',
+      description: 'Seeded test community used for local development and testing.',
+      contactEmail: owner.email,
+      creatorId: owner.id,
+      profileImageUrl: `https://picsum.photos/seed/${communityId}-profile/400`,
+      bannerImageUrl: `https://picsum.photos/seed/${communityId}-banner/1200/300`,
+      createdDate: Timestamp.fromDate(new Date(now.getTime() - 200 * 24 * 60 * 60 * 1000)),
+      isPublic: true,
+      enabledFeatureFlags: [],
+      internalFlags: [],
+      communitySettings: {
+        allowDonations: true,
+        allowUnofficialTemplates: true,
+        disableEmailDigests: false,
+        dontAllowMembersToCreateMeetings: false,
+        enableDiscussionThreads: true,
+        enableHostless: true,
+        multiplePeopleOnStage: false,
+        multipleVideoTypes: true,
+        requireApprovalToJoin: false,
+        enableUpdatedLiveMeetingMobile: false,
+        enableAVCheck: true,
+      },
+      eventSettings,
+      onboardingSteps: [
+        'brandSpace',
+        'createTemplate',
+        'hostEvent',
+        'inviteSomeone',
+        'createStripeAccount',
+      ],
+      isOnboardingOverviewEnabled: false,
+    });
+  console.log(`Created community ${communityId} (owner ${owner.id})`);
+
+  return { id: communityId, ownerId: owner.id, owner };
 }
 
 async function main() {
   const now = new Date();
-  const { id: communityId, ownerId } = await findCommunity();
+  const { id: communityId, ownerId, owner: newOwner } = await findOrCreateCommunity(now);
   console.log(`Seeding community ${communityId} (owner ${ownerId})`);
 
   const users = buildUsers();
-  const ownerDoc = await db.collection('publicUser').doc(ownerId).get();
-  const owner: SeedUser = {
-    id: ownerId,
-    role: 'owner',
-    displayName: (ownerDoc.get('displayName') as string | undefined) ?? 'Owner',
-    email: '',
-    about: '',
-  };
+  let owner: SeedUser;
+  if (newOwner) {
+    owner = newOwner;
+    users.unshift(owner);
+  } else {
+    const ownerDoc = await db.collection('publicUser').doc(ownerId).get();
+    owner = {
+      id: ownerId,
+      role: 'owner',
+      displayName: (ownerDoc.get('displayName') as string | undefined) ?? 'Owner',
+      email: '',
+      about: '',
+    };
+  }
 
   await importAuthUsers(users);
   console.log(`Imported ${users.length} auth users (Google sign-in)`);
@@ -562,8 +629,9 @@ async function main() {
     });
   });
 
-  const hosts = [owner, ...users.filter((u) => ['admin', 'moderator', 'facilitator'].includes(u.role))];
-  const everyone = [owner, ...users];
+  const nonOwnerUsers = users.filter((u) => u.id !== owner.id);
+  const hosts = [owner, ...nonOwnerUsers.filter((u) => ['admin', 'moderator', 'facilitator'].includes(u.role))];
+  const everyone = [owner, ...nonOwnerUsers];
   const roleByUser = new Map(everyone.map((u) => [u.id, u.role]));
   const events = buildEvents(templates, hosts, now);
 
