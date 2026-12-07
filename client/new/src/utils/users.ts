@@ -26,9 +26,8 @@ export function uidToInt(uid: string): number {
 }
 
 /**
- * The public display name for a new account, in the same order of preference as Flutter's
- * `getDefaultPublicUserInfo`: name given at sign-up, then the auth profile name, then the email
- * address, then `User-xxxx`.
+ * The public display name for a new account: name given at sign-up, then the auth profile
+ * name, then `User-xxxx`. Do not use the account email as a public display name.
  */
 export function defaultDisplayName(input: {
   uid: string;
@@ -40,7 +39,6 @@ export function defaultDisplayName(input: {
   return (
     firstAndLastInitial(input.registrationName) ??
     firstAndLastInitial(input.profileName) ??
-    firstAndLastInitial(input.email) ??
     t`User-${suffix}`
   );
 }

@@ -15,7 +15,7 @@ export function displayIdFromName(name: string): string {
     .toLowerCase();
 }
 
-/** A hand-typed URL slug keeps only lowercase letters, digits, `-` and `+`. */
+/** A hand-typed URL slug keeps only lowercase letters, digits, `_`, `-` and `+`. */
 export function filterDisplayId(value: string): string {
-  return value.toLowerCase().replace(/[^0-9a-z\-+]/g, "");
+  return value.toLowerCase().replace(/[^0-9a-z_\-+]/g, "");
 }
