@@ -19,17 +19,16 @@ import { useIsMobile } from "@/utils/useResponsive";
 
 export const EMOTIONS: {
   id: EmotionType;
-  src: string;
   label: MessageDescriptor;
 }[] = [
-  { id: "thumbsUp", src: "emoji-thumbs-up.png", label: msg`Thumbs up` },
-  { id: "heart", src: "emoji-heart.png", label: msg`Heart` },
+  { id: "thumbsUp", label: msg`Thumbs up` },
+  { id: "heart", label: msg`Heart` },
   // Translators: name of the "100" emoji reaction.
-  { id: "hundred", src: "emoji-hundred.png", label: msg`100` },
-  { id: "exclamation", src: "emoji-exclamation.png", label: msg`Exclamation` },
-  { id: "plusOne", src: "emoji-plus-one.png", label: msg`Plus one` },
-  { id: "laughWithTears", src: "emoji-laugh-tears.png", label: msg`Laughing` },
-  { id: "heartEyes", src: "emoji-heart-eyes.png", label: msg`Heart eyes` },
+  { id: "hundred", label: msg`100` },
+  { id: "exclamation", label: msg`Exclamation` },
+  { id: "plusOne", label: msg`Plus one` },
+  { id: "laughWithTears", label: msg`Laughing` },
+  { id: "heartEyes", label: msg`Heart eyes` },
 ];
 
 /**
