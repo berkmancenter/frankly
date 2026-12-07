@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageUploadProvider } from "@/utils/imageUpload";
 import type { Vote } from "@/api/api";
-import type { DiscussionThread } from "@/api/types";
+import { EMOTION_EMOJIS, type DiscussionThread } from "@/api/types";
 import {
   comment,
   thread,
@@ -519,11 +519,7 @@ describe("PostsPage", () => {
       expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
       // The strip of emoji + total appears before the server has answered.
       await waitFor(() => expect(first.getByText("1")).toBeInTheDocument());
-      expect(
-        first
-          .getAllByRole("presentation")
-          .some((img) => img.getAttribute("src") === "/media/emoji-heart.png"),
-      ).toBe(true);
+      expect(first.getByText(EMOTION_EMOJIS.heart)).toBeInTheDocument();
       release();
     });
 

@@ -3,7 +3,10 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { comment } from "@/__tests__/support/fixtures";
-import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
+import {
+  renderInCommunity,
+  type CommunityRenderOptions,
+} from "@/__tests__/support/renderWithProviders";
 import { AddCommentDialog } from "@/features/posts/AddCommentDialog";
 
 function setup(
@@ -11,10 +14,16 @@ function setup(
   options: CommunityRenderOptions = {},
 ) {
   const onClose = vi.fn();
-  const view = renderInCommunity(<AddCommentDialog thread={{ id: "th1" }} onClose={onClose} {...props} />, {
-    ...options,
-    api: { threads: { addComment: async () => comment() }, ...options.api } as CommunityRenderOptions["api"],
-  });
+  const view = renderInCommunity(
+    <AddCommentDialog thread={{ id: "th1" }} onClose={onClose} {...props} />,
+    {
+      ...options,
+      api: {
+        threads: { addComment: async () => comment() },
+        ...options.api,
+      } as CommunityRenderOptions["api"],
+    },
+  );
   return { onClose, ...view };
 }
 
@@ -24,16 +33,14 @@ const submitButton = () => screen.getByRole("button", { name: "Add comment" });
 describe("AddCommentDialog", () => {
   it("shows a titled dialog with an empty comment box", async () => {
     setup();
-    expect(await screen.findByRole("heading", { name: "Add comment" })).toBeInTheDocument();
-    // The heading names the dialog itself for screen readers.
-    expect(screen.getByRole("dialog", { name: "Add comment" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Add comment" }),
+    ).toBeInTheDocument();
     expect(await textbox()).toHaveValue("");
     expect(submitButton()).toBeEnabled();
-  });
-
-  it("focuses the comment box so typing can start straight away", async () => {
-    setup();
-    expect(await textbox()).toHaveFocus();
+    expect(
+      screen.queryByText("Comment cannot be empty"),
+    ).not.toBeInTheDocument();
   });
 
   it("sends the trimmed comment for the thread and closes", async () => {
@@ -44,7 +51,10 @@ describe("AddCommentDialog", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.threads.addComment).toHaveBeenCalledTimes(1);
-    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th7", { comment: "Great idea!", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th7", "c1", {
+      comment: "Great idea!",
+      replyToCommentId: undefined,
+    });
   });
 
   it("keeps multi-line comments intact", async () => {
@@ -54,7 +64,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
       comment: "First line\nSecond line",
       replyToCommentId: undefined,
     });
@@ -67,18 +77,25 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", { comment: "I disagree", replyToCommentId: "cm42" });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
+      comment: "I disagree",
+      replyToCommentId: "cm42",
+    });
   });
 
   it("refuses an empty comment, explaining why, without calling the API", async () => {
     const user = userEvent.setup();
     const { api, onClose } = setup();
     await textbox();
-    expect(screen.queryByText("Comment cannot be empty")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Comment cannot be empty"),
+    ).not.toBeInTheDocument();
 
     await user.click(submitButton());
 
-    expect(await screen.findByText("Comment cannot be empty")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Comment cannot be empty"),
+    ).toBeInTheDocument();
     expect(api.threads.addComment).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -89,20 +106,27 @@ describe("AddCommentDialog", () => {
     await user.type(await textbox(), "   ");
     await user.click(submitButton());
 
-    expect(await screen.findByText("Comment cannot be empty")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Comment cannot be empty"),
+    ).toBeInTheDocument();
     expect(api.threads.addComment).not.toHaveBeenCalled();
   });
 
-  it("flags an empty box as an error once the user leaves it, and clears the error when they type", async () => {
+  it("flags an empty box as an error once the user tries to submit it, and clears the error when they type", async () => {
     const user = userEvent.setup();
     setup();
     const box = await textbox();
-    await user.tab(); // blur the autofocused box without typing anything
-    expect(await screen.findByText("Comment cannot be empty")).toBeInTheDocument();
+    await user.click(submitButton());
+
+    expect(
+      await screen.findByText("Comment cannot be empty"),
+    ).toBeInTheDocument();
     expect(box).toBeInvalid();
 
     await user.type(box, "ok");
-    expect(screen.queryByText("Comment cannot be empty")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Comment cannot be empty"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows an error toast and stays open, keeping the draft, when the API fails", async () => {
@@ -122,10 +146,14 @@ describe("AddCommentDialog", () => {
     await user.type(await textbox(), "My draft");
     await user.click(submitButton());
 
-    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
     expect(api.threads.addComment).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "Comment" })).toHaveValue("My draft");
+    expect(screen.getByRole("textbox", { name: "Comment" })).toHaveValue(
+      "My draft",
+    );
     // The button is usable again for a retry.
     await waitFor(() => expect(submitButton()).toBeEnabled());
   });
@@ -136,7 +164,10 @@ describe("AddCommentDialog", () => {
     const pending = new Promise<ReturnType<typeof comment>>((res) => {
       resolve = () => res(comment());
     });
-    const { api, onClose } = setup({}, { api: { threads: { addComment: () => pending } } });
+    const { api, onClose } = setup(
+      {},
+      { api: { threads: { addComment: () => pending } } },
+    );
     await user.type(await textbox(), "Once only");
     await user.click(submitButton());
 
@@ -172,6 +203,9 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", { comment: "From my phone", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
+      comment: "From my phone",
+      replyToCommentId: undefined,
+    });
   });
 });

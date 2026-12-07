@@ -27,12 +27,6 @@ const potluck = event({
   title: "Potluck planning",
   scheduledTime: at(2030, 1, 10),
 });
-const lateNight = event({
-  id: "e3",
-  title: "Late night debate",
-  scheduledTime: at(2030, 1, 3, 22),
-});
-
 interface PageOptions {
   events?: Event[] | Promise<Event[]>;
   status?: MembershipStatus;
@@ -68,9 +62,6 @@ function renderPage({
 
 /** The scope shows its own spinner first; the page is up once its search box is. */
 const pageReady = () => screen.findByRole("textbox", { name: "Search events" });
-
-const cardTitles = () =>
-  screen.queryAllByRole("link").map((l) => l.textContent ?? "");
 
 describe("EventsPage", () => {
   describe("loading, error and empty states", () => {
