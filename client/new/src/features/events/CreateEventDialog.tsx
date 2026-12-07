@@ -65,9 +65,7 @@ function CreateEventDialog({
   const toast = useToast();
   const isMobile = useIsMobile();
   const createEvent = useCreateEvent();
-
   const [stepIndex, setStepIndex] = useState(
-    // Step id, not UI text.
     // eslint-disable-next-line lingui/no-unlocalized-strings
     start ? STEPS.indexOf("visibility") : 0,
   );
@@ -347,7 +345,7 @@ function TemplateStep({
         sx={{
           display: "flex",
           overflowX: "auto",
-          height: 168,
+          height: 180,
           gap: "20px",
           alignItems: "center",
           py: "4px",
@@ -482,7 +480,9 @@ function TemplateStep({
  * nav, empty state) calls this hook and renders `dialog`; the dialog (and its state) exists only
  * while open and is owned by that component — no global dialog store.
  */
-export function useCreateEventDialog(options?: { onCreateTemplate?: () => void }) {
+export function useCreateEventDialog(options?: {
+  onCreateTemplate?: () => void;
+}) {
   const [state, setState] = useState<{ start?: CreateEventStart } | null>(null);
   return {
     open: (start?: CreateEventStart) => setState({ start }),
