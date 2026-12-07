@@ -1,13 +1,14 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Mouse drag-to-scroll for a horizontally scrollable element (touch already scrolls natively).
  * Suppresses the click that ends a drag so cards don't navigate when you let go.
  */
 export function useDragScroll<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
+  const [el, setEl] = useState<T | null>(null);
+  const ref = useCallback((node: T | null) => setEl(node), []);
+
   useEffect(() => {
-    const el = ref.current;
     if (!el) return;
     let down = false;
     let startX = 0;
@@ -48,6 +49,6 @@ export function useDragScroll<T extends HTMLElement>() {
       window.removeEventListener('pointerup', onUp);
       el.removeEventListener('click', onClickCapture, true);
     };
-  }, []);
+  }, [el]);
   return ref;
 }
