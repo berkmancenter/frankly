@@ -1,55 +1,26 @@
-import SearchIcon from "@mui/icons-material/Search";
+import { useState } from "react";
 import { useLingui } from "@lingui/react/macro";
+import SearchIcon from "@mui/icons-material/Search";
 import Box from "@mui/material/Box";
-import ButtonBase from "@mui/material/ButtonBase";
-import Typography from "@mui/material/Typography";
-import { useMemo, useState } from "react";
 import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { EmptyPageContent } from "@/components/EmptyPageContent";
 import { EventCard } from "@/components/events/EventCards";
 import { ErrorState, LoadingState } from "@/components/States";
-import { useClock } from "@/utils/clock";
-import {
-  addDays,
-  formatMonthShortUpper,
-  formatWeekdayShort,
-  isSameCalendarDay,
-  startOfDay,
-} from "@/utils/format";
-import { useDragScroll } from "@/utils/useDragScroll";
 import { useUpcomingEvents } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { useCreateEventDialog } from "./CreateEventDialog";
-import { colors, fontSizes } from "@/theme/tokens";
+import { colors } from "@/theme/tokens";
 
-/** `/space/:displayId/discuss/upcoming`: search, a 90-day date strip, and the flat list of upcoming events. */
+/** `/space/:displayId/discuss/upcoming`: search, a date filter, and the flat list of upcoming events. */
 export function EventsPage() {
   const { t } = useLingui();
   const { community, permissions } = useCommunityScope();
-  const clock = useClock();
+
   const events = useUpcomingEvents(community.id);
   const createEvent = useCreateEventDialog();
   const [search, setSearch] = useState("");
-  const [date, setDate] = useState<Date | null>(null);
-  const stripRef = useDragScroll<HTMLDivElement>();
-
-  const today = startOfDay(clock.now());
-  const days = useMemo(
-    () => Array.from({ length: 91 }, (_, i) => addDays(today, i)),
-    [today.getTime()],
-  );
-  const hasEvent = (day: Date) =>
-    (events.data ?? []).some(
-      (e) =>
-        e.scheduledTime && isSameCalendarDay(new Date(e.scheduledTime), day),
-    );
 
   const filtered = (events.data ?? [])
-    .filter(
-      (e) =>
-        !date ||
-        (e.scheduledTime && isSameCalendarDay(new Date(e.scheduledTime), date)),
-    )
     .filter(
       (e) =>
         !search || (e.title ?? "").toLowerCase().includes(search.toLowerCase()),
@@ -96,70 +67,6 @@ export function EventsPage() {
           </Box>
         </Box>
       </ConstrainedBody>
-
-      <Box
-        ref={stripRef}
-        sx={{
-          display: "flex",
-          gap: "18px",
-          overflowX: "auto",
-          py: "10px",
-          px: "max(20px, calc((100% - 1100px) / 2 + 20px))",
-          scrollbarWidth: "none",
-          "&::-webkit-scrollbar": { display: "none" },
-          userSelect: "none",
-        }}
-      >
-        {days.map((day) => {
-          const disabled = !hasEvent(day);
-          const selected = !!date && isSameCalendarDay(day, date);
-          return (
-            <ButtonBase
-              key={day.getTime()}
-              disabled={disabled}
-              onClick={() => setDate(selected ? null : day)}
-              aria-pressed={selected}
-              aria-label={day.toDateString()}
-              sx={{
-                flex: "0 0 auto",
-                minWidth: 68,
-                py: "8px",
-                px: "12px",
-                borderRadius: "8px",
-                flexDirection: "column",
-                bgcolor: selected
-                  ? "primary.main"
-                  : disabled
-                    ? colors.surfaceContainer
-                    : colors.surfaceContainerLowest,
-                color: selected
-                  ? "primary.contrastText"
-                  : colors.onSurfaceVariant,
-                "&.Mui-disabled": { opacity: 1 },
-              }}
-            >
-              <Typography
-                component="div"
-                sx={{ fontWeight: 500, color: "inherit" }}
-              >
-                {formatMonthShortUpper(day)}
-              </Typography>
-              <Typography
-                component="h2"
-                sx={{ fontSize: fontSizes["4xl"], color: "inherit" }}
-              >
-                {day.getDate()}
-              </Typography>
-              <Typography
-                component="div"
-                sx={{ fontWeight: 500, color: "inherit" }}
-              >
-                {formatWeekdayShort(day)}
-              </Typography>
-            </ButtonBase>
-          );
-        })}
-      </Box>
 
       <Box sx={{ height: 18 }} />
       <ConstrainedBody>
