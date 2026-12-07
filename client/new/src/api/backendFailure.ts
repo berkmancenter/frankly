@@ -44,7 +44,7 @@ const NETWORK_CODES = new Set([
 /** Code reported when a failure carries none. */
 const UNKNOWN = "unknown";
 
-const SERVICE_CODES = new Set(["internal-error", "service-unavailable"]);
+const SERVICE_CODES = new Set(["internal", "internal-error", "service-unavailable"]);
 
 /** Messages that mean "wrong project" even when the code is a generic `permission-denied` or `not-found`. */
 const CONFIG_MESSAGE =
