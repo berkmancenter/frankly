@@ -1,23 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useApi } from '@/api/ApiProvider';
-import type { Vote } from '@/api/api';
-import type { DiscussionThread, EmotionType } from '@/api/types';
-import { qk } from './keys';
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useApi } from "@/api/ApiProvider";
+import type { Vote } from "@/api/api";
+import type { DiscussionThread, EmotionType } from "@/api/types";
+import { qk } from "./keys";
 
 export function useThreads(communityId: string | undefined) {
   const api = useApi();
   return useQuery({
-    queryKey: qk.threads(communityId ?? ''),
+    queryKey: qk.threads(communityId ?? ""),
     queryFn: () => api.threads.list(communityId!),
     enabled: !!communityId,
   });
 }
 
-export function useThreadComments(threadId: string) {
+export function useThreadComments(communityId: string, threadId: string) {
   const api = useApi();
   return useQuery({
     queryKey: qk.threadComments(threadId),
-    queryFn: () => api.threads.listComments(threadId),
+    queryFn: () => api.threads.listComments(communityId, threadId),
   });
 }
 
@@ -27,7 +27,8 @@ export function useCreateThread(communityId: string) {
   return useMutation({
     mutationFn: (input: { content: string; imageUrl?: string }) =>
       api.threads.create(communityId, input),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.threads(communityId) }),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: qk.threads(communityId) }),
   });
 }
 
@@ -35,8 +36,13 @@ export function useUpdateThread(communityId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ threadId, patch }: { threadId: string; patch: { content?: string; imageUrl?: string } }) =>
-      api.threads.update(threadId, patch),
+    mutationFn: ({
+      threadId,
+      patch,
+    }: {
+      threadId: string;
+      patch: { content?: string; imageUrl?: string };
+    }) => api.threads.update(communityId, threadId, patch),
     onSuccess: (thread) => {
       qc.setQueryData(qk.thread(thread.id), thread);
       return qc.invalidateQueries({ queryKey: qk.threads(communityId) });
@@ -52,25 +58,38 @@ export function useUpdateThread(communityId: string) {
 function useOptimisticThread(communityId: string) {
   const qc = useQueryClient();
   return {
-    async apply(threadId: string, update: (t: DiscussionThread) => DiscussionThread) {
+    async apply(
+      threadId: string,
+      update: (t: DiscussionThread) => DiscussionThread,
+    ) {
       await Promise.all([
         qc.cancelQueries({ queryKey: qk.threads(communityId) }),
         qc.cancelQueries({ queryKey: qk.thread(threadId) }),
       ]);
-      const previousList = qc.getQueryData<DiscussionThread[]>(qk.threads(communityId));
-      const previousOne = qc.getQueryData<DiscussionThread>(qk.thread(threadId));
+      const previousList = qc.getQueryData<DiscussionThread[]>(
+        qk.threads(communityId),
+      );
+      const previousOne = qc.getQueryData<DiscussionThread>(
+        qk.thread(threadId),
+      );
       qc.setQueryData<DiscussionThread[]>(qk.threads(communityId), (list) =>
         list?.map((t) => (t.id === threadId ? update(t) : t)),
       );
-      qc.setQueryData<DiscussionThread>(qk.thread(threadId), (t) => (t ? update(t) : t));
+      qc.setQueryData<DiscussionThread>(qk.thread(threadId), (t) =>
+        t ? update(t) : t,
+      );
       return { previousList, previousOne };
     },
     rollback(
       threadId: string,
-      ctx: { previousList?: DiscussionThread[]; previousOne?: DiscussionThread } | undefined,
+      ctx:
+        | { previousList?: DiscussionThread[]; previousOne?: DiscussionThread }
+        | undefined,
     ) {
-      if (ctx?.previousList) qc.setQueryData(qk.threads(communityId), ctx.previousList);
-      if (ctx?.previousOne) qc.setQueryData(qk.thread(threadId), ctx.previousOne);
+      if (ctx?.previousList)
+        qc.setQueryData(qk.threads(communityId), ctx.previousList);
+      if (ctx?.previousOne)
+        qc.setQueryData(qk.thread(threadId), ctx.previousOne);
     },
     settle(threadId: string) {
       return Promise.all([
@@ -86,13 +105,13 @@ export function useVoteThread(communityId: string, userId: string | undefined) {
   const opt = useOptimisticThread(communityId);
   return useMutation({
     mutationFn: ({ threadId, vote }: { threadId: string; vote: Vote }) =>
-      api.threads.vote(threadId, vote),
+      api.threads.vote(communityId, threadId, vote),
     onMutate: ({ threadId, vote }) =>
       opt.apply(threadId, (t) => {
         const likedBy = t.likedBy.filter((u) => u !== userId);
         const dislikedBy = t.dislikedBy.filter((u) => u !== userId);
-        if (userId && vote === 'like') likedBy.push(userId);
-        if (userId && vote === 'dislike') dislikedBy.push(userId);
+        if (userId && vote === "like") likedBy.push(userId);
+        if (userId && vote === "dislike") dislikedBy.push(userId);
         return { ...t, likedBy, dislikedBy };
       }),
     onError: (_e, { threadId }, ctx) => opt.rollback(threadId, ctx),
@@ -100,12 +119,20 @@ export function useVoteThread(communityId: string, userId: string | undefined) {
   });
 }
 
-export function useSetThreadEmotion(communityId: string, userId: string | undefined) {
+export function useSetThreadEmotion(
+  communityId: string,
+  userId: string | undefined,
+) {
   const api = useApi();
   const opt = useOptimisticThread(communityId);
   return useMutation({
-    mutationFn: ({ threadId, emotion }: { threadId: string; emotion: EmotionType | null }) =>
-      api.threads.setEmotion(threadId, emotion),
+    mutationFn: ({
+      threadId,
+      emotion,
+    }: {
+      threadId: string;
+      emotion: EmotionType | null;
+    }) => api.threads.setEmotion(communityId, threadId, emotion),
     onMutate: ({ threadId, emotion }) =>
       opt.apply(threadId, (t) => {
         const emotions = t.emotions.filter((e) => e.userId !== userId);
@@ -122,7 +149,7 @@ export function useAddComment(threadId: string, communityId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: { comment: string; replyToCommentId?: string }) =>
-      api.threads.addComment(threadId, input),
+      api.threads.addComment(communityId, threadId, input),
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: qk.threadComments(threadId) }),
