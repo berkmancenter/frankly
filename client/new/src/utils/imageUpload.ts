@@ -95,7 +95,7 @@ export function firebaseStorageProvider(): ImageUploadProvider {
         { getFirebaseClient },
       ] = await Promise.all([
         import("firebase/storage"),
-        import("@/api/firebase"),
+        import("@/api/firebase/client"),
       ]);
       const storage = getStorage(getFirebaseClient().app);
       const safeName = file.name.replace(/[^\w.-]+/g, "_");
