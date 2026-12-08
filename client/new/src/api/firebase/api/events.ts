@@ -215,7 +215,10 @@ function mapParticipant(
 
 // Sets up the streaming service for a livestream event: the public ids go on the event, and the stream's address and
 // key go in a private document that only the host can read.
-async function provisionLiveStream(client: FirebaseClient, communityId: string) {
+async function provisionLiveStream(
+  client: FirebaseClient,
+  communityId: string,
+) {
   const response = asRecord(
     await client.functions.call("CreateLiveStream", { communityId }),
   );
@@ -300,7 +303,9 @@ async function listAllEvents(
     getCommunity(client, communityId),
   ]);
   return snapshots.docs
-    .map((snapshot) => mapEvent(snapshot.id, snapshot.data(), community.displayId))
+    .map((snapshot) =>
+      mapEvent(snapshot.id, snapshot.data(), community.displayId),
+    )
     .filter((event) => event.status === "active")
     .sort(
       (left, right) =>
@@ -351,7 +356,9 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
         getCommunity(client, communityId),
       ]);
       return snapshots.docs
-        .map((snapshot) => mapEvent(snapshot.id, snapshot.data(), community.displayId))
+        .map((snapshot) =>
+          mapEvent(snapshot.id, snapshot.data(), community.displayId),
+        )
         .filter((event) => event.status === "active");
     },
 
@@ -554,7 +561,9 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
             : {}),
           ...(event.scheduledTime
             ? {
-                scheduledTime: Timestamp.fromDate(new Date(event.scheduledTime)),
+                scheduledTime: Timestamp.fromDate(
+                  new Date(event.scheduledTime),
+                ),
               }
             : {}),
           ...(user.email ? { email: user.email } : {}),
@@ -598,7 +607,12 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
       const snapshots = await getDocs(
         query(
           collection(
-            eventDocument(client, event.communityId, event.templateId, event.id),
+            eventDocument(
+              client,
+              event.communityId,
+              event.templateId,
+              event.id,
+            ),
             "event-messages",
           ),
           orderBy("createdAt", "desc"),
@@ -657,7 +671,9 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
           : undefined;
       await updateDoc(reference, {
         ...(stream ? { liveStreamInfo: stream.liveStreamInfo } : {}),
-        ...(patch.eventType !== undefined ? { eventType: patch.eventType } : {}),
+        ...(patch.eventType !== undefined
+          ? { eventType: patch.eventType }
+          : {}),
         ...(patch.title !== undefined ? { title: patch.title } : {}),
         ...(patch.description !== undefined
           ? { description: patch.description }
@@ -674,9 +690,14 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
           ? { durationInMinutes: patch.durationInMinutes }
           : {}),
       });
-      if (stream) await savePrivateLiveStreamInfo(reference, stream.privateInfo);
+      if (stream)
+        await savePrivateLiveStreamInfo(reference, stream.privateInfo);
       const community = await getCommunity(client, event.communityId);
-      return mapEvent(event.id, (await getDoc(reference)).data(), community.displayId);
+      return mapEvent(
+        event.id,
+        (await getDoc(reference)).data(),
+        community.displayId,
+      );
     },
 
     async updatePrePost(event, which, card) {
@@ -794,7 +815,11 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
         ),
       );
       const community = await getCommunity(client, event.communityId);
-      return mapEvent(event.id, (await getDoc(reference)).data(), community.displayId);
+      return mapEvent(
+        event.id,
+        (await getDoc(reference)).data(),
+        community.displayId,
+      );
     },
 
     async calendarLinks(event) {
@@ -813,7 +838,11 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
 
     async listParticipants(eventId): Promise<ParticipantWithUser[]> {
       await requireUser(client);
-      const eventRef = await findCollectionGroupDocument(client, "events", eventId);
+      const eventRef = await findCollectionGroupDocument(
+        client,
+        "events",
+        eventId,
+      );
       const participants = await getDocs(
         collection(client.firestore, eventRef.path, "event-participants"),
       );
