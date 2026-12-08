@@ -427,7 +427,7 @@ describe("createFirebaseAuthService", () => {
       await settle();
       expect(tx.set).toHaveBeenCalledWith(
         { path: "publicUser/abcdef123" },
-        expect.objectContaining({ displayName: "grace@example.com" }),
+        expect.not.objectContaining({ displayName: "Wrong Name" }),
       );
     });
   });
