@@ -86,10 +86,10 @@ describe("useThreadComments", () => {
   it("loads the comments of one thread", async () => {
     const comments = [comment({ id: "x" })];
     const { api, wrapper } = setup({ threads: { listComments: async () => comments } });
-    const { result } = renderHook(() => useThreadComments("th9"), { wrapper });
+    const { result } = renderHook(() => useThreadComments(COMMUNITY, "th9"), { wrapper });
 
     await waitFor(() => expect(result.current.data).toEqual(comments));
-    expect(api.threads.listComments).toHaveBeenCalledWith("th9");
+    expect(api.threads.listComments).toHaveBeenCalledWith(COMMUNITY, "th9");
   });
 });
 
@@ -155,7 +155,7 @@ describe("useUpdateThread", () => {
       result.current.mutateAsync({ threadId: "th1", patch: { content: "Edited", imageUrl: undefined } }),
     );
 
-    expect(api.threads.update).toHaveBeenCalledWith("th1", { content: "Edited", imageUrl: undefined });
+    expect(api.threads.update).toHaveBeenCalledWith(COMMUNITY, "th1", { content: "Edited", imageUrl: undefined });
     expect(queryClient.getQueryData<DiscussionThread>(qk.thread("th1"))?.content).toBe("Edited");
     expect(isInvalidated(queryClient, qk.threads(COMMUNITY))).toBe(true);
   });
@@ -180,7 +180,7 @@ describe("useVoteThread", () => {
     await waitFor(() => expect(listOf(queryClient)?.[0]?.likedBy).toEqual(["u2", ME]));
     expect(detailOf(queryClient)?.likedBy).toEqual(["u2", ME]);
     expect(listOf(queryClient)?.[1]).toEqual(thread({ id: "th2" }));
-    expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+    expect(api.threads.vote).toHaveBeenCalledWith(COMMUNITY, "th1", "like");
     expect(result.current.isPending).toBe(true);
 
     await act(async () => vote.resolve(thread()));
@@ -300,7 +300,7 @@ describe("useSetThreadEmotion", () => {
       ]),
     );
     expect(queryClient.getQueryData<DiscussionThread[]>(qk.threads(COMMUNITY))?.[0]?.emotions).toHaveLength(2);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "hundred");
+    expect(api.threads.setEmotion).toHaveBeenCalledWith(COMMUNITY, "th1", "hundred");
 
     await act(async () => pending.resolve(thread()));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -333,7 +333,7 @@ describe("useSetThreadEmotion", () => {
     await act(() => result.current.mutateAsync({ threadId: "th1", emotion: null }));
 
     expect(detailOf(queryClient)?.emotions).toEqual([{ userId: "u2", emotion: "heart" }]);
-    expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", null);
+    expect(api.threads.setEmotion).toHaveBeenCalledWith(COMMUNITY, "th1", null);
   });
 
   it("restores the previous reactions when the request fails", async () => {
@@ -376,7 +376,7 @@ describe("useAddComment", () => {
 
     await act(() => result.current.mutateAsync({ comment: "Agreed", replyToCommentId: "cm0" }));
 
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", { comment: "Agreed", replyToCommentId: "cm0" });
+    expect(api.threads.addComment).toHaveBeenCalledWith(COMMUNITY, "th1", { comment: "Agreed", replyToCommentId: "cm0" });
   });
 
   it("invalidates the comment list, the thread and the community's thread list", async () => {
@@ -407,7 +407,7 @@ describe("useAddComment", () => {
       },
     });
     const { result } = renderHook(
-      () => ({ list: useThreadComments("th1"), add: useAddComment("th1", COMMUNITY) }),
+      () => ({ list: useThreadComments(COMMUNITY, "th1"), add: useAddComment("th1", COMMUNITY) }),
       { wrapper },
     );
     await waitFor(() => expect(result.current.list.data).toHaveLength(1));
