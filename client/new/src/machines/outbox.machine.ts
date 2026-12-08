@@ -158,6 +158,7 @@ export const outboxMachine = setup({
       if (!head) return {};
       return {
         sendingId: head.id,
+        failures: head.attempts,
         items: context.items.map((i) =>
           i.id === head.id ? { ...i, status: "sending" as const } : i,
         ),
