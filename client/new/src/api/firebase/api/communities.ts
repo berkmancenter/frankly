@@ -7,6 +7,7 @@ import {
   getDocs,
   limit,
   query,
+  setDoc,
   where,
 } from "firebase/firestore";
 import { t } from "@lingui/core/macro";
@@ -26,12 +27,65 @@ import {
   stringValue,
 } from "./shared";
 
+/**
+ * Requests membership in a community that requires admin approval, in place of joining
+ * directly: writes the join request doc (rather than promoting to member, which the
+ * backend rejects for these communities) and reports it as a pending request.
+ */
+async function requestToJoinCommunity(
+  client: FirebaseClient,
+  userId: string,
+  communityId: string,
+): Promise<Membership> {
+  const requestRef = doc(
+    client.firestore,
+    "community",
+    communityId,
+    "join-requests",
+    userId,
+  );
+  const requestSnapshot = await getDoc(requestRef);
+  const requestStatus = stringValue(requestSnapshot.data()?.status);
+  if (!requestSnapshot.exists() || requestStatus === "denied") {
+    await setDoc(
+      requestRef,
+      { userId, communityId, status: "requested" },
+      { merge: true },
+    );
+  }
+  const membershipSnapshot = await getDoc(
+    doc(
+      client.firestore,
+      "memberships",
+      userId,
+      "community-membership",
+      communityId,
+    ),
+  );
+  const mappedRequestStatus: Membership["requestStatus"] =
+    requestStatus === "approved" ? "approved" : "pending";
+  return mapMembership(userId, communityId, {
+    ...membershipSnapshot.data(),
+    requestStatus: mappedRequestStatus,
+  });
+}
+
 /** Joins (or rejoins) a community as a member. Shared with `events.join`, which follows on RSVP. */
 export async function followCommunity(
   client: FirebaseClient,
   communityId: string,
 ): Promise<Membership> {
   const user = await requireUser(client);
+  const communitySnapshot = await getDoc(
+    doc(client.firestore, "community", communityId),
+  );
+  if (!communitySnapshot.exists()) {
+    throw new ApiError("notFound", t`Community not found`);
+  }
+  const community = mapCommunity(communityId, communitySnapshot.data());
+  if (community.settings.requireApprovalToJoin) {
+    return requestToJoinCommunity(client, user.uid, communityId);
+  }
   await client.functions.call("updateMembership", {
     communityId,
     userId: user.uid,
