@@ -18,13 +18,13 @@ import {
 } from "firebase/auth";
 import { doc, runTransaction, type Firestore } from "firebase/firestore";
 import { defaultDisplayName, uidToInt } from "@/utils/users";
-import { describeBackendFailure } from "./backendFailure";
+import { describeBackendFailure } from "../backendFailure";
 import {
   AuthError,
   type AuthService,
   type AuthSession,
   type AuthUser,
-} from "./auth";
+} from "../auth";
 
 /**
  * Flutter keeps "is this a returning visitor" in shared preferences, which on the web is

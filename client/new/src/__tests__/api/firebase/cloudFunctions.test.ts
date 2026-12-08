@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('firebase/functions', () => mocks);
 
-import { CloudFunctions } from '@/api/cloudFunctions';
+import { CloudFunctions } from '@/api/firebase/cloudFunctions';
 
 describe('CloudFunctions', () => {
   beforeEach(() => {

@@ -1,7 +1,7 @@
-import type { Backend } from './backend';
-import { createFirebaseApi } from './firebaseApi';
-import { createFirebaseAuthService } from './firebaseAuthService';
-import { getFirebaseClient, useFirebaseEmulators } from './firebase';
+import type { Backend } from '../backend';
+import { createFirebaseApi } from './api';
+import { createFirebaseAuthService } from './authService';
+import { getFirebaseClient, useFirebaseEmulators } from './client';
 
 export function createFirebaseBackend(): Backend {
 	const client = getFirebaseClient();

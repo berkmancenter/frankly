@@ -4,7 +4,7 @@ import type { Auth, User } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { AuthError, type AuthService } from "@/api/auth";
-import { createFirebaseAuthService } from "@/api/firebaseAuthService";
+import { createFirebaseAuthService } from "@/api/firebase/authService";
 
 const fb = vi.hoisted(() => ({
   onAuthStateChanged: vi.fn(),
