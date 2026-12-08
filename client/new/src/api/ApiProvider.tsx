@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import type { Api } from './api';
 import type { AuthService } from './auth';
 import type { Backend } from './backend';
-import { createFirebaseBackend } from './firebaseBackend';
+import { createFirebaseBackend } from './firebase/backend';
 
 export type { Backend } from './backend';
 

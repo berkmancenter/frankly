@@ -8,7 +8,7 @@ import { BackendProvider, useApi } from "@/api/ApiProvider";
 import type { Backend } from "@/api/backend";
 
 const mocks = vi.hoisted(() => ({ createFirebaseBackend: vi.fn() }));
-vi.mock("@/api/firebaseBackend", () => mocks);
+vi.mock("@/api/firebase/backend", () => mocks);
 
 const backendWith = (): Backend => ({ api: createFakeApi(), auth: createFakeAuth() });
 
