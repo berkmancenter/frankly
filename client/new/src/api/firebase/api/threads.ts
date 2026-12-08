@@ -27,7 +27,6 @@ import type {
 } from "../../types";
 import {
   asRecord,
-  findCollectionGroupDocument,
   optionalBoolean,
   optionalIsoDate,
   optionalNumber,
@@ -108,11 +107,19 @@ function mapComment(
   };
 }
 
-async function getThreadReference(
+// Reads are only granted beneath the owning community's path, not via a collection-group query.
+function getThreadReference(
   client: FirebaseClient,
+  communityId: string,
   threadId: string,
-): Promise<DocumentReference<DocumentData>> {
-  return findCollectionGroupDocument(client, "discussion-threads", threadId);
+): DocumentReference<DocumentData> {
+  return doc(
+    client.firestore,
+    "community",
+    communityId,
+    "discussion-threads",
+    threadId,
+  );
 }
 
 export function createThreadsApi(client: FirebaseClient): Api["threads"] {
@@ -176,9 +183,9 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       });
     },
 
-    async update(threadId, patch) {
+    async update(communityId, threadId, patch) {
       await requireUser(client);
-      const threadRef = await getThreadReference(client, threadId);
+      const threadRef = getThreadReference(client, communityId, threadId);
       const changes: Record<string, unknown> = {};
       if ("content" in patch && patch.content !== undefined) {
         changes.content = patch.content;
@@ -188,13 +195,12 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       }
       if (Object.keys(changes).length > 0) await updateDoc(threadRef, changes);
       const snapshot = await getDoc(threadRef);
-      const communityId = threadRef.path.split("/")[1];
       return mapThread(threadId, communityId, snapshot.data());
     },
 
-    async vote(threadId, vote) {
+    async vote(communityId, threadId, vote) {
       const user = await requireUser(client);
-      const threadRef = await getThreadReference(client, threadId);
+      const threadRef = getThreadReference(client, communityId, threadId);
       const changes = {
         likedByIds:
           vote === "like" ? arrayUnion(user.uid) : arrayRemove(user.uid),
@@ -203,12 +209,12 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       };
       await updateDoc(threadRef, changes);
       const snapshot = await getDoc(threadRef);
-      return mapThread(threadId, threadRef.path.split("/")[1], snapshot.data());
+      return mapThread(threadId, communityId, snapshot.data());
     },
 
-    async setEmotion(threadId, emotion) {
+    async setEmotion(communityId, threadId, emotion) {
       const user = await requireUser(client);
-      const threadRef = await getThreadReference(client, threadId);
+      const threadRef = getThreadReference(client, communityId, threadId);
       await runTransaction(client.firestore, async (transaction) => {
         const snapshot = await transaction.get(threadRef);
         if (!snapshot.exists()) {
@@ -228,12 +234,12 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
         });
       });
       const snapshot = await getDoc(threadRef);
-      return mapThread(threadId, threadRef.path.split("/")[1], snapshot.data());
+      return mapThread(threadId, communityId, snapshot.data());
     },
 
-    async listComments(threadId) {
+    async listComments(communityId, threadId) {
       await requireUser(client);
-      const threadRef = await getThreadReference(client, threadId);
+      const threadRef = getThreadReference(client, communityId, threadId);
       const snapshots = await getDocs(
         query(
           collection(
@@ -249,9 +255,9 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       );
     },
 
-    async addComment(threadId, input) {
+    async addComment(communityId, threadId, input) {
       const user = await requireUser(client);
-      const threadRef = await getThreadReference(client, threadId);
+      const threadRef = getThreadReference(client, communityId, threadId);
       const commentRef = doc(
         collection(
           client.firestore,
