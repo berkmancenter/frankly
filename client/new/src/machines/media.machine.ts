@@ -431,6 +431,14 @@ export const mediaMachine = setup({
       },
     },
     ready: {
+      exit: assign({
+        audioTrack: null,
+        videoTrack: null,
+        hasAudioTrack: false,
+        hasVideoTrack: false,
+        simulated: false,
+        level: 0,
+      }),
       invoke: [
         {
           id: "trackGuard",
