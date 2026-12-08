@@ -43,7 +43,7 @@ describe("useTemplates", () => {
     const { api, queryClient } = renderQueryHook(() => null, { api: { templates: { list: async () => [template()] } } });
     const options = templatesQuery(api, "c1");
     expect(options.queryKey).toEqual(qk.templates("c1"));
-    await expect(queryClient.fetchQuery(options)).resolves.toEqual([template()]);
+    await expect(queryClient.query(options)).resolves.toEqual([template()]);
   });
 });
 
