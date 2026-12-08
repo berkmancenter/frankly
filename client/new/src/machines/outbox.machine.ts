@@ -28,6 +28,7 @@ import { backoffDelay, withRetryDefaults, type RetryPolicy } from "./retry";
  * When NOT to use the outbox: request/response form submissions that the user is waiting on
  * (create event, save settings...) are TanStack `useMutation`s. The outbox is for interactions
  * the UI should show as "sent" immediately and settle in the background.
+ *
  */
 
 export type OutboxItemStatus = "queued" | "sending" | "failed";
@@ -63,6 +64,7 @@ export interface OutboxInput {
 }
 
 export interface OutboxContext {
+  /** Identifies the queue (also the persistence key). */
   scopeKey: string;
   deliver: OutboxInput["deliver"];
   gate: Gate | undefined;

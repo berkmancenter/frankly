@@ -27,6 +27,7 @@ import {
  *    Because they are invoked actors, camera light off == actor stopped. No effect cleanup to forget.
  *  - With no source (or `simulate`), the machine runs without hardware: no tracks, a synthetic
  *    level and fake devices. Tests, CI browsers and demos without a camera keep working.
+ *
  */
 
 export interface DeviceInfo {

@@ -1,3 +1,4 @@
+/* eslint-disable lingui/no-unlocalized-strings */
 /**
  * Domain model. A trimmed, JSON-friendly port of `data_models/lib` (the Dart/Freezed
  * package shared by the Flutter client and functions). Firestore dates are normalized to
@@ -9,7 +10,6 @@
  * ------------------------------------------------------------------------- */
 
 // Identifiers stored in Firestore, not UI text.
- 
 export const SOCIAL_PLATFORMS = [
   "instagram",
   "twitter",
@@ -141,7 +141,6 @@ export interface MemberDetails {
 
 // The switches a host can set on a template or event; whatever is unset falls back to the template, then the community.
 export const EVENT_SETTING_FLAGS = [
-  // eslint-disable-next-line lingui/no-unlocalized-strings
   "chat",
   "showChatMessagesInRealTime",
   "alwaysRecord",
@@ -163,7 +162,7 @@ export const ALL_EVENT_SETTING_FLAGS = [
   ...EVENT_SETTING_FLAGS,
   ...DEV_EVENT_SETTING_FLAGS,
 ] as const;
- 
+
 export type EventSettingFlag = (typeof EVENT_SETTING_FLAGS)[number];
 export type AnyEventSettingFlag = (typeof ALL_EVENT_SETTING_FLAGS)[number];
 
@@ -173,7 +172,6 @@ export type EventSettings = { [K in AnyEventSettingFlag]?: boolean } & {
 };
 
 // Firestore values, not UI text.
-// eslint-disable-next-line lingui/no-unlocalized-strings
 export const PRE_POST_ATTRIBUTES = ["userId", "eventId", "email"] as const;
 export type PrePostAttribute = (typeof PRE_POST_ATTRIBUTES)[number];
 
