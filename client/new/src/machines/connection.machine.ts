@@ -1,6 +1,17 @@
-import { assign, emit, fromCallback, setup, type EventObject, type SnapshotFrom } from 'xstate';
-import type { CloseReason, RealtimeTransport, ServerMessage } from '@/api/realtime';
-import { backoffDelay, withRetryDefaults, type RetryPolicy } from './retry';
+import {
+  assign,
+  emit,
+  fromCallback,
+  setup,
+  type EventObject,
+  type SnapshotFrom,
+} from "xstate";
+import type {
+  CloseReason,
+  RealtimeTransport,
+  ServerMessage,
+} from "@/api/realtime";
+import { backoffDelay, withRetryDefaults, type RetryPolicy } from "./retry";
 
 /**
  * Connection machine — owns one realtime socket for one channel.
@@ -17,6 +28,11 @@ import { backoffDelay, withRetryDefaults, type RetryPolicy } from './retry';
  *    subscribe with `actor.on('message', …)`; the machine never touches the query cache itself.
  *  - It is parameterized by `input` ({ transport, channel }); a different channel is a
  *    different actor, which is why scopes key their provider by channel.
+ *
+ * Example usage:
+ *   const connection = interpret(connectionMachine, { input: { transport, channel } });
+ *   connection.on('message', (event) => { ... });
+ *   connection.send({ type: 'CONNECT' });
  */
 
 export interface ConnectionInput {
@@ -42,29 +58,30 @@ export interface ConnectionContext {
 }
 
 export type ConnectionEvent =
-  | { type: 'CONNECT' }
-  | { type: 'DISCONNECT' }
-  | { type: 'RETRY_NOW' }
-  | { type: 'socket.open' }
-  | { type: 'socket.closed'; reason: CloseReason }
-  | { type: 'socket.message'; message: ServerMessage };
+  | { type: "CONNECT" }
+  | { type: "DISCONNECT" }
+  | { type: "RETRY_NOW" }
+  | { type: "socket.open" }
+  | { type: "socket.closed"; reason: CloseReason }
+  | { type: "socket.message"; message: ServerMessage };
 
 export type ConnectionEmitted =
-  | { type: 'message'; message: ServerMessage }
+  | { type: "message"; message: ServerMessage }
   /** `reconnect` is true for every open after the first: consumers use it to resync. */
-  | { type: 'opened'; reconnect: boolean }
-  | { type: 'closed'; reason: CloseReason };
+  | { type: "opened"; reconnect: boolean }
+  | { type: "closed"; reason: CloseReason };
 
-const socket = fromCallback<EventObject, { transport: RealtimeTransport; channel: string }>(
-  ({ input, sendBack }) => {
-    const handle = input.transport.connect(input.channel, {
-      onOpen: () => sendBack({ type: 'socket.open' }),
-      onMessage: (message) => sendBack({ type: 'socket.message', message }),
-      onClose: (reason) => sendBack({ type: 'socket.closed', reason }),
-    });
-    return () => handle.close();
-  },
-);
+const socket = fromCallback<
+  EventObject,
+  { transport: RealtimeTransport; channel: string }
+>(({ input, sendBack }) => {
+  const handle = input.transport.connect(input.channel, {
+    onOpen: () => sendBack({ type: "socket.open" }),
+    onMessage: (message) => sendBack({ type: "socket.message", message }),
+    onClose: (reason) => sendBack({ type: "socket.closed", reason }),
+  });
+  return () => handle.close();
+});
 
 export const connectionMachine = setup({
   types: {
@@ -83,7 +100,7 @@ export const connectionMachine = setup({
     exhausted: ({ context }) => context.attempt >= context.retry.maxAttempts,
   },
 }).createMachine({
-  id: 'connection',
+  id: "connection",
   context: ({ input }) => ({
     transport: input.transport,
     channel: input.channel,
@@ -94,33 +111,39 @@ export const connectionMachine = setup({
     everConnected: false,
     lastError: null,
   }),
-  initial: 'boot',
+  initial: "boot",
   on: {
     DISCONNECT: {
-      target: '.idle',
+      target: ".idle",
       actions: assign({ attempt: 0, lastError: null }),
     },
   },
   states: {
     boot: {
-      always: [{ guard: 'autoConnect', target: 'active' }, { target: 'idle' }],
+      always: [{ guard: "autoConnect", target: "active" }, { target: "idle" }],
     },
     idle: {
-      on: { CONNECT: 'active' },
+      on: { CONNECT: "active" },
     },
     active: {
       invoke: {
-        id: 'socket',
-        src: 'socket',
-        input: ({ context }) => ({ transport: context.transport, channel: context.channel }),
+        id: "socket",
+        src: "socket",
+        input: ({ context }) => ({
+          transport: context.transport,
+          channel: context.channel,
+        }),
       },
-      initial: 'connecting',
+      initial: "connecting",
       on: {
-        'socket.closed': {
-          target: 'backoff',
+        "socket.closed": {
+          target: "backoff",
           actions: [
             assign({ lastError: ({ event }) => event.reason }),
-            emit(({ event }) => ({ type: 'closed' as const, reason: event.reason })),
+            emit(({ event }) => ({
+              type: "closed" as const,
+              reason: event.reason,
+            })),
           ],
         },
       },
@@ -128,21 +151,27 @@ export const connectionMachine = setup({
         connecting: {
           after: {
             connectTimeout: {
-              target: '#connection.backoff',
-              actions: assign({ lastError: 'network' as const }),
+              target: "#connection.backoff",
+              actions: assign({ lastError: "network" as const }),
             },
           },
-          on: { 'socket.open': 'connected' },
+          on: { "socket.open": "connected" },
         },
         connected: {
           entry: [
             // `emit` runs first so it still sees `everConnected` from before this open.
-            emit(({ context }) => ({ type: 'opened' as const, reconnect: context.everConnected })),
+            emit(({ context }) => ({
+              type: "opened" as const,
+              reconnect: context.everConnected,
+            })),
             assign({ attempt: 0, lastError: null, everConnected: true }),
           ],
           on: {
-            'socket.message': {
-              actions: emit(({ event }) => ({ type: 'message' as const, message: event.message })),
+            "socket.message": {
+              actions: emit(({ event }) => ({
+                type: "message" as const,
+                message: event.message,
+              })),
             },
           },
         },
@@ -150,14 +179,14 @@ export const connectionMachine = setup({
     },
     backoff: {
       entry: assign({ attempt: ({ context }) => context.attempt + 1 }),
-      always: { guard: 'exhausted', target: 'failed' },
-      after: { retryDelay: 'active' },
-      on: { RETRY_NOW: 'active' },
+      always: { guard: "exhausted", target: "failed" },
+      after: { retryDelay: "active" },
+      on: { RETRY_NOW: "active" },
     },
     failed: {
       on: {
-        RETRY_NOW: { target: 'active', actions: assign({ attempt: 0 }) },
-        CONNECT: { target: 'active', actions: assign({ attempt: 0 }) },
+        RETRY_NOW: { target: "active", actions: assign({ attempt: 0 }) },
+        CONNECT: { target: "active", actions: assign({ attempt: 0 }) },
       },
     },
   },
@@ -165,19 +194,27 @@ export const connectionMachine = setup({
 
 export type ConnectionSnapshot = SnapshotFrom<typeof connectionMachine>;
 
-export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'failed';
+export type ConnectionStatus =
+  | "idle"
+  | "connecting"
+  | "connected"
+  | "reconnecting"
+  | "failed";
 
 /** UI-facing summary of the machine's state. */
-export function selectConnectionStatus(snapshot: ConnectionSnapshot): ConnectionStatus {
-  if (snapshot.matches('failed')) return 'failed';
-  if (snapshot.matches('backoff')) return 'reconnecting';
-  if (snapshot.matches({ active: 'connected' })) return 'connected';
-  if (snapshot.matches({ active: 'connecting' })) {
+export function selectConnectionStatus(
+  snapshot: ConnectionSnapshot,
+): ConnectionStatus {
+  if (snapshot.matches("failed")) return "failed";
+  if (snapshot.matches("backoff")) return "reconnecting";
+  if (snapshot.matches({ active: "connected" })) return "connected";
+  if (snapshot.matches({ active: "connecting" })) {
     return snapshot.context.everConnected || snapshot.context.attempt > 0
-      ? 'reconnecting'
-      : 'connecting';
+      ? "reconnecting"
+      : "connecting";
   }
-  return 'idle';
+  return "idle";
 }
 
-export const selectIsConnected = (s: ConnectionSnapshot) => s.matches({ active: 'connected' });
+export const selectIsConnected = (s: ConnectionSnapshot) =>
+  s.matches({ active: "connected" });
