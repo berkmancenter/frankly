@@ -55,7 +55,7 @@ describe("useMe", () => {
     const { api, queryClient } = renderQueryHook(() => null, { api: { me: { get: async () => me() } } });
     const options = meQuery(api);
     expect(options.queryKey).toEqual(qk.me());
-    await expect(queryClient.fetchQuery(options)).resolves.toEqual(me());
+    await expect(queryClient.query(options)).resolves.toEqual(me());
   });
 });
 

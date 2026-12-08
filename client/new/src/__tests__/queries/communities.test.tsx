@@ -69,7 +69,7 @@ describe("useCommunity", () => {
     });
     const options = communityByDisplayIdQuery(api, "civic-lab");
     expect(options.queryKey).toEqual(qk.communityByDisplayId("civic-lab"));
-    await expect(queryClient.fetchQuery(options)).resolves.toEqual(community());
+    await expect(queryClient.query(options)).resolves.toEqual(community());
   });
 });
 
@@ -89,7 +89,7 @@ describe("useMyCommunities", () => {
     });
     const options = myCommunitiesQuery(api);
     expect(options.queryKey).toEqual(qk.myCommunities());
-    await expect(queryClient.fetchQuery(options)).resolves.toEqual([]);
+    await expect(queryClient.query(options)).resolves.toEqual([]);
   });
 });
 
