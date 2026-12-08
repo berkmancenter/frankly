@@ -122,6 +122,9 @@ export type MediaEvent =
   | { type: "SKIP" }
   | { type: "TOGGLE_AUDIO" }
   | { type: "TOGGLE_VIDEO" }
+  /** `setEnabled` lost the race after a toggle; revert if nothing has superseded it. */
+  | { type: "AUDIO_SET_FAILED"; attempted: boolean }
+  | { type: "VIDEO_SET_FAILED"; attempted: boolean }
   | { type: "SELECT_AUDIO_INPUT"; deviceId: string }
   | { type: "SELECT_VIDEO_INPUT"; deviceId: string }
   | { type: "LEVEL"; level: number }
@@ -156,6 +159,8 @@ interface AcquireInput {
   simulate: boolean;
   audioId: string | null;
   videoId: string | null;
+  audioEnabled: boolean;
+  videoEnabled: boolean;
 }
 
 interface Acquired extends AcquiredTracks {
@@ -181,6 +186,23 @@ const acquire = fromPromise<Acquired, AcquireInput>(
       // The request may have been canceled while the browser was prompting (STOP, a device
       // switch, the scope unmounting, React StrictMode's mount/unmount/mount). Tracks nobody
       // will own must not keep the camera light on.
+      if (signal.aborted) {
+        closeAll(tracks);
+        return neverSettles();
+      }
+      try {
+        // Apply the initial mute state before reporting success, so `ready` never shows tracks
+        // whose enabled state hasn't caught up yet.
+        await Promise.all([
+          tracks.audio?.setEnabled(input.audioEnabled),
+          tracks.video?.setEnabled(input.videoEnabled),
+        ]);
+      } catch (error) {
+        // The tracks are otherwise unowned at this point; leaving them open would keep the
+        // camera light on with nothing to close it later.
+        closeAll(tracks);
+        throw error;
+      }
       if (signal.aborted) {
         closeAll(tracks);
         return neverSettles();
@@ -265,16 +287,6 @@ const deviceWatcher = fromCallback<
   };
 });
 
-const applyEnabled = (
-  audio: LocalTrackLike | null,
-  video: LocalTrackLike | null,
-  a: boolean,
-  v: boolean,
-) => {
-  void audio?.setEnabled(a);
-  void video?.setEnabled(v);
-};
-
 export const mediaMachine = setup({
   types: {
     context: {} as MediaContext,
@@ -284,14 +296,8 @@ export const mediaMachine = setup({
   actors: { acquire, trackGuard, levelMeter, deviceWatcher },
   guards: { autoStart: ({ context }) => context.autoStart },
   actions: {
-    storeTracks: assign(({ context, event }) => {
+    storeTracks: assign(({ event }) => {
       const out = (event as unknown as { output: Acquired }).output;
-      applyEnabled(
-        out.audio,
-        out.video,
-        context.audioEnabled,
-        context.videoEnabled,
-      );
       return {
         audioTrack: out.audio,
         videoTrack: out.video,
@@ -307,15 +313,48 @@ export const mediaMachine = setup({
       audioTrack: null,
       videoTrack: null,
     }),
-    toggleAudio: assign(({ context }) => {
+    toggleAudio: assign(({ context, self }) => {
       const audioEnabled = !context.audioEnabled;
-      void context.audioTrack?.setEnabled(audioEnabled);
+      const track = context.audioTrack;
+      if (track) {
+        Promise.resolve(track.setEnabled(audioEnabled)).catch(() => {
+          // Notify machine of failed audio track enablement
+          self.send({ type: "AUDIO_SET_FAILED", attempted: audioEnabled });
+        });
+      }
       return { audioEnabled, level: audioEnabled ? context.level : 0 };
     }),
-    toggleVideo: assign(({ context }) => {
+    toggleVideo: assign(({ context, self }) => {
       const videoEnabled = !context.videoEnabled;
-      void context.videoTrack?.setEnabled(videoEnabled);
+      const track = context.videoTrack;
+      if (track) {
+        Promise.resolve(track.setEnabled(videoEnabled)).catch(() => {
+          // Notify machine of failed video track enablement
+          self.send({ type: "VIDEO_SET_FAILED", attempted: videoEnabled });
+        });
+      }
       return { videoEnabled };
+    }),
+    // The hardware call lost; put the flag back the way it was, unless a later toggle already
+    // moved past it (that toggle's own outcome, not this stale one, should decide the state).
+    revertAudioEnabled: assign(({ context, event }) => {
+      if (
+        event.type !== "AUDIO_SET_FAILED" ||
+        context.audioEnabled !== event.attempted
+      ) {
+        return {};
+      }
+      const audioEnabled = !event.attempted;
+      return { audioEnabled, level: audioEnabled ? context.level : 0 };
+    }),
+    revertVideoEnabled: assign(({ context, event }) => {
+      if (
+        event.type !== "VIDEO_SET_FAILED" ||
+        context.videoEnabled !== event.attempted
+      ) {
+        return {};
+      }
+      return { videoEnabled: !event.attempted };
     }),
     selectAudio: assign({
       selectedAudioId: ({ event }) =>
@@ -384,6 +423,8 @@ export const mediaMachine = setup({
           simulate: context.simulate,
           audioId: context.selectedAudioId,
           videoId: context.selectedVideoId,
+          audioEnabled: context.audioEnabled,
+          videoEnabled: context.videoEnabled,
         }),
         onDone: { target: "ready", actions: "storeTracks" },
         onError: { target: "failed", actions: "storeError" },
@@ -419,6 +460,8 @@ export const mediaMachine = setup({
       on: {
         TOGGLE_AUDIO: { actions: "toggleAudio" },
         TOGGLE_VIDEO: { actions: "toggleVideo" },
+        AUDIO_SET_FAILED: { actions: "revertAudioEnabled" },
+        VIDEO_SET_FAILED: { actions: "revertVideoEnabled" },
         LEVEL: { actions: "storeLevel" },
         SELECT_AUDIO_INPUT: { target: "requesting", actions: "selectAudio" },
         SELECT_VIDEO_INPUT: { target: "requesting", actions: "selectVideo" },
