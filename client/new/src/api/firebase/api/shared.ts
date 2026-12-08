@@ -217,7 +217,9 @@ export function mapCommunity(id: string, value: unknown): Community {
   const flags = stringArray(data.enabledFeatureFlags);
   const rawSettings = asRecord(data.communitySettings);
   const boolSetting = (key: string, defaultValue: boolean) =>
-    optionalBoolean(rawSettings[key], flags.includes(key) || defaultValue);
+    data.communitySettings == null
+      ? flags.includes(key)
+      : optionalBoolean(rawSettings[key], defaultValue);
   const displayIds = stringArray(data.displayIds);
 
   return {

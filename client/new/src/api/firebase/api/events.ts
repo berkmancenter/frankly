@@ -128,7 +128,9 @@ function mapEvent(
   const data = asRecord(value);
   const eventType = stringValue(data.eventType);
   const validEventType: EventType =
-    eventType === "hostless" || eventType === "livestream"
+    eventType === "hosted" ||
+    eventType === "hostless" ||
+    eventType === "livestream"
       ? eventType
       : data.liveStreamInfo != null
         ? "livestream"
@@ -450,7 +452,17 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
         isPublic: input.isPublic,
         minParticipants: 0,
         isLocked: false,
-        agendaItems: [],
+        agendaItems: Array.isArray(template.agendaItems) ? template.agendaItems : [],
+        ...(template.preEventCardData != null
+          ? { preEventCardData: template.preEventCardData }
+          : {}),
+        ...(template.postEventCardData != null
+          ? { postEventCardData: template.postEventCardData }
+          : {}),
+        ...(template.prerequisiteTemplateId != null
+          ? { prerequisiteTemplateId: template.prerequisiteTemplateId }
+          : {}),
+        eventSettings: template.eventSettings ?? community.eventSettings,
       };
       const existingMembership = await getDoc(
         doc(
