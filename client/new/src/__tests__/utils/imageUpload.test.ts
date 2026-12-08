@@ -17,7 +17,7 @@ const fb = vi.hoisted(() => ({
   getDownloadURL: vi.fn(),
 }));
 vi.mock("firebase/storage", () => fb);
-vi.mock("@/api/firebase", () => ({ getFirebaseClient: () => ({ app: "the-app" }) }));
+vi.mock("@/api/firebase/client", () => ({ getFirebaseClient: () => ({ app: "the-app" }) }));
 
 const photo = () => new File(["pixels"], "photo.png", { type: "image/png" });
 

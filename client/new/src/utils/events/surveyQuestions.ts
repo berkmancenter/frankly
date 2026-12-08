@@ -24,7 +24,9 @@ export function newQuestion(yes: string, no: string, id: () => string = () => cr
 export function questionComplete(question: SurveyQuestion): boolean {
   if (!question.title.trim()) return false;
   if (question.type === "freeText") return true;
-  return question.answers.length >= 2 && question.options.every((option) => option.title.trim());
+  return question.answers.length >= 2 && question.answers.every((answer) =>
+    answer.options.length > 0 && answer.options.every((option) => !!option.title.trim()),
+  );
 }
 
 export function withTitle(question: SurveyQuestion, title: string): SurveyQuestion {
