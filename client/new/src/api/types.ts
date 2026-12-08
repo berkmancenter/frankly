@@ -9,7 +9,7 @@
  * ------------------------------------------------------------------------- */
 
 // Identifiers stored in Firestore, not UI text.
-// eslint-disable-next-line lingui/no-unlocalized-strings
+ 
 export const SOCIAL_PLATFORMS = [
   "instagram",
   "twitter",
@@ -163,7 +163,7 @@ export const ALL_EVENT_SETTING_FLAGS = [
   ...EVENT_SETTING_FLAGS,
   ...DEV_EVENT_SETTING_FLAGS,
 ] as const;
-/* eslint-enable lingui/no-unlocalized-strings */
+ 
 export type EventSettingFlag = (typeof EVENT_SETTING_FLAGS)[number];
 export type AnyEventSettingFlag = (typeof ALL_EVENT_SETTING_FLAGS)[number];
 
