@@ -33,6 +33,24 @@ const sameOriginCallables = new Set([
   "sendAnnouncement",
   "updateMembership",
 ]);
+/**
+ * Callables safe to retry after a transport error: read-only lookups, and writes that set
+ * state rather than allocate or append. Anything else (creating a document, sending an
+ * email/message, rotating a secret, …) could leave a duplicate or orphaned side effect behind
+ * if the original attempt actually committed and only the response was lost.
+ */
+const idempotentCallables = new Set([
+  "GetCommunityDonationsEnabled",
+  "GetCommunityPrePostEnabled",
+  "GetMembersData",
+  "GetUserAdminDetails",
+  "GetMeetingChatSuggestionData",
+  "GetMeetingPollData",
+  "getCommunityCalendarLink",
+  "updateMembership",
+  "UpdateCommunity",
+  "deleteExternalIntegration",
+]);
 
 class CallableRequestError extends Error {
   constructor(
@@ -90,7 +108,13 @@ export class CloudFunctions {
         if (isDev) console.log(`Callable result for ${name}:`, result.data);
         return result.data;
       } catch (error) {
-        if (attempt >= 2 || !this.isRetryable(error)) throw error;
+        if (
+          attempt >= 2 ||
+          !idempotentCallables.has(name) ||
+          !this.isRetryable(error)
+        ) {
+          throw error;
+        }
         await new Promise((resolve) => setTimeout(resolve, 300 * 2 ** attempt));
       }
     }
