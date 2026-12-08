@@ -471,6 +471,8 @@ export const mediaMachine = setup({
       on: {
         RETRY: "requesting",
         SKIP: "unavailable",
+        SELECT_AUDIO_INPUT: { target: "requesting", actions: "selectAudio" },
+        SELECT_VIDEO_INPUT: { target: "requesting", actions: "selectVideo" },
       },
     },
     /** The user chose to continue without camera/microphone. */
