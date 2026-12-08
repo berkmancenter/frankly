@@ -179,6 +179,7 @@ export function createFirebaseAuthService(
 
     // Publish before the Firestore write: it can hang when the browser blocks Firestore's
     // WebChannel, and the UI must not wait on it.
+    if (auth.currentUser?.uid !== user.uid) return;
     publish({ status: "signedIn", user: toAuthUser(user), failure: undefined });
 
     if (!user.isAnonymous) {
