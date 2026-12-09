@@ -63,6 +63,7 @@ export function ConfirmDialogView({
       maxWidth={false}
       slotProps={{
         paper: {
+          "aria-label": title || mainText || t`Confirm`,
           sx: {
             width: "100%",
             maxWidth: 600,
