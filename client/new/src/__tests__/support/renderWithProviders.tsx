@@ -31,6 +31,11 @@ export interface RenderOptions {
   path?: string;
   /** Render as a phone-width viewport (`useIsMobile` is true). */
   mobile?: boolean;
+  /**
+   * Wraps the route element inside another provider (e.g. `CommunityScope`). Part of the
+   * wrapper, not the initial `ui`, so it is still there after `rerender(newUi)`.
+   */
+  wrap?: (children: ReactNode) => ReactElement;
 }
 
 export interface RenderResultWithApi extends RenderResult {
@@ -59,7 +64,7 @@ function setMobile(mobile: boolean) {
  */
 export function renderWithProviders(
   ui: ReactElement,
-  { api: apiOverrides, auth: authOption, route = "/", path, mobile = false }: RenderOptions = {},
+  { api: apiOverrides, auth: authOption, route = "/", path, mobile = false, wrap }: RenderOptions = {},
 ): RenderResultWithApi {
   setMobile(mobile);
   const api = createFakeApi(apiOverrides);
@@ -67,26 +72,34 @@ export function renderWithProviders(
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false } },
   });
-  const content: ReactNode = path ? (
-    <Routes>
-      <Route path={path} element={ui} />
-    </Routes>
-  ) : (
-    ui
-  );
-  const result = render(
-    <QueryClientProvider client={queryClient}>
-      <BackendProvider backend={{ api, auth }}>
-        <ThemeProvider theme={appTheme}>
-          <ToastProvider>
-            <I18nProvider i18n={i18n}>
-              <MemoryRouter initialEntries={[route]}>{content}</MemoryRouter>
-            </I18nProvider>
-          </ToastProvider>
-        </ThemeProvider>
-      </BackendProvider>
-    </QueryClientProvider>,
-  );
+
+  // Kept outside `ui` and used as RTL's `wrapper`, so `rerender(newUi)` re-wraps in the same
+  // providers (and `wrap`, e.g. `CommunityScope`) instead of tearing them down.
+  function Wrapper({ children }: { children: ReactNode }) {
+    const element = wrap ? wrap(children) : children;
+    const content: ReactNode = path ? (
+      <Routes>
+        <Route path={path} element={element} />
+      </Routes>
+    ) : (
+      element
+    );
+    return (
+      <QueryClientProvider client={queryClient}>
+        <BackendProvider backend={{ api, auth }}>
+          <ThemeProvider theme={appTheme}>
+            <ToastProvider>
+              <I18nProvider i18n={i18n}>
+                <MemoryRouter initialEntries={[route]}>{content}</MemoryRouter>
+              </I18nProvider>
+            </ToastProvider>
+          </ThemeProvider>
+        </BackendProvider>
+      </QueryClientProvider>
+    );
+  }
+
+  const result = render(ui, { wrapper: Wrapper });
   return { ...result, api, auth, queryClient };
 }
 
@@ -100,21 +113,22 @@ export interface CommunityRenderOptions extends RenderOptions {
  * For components that call `useCommunityScope()`: wraps `ui` in the real `<CommunityScope>`,
  * fed by a stubbed community, membership and (empty) templates. The scope shows a spinner until
  * its queries resolve, so `await screen.findBy…` the first thing you expect.
+ *
+ * `CommunityScope` is applied via `wrap`, so `rerender(newUi)` stays inside it instead of
+ * remounting a fresh scope (and re-showing the loading spinner) on every rerender.
  */
 export function renderInCommunity(
   ui: ReactElement,
   { community = communityFixture(), status = "member", api, ...rest }: CommunityRenderOptions = {},
 ): RenderResultWithApi {
-  return renderWithProviders(
-    <CommunityScope displayId={community.displayId}>{ui}</CommunityScope>,
-    {
-      ...rest,
-      api: {
-        me: { get: async () => meFixture({ memberships: [membership({ communityId: community.id, status })] }) },
-        communities: { getByDisplayId: async () => community },
-        templates: { list: async () => [] },
-        ...api,
-      } as RenderOptions["api"],
-    },
-  );
+  return renderWithProviders(ui, {
+    ...rest,
+    wrap: (children) => <CommunityScope displayId={community.displayId}>{children}</CommunityScope>,
+    api: {
+      me: { get: async () => meFixture({ memberships: [membership({ communityId: community.id, status })] }) },
+      communities: { getByDisplayId: async () => community },
+      templates: { list: async () => [] },
+      ...api,
+    } as RenderOptions["api"],
+  });
 }
