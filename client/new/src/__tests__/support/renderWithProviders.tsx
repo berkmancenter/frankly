@@ -121,14 +121,25 @@ export function renderInCommunity(
   ui: ReactElement,
   { community = communityFixture(), status = "member", api, ...rest }: CommunityRenderOptions = {},
 ): RenderResultWithApi {
-  return renderWithProviders(ui, {
-    ...rest,
-    wrap: (children) => <CommunityScope displayId={community.displayId}>{children}</CommunityScope>,
-    api: {
-      me: { get: async () => meFixture({ memberships: [membership({ communityId: community.id, status })] }) },
-      communities: { getByDisplayId: async () => community },
-      templates: { list: async () => [] },
-      ...api,
-    } as RenderOptions["api"],
-  });
+  return renderWithProviders(
+    <CommunityScope displayId={community.displayId}>{ui}</CommunityScope>,
+    {
+      ...rest,
+      api: {
+        ...api,
+        me: {
+          get: async () => meFixture({ memberships: [membership({ communityId: community.id, status })] }),
+          ...api?.me,
+        },
+        communities: {
+          getByDisplayId: async () => community,
+          ...api?.communities,
+        },
+        templates: {
+          list: async () => [],
+          ...api?.templates,
+        },
+      } as RenderOptions["api"],
+    },
+  );
 }
