@@ -3,7 +3,13 @@ import Box from "@mui/material/Box";
 import Dialog from "@mui/material/Dialog";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useIsMobile } from "@/utils/useResponsive";
 import { ActionButton } from "./ActionButton";
 import { fontSizes } from "@/theme/tokens";
@@ -88,7 +94,11 @@ export function ConfirmDialogView({
       {title && (
         <Typography
           component="h2"
-          sx={{ fontSize: isMobile ? fontSizes["3xl"] : fontSizes["2xl"], textAlign, mb: "10px" }}
+          sx={{
+            fontSize: isMobile ? fontSizes["3xl"] : fontSizes["2xl"],
+            textAlign,
+            mb: "10px",
+          }}
         >
           {title}
         </Typography>
@@ -99,9 +109,7 @@ export function ConfirmDialogView({
         </Typography>
       )}
       {subText && (
-        <Typography
-          sx={{ textAlign: "center", mb: "10px" }}
-        >
+        <Typography sx={{ textAlign: "center", mb: "10px" }}>
           {subText}
         </Typography>
       )}
@@ -150,6 +158,12 @@ export function ConfirmDialogView({
 export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const resolver = useRef<((confirmed: boolean) => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      resolver.current?.(false);
+    };
+  }, []);
 
   const confirm = useCallback(
     (opts: ConfirmOptions) =>
