@@ -71,13 +71,25 @@ export function EmptyPageContent({
         {ICONS[type]}
       </Box>
       <Typography component="h3" sx={{ fontSize: fontSizes.xl, mt: "10px" }}>
-        {titleText ?? t`No ${type}`}
+        {titleText ??
+          {
+            posts: t`No posts`,
+            events: t`No events`,
+            resources: t`No resources`,
+            templates: t`No templates`,
+          }[type]}
       </Typography>
       <Typography
         component="div"
         sx={{ fontWeight: 500, mt: "20px", width: 205 }}
       >
-        {subtitleText ?? t`When new ${type} are added, you'll see them here.`}
+        {subtitleText ??
+          {
+            posts: t`When new posts are added, you'll see them here.`,
+            events: t`When new events are added, you'll see them here.`,
+            resources: t`When new resources are added, you'll see them here.`,
+            templates: t`When new templates are added, you'll see them here.`,
+          }[type]}
       </Typography>
       {onButtonPress && (
         <Box sx={{ mt: "20px" }}>

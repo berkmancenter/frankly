@@ -45,7 +45,7 @@ export function Img({ src, alt = '', width, height, radius, fit = 'cover', sx }:
           style={{ width: '100%', height: '100%', objectFit: fit, display: 'block' }}
         />
       ) : (
-        !src ? null : <BrokenImageIcon sx={{ fontSize: 30 }} />
+        !src ? null : <BrokenImageIcon titleAccess={alt || undefined} sx={{ fontSize: 30 }} />
       )}
     </Box>
   );

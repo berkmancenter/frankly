@@ -89,11 +89,18 @@ export function ShareSection({
       type: "link",
       label: t({ id: "shareSection.copyLink", message: "Copy link" }),
       icon: <LinkIcon sx={{ fontSize: iconSize }} />,
-      run: () => {
-        void navigator.clipboard?.writeText(href);
-        toast.success(
-          t({ id: "shareSection.linkCopied", message: "Link Copied!" }),
-        );
+      run: async () => {
+        try {
+          if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+          await navigator.clipboard.writeText(href);
+          toast.success(
+            t({ id: "shareSection.linkCopied", message: "Link Copied!" }),
+          );
+        } catch {
+          toast.error(
+            t({ id: "shareSection.copyFailed", message: "Could not copy link." }),
+          );
+        }
       },
     },
   ];
