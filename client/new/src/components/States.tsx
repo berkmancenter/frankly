@@ -7,6 +7,7 @@ import { useLingui } from '@lingui/react/macro';
 
 /** Centered spinner; `height` reserves space so pages don't jump when data arrives. */
 export function LoadingState({ height = 300, message }: { height?: number | string; message?: string }) {
+  const { t } = useLingui();
   return (
     <Box
       sx={{
@@ -18,7 +19,10 @@ export function LoadingState({ height = 300, message }: { height?: number | stri
         gap: 2,
       }}
     >
-      <CircularProgress color="primary" />
+      <CircularProgress
+        color="primary"
+        aria-label={message || t({ id: 'loadingState.default', message: 'Loading' })}
+      />
       {message && <Typography>{message}</Typography>}
     </Box>
   );
