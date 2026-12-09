@@ -1,10 +1,10 @@
-import CircularProgress from '@mui/material/CircularProgress';
-import type { Community } from '@/api/types';
-import { useFollowCommunity } from '@/queries/communities';
-import { useMembership } from '@/queries/me';
-import { ActionButton } from './ActionButton';
-import { useToast } from './Toast';
-import { useLingui } from '@lingui/react/macro';
+import CircularProgress from "@mui/material/CircularProgress";
+import type { Community } from "@/api/types";
+import { useFollowCommunity } from "@/queries/communities";
+import { useMembership } from "@/queries/me";
+import { ActionButton } from "./ActionButton";
+import { useToast } from "./Toast";
+import { useLingui } from "@lingui/react/macro";
 
 /**
  * `CommunityMembershipButton`: "Follow", or the approval flow when the community requires it
@@ -21,19 +21,19 @@ export function CommunityMembershipButton({
 }) {
   const { t } = useLingui();
   const membership = useMembership(community.id);
-  const follow = useFollowCommunity();
+  const follow = useFollowCommunity(community.id);
   const toast = useToast();
 
-  if (follow.isPending && !follow.variables) return <CircularProgress size={42} />;
+  if (follow.isPending) return <CircularProgress size={42} />;
 
   const requiresApproval = community.settings.requireApprovalToJoin;
   const status = membership?.requestStatus;
-  const pending = requiresApproval && status === 'pending';
+  const pending = requiresApproval && status === "pending";
   const label = !requiresApproval
     ? t`Follow`
     : pending
       ? t`Follow Request Sent`
-      : status === 'approved'
+      : status === "approved"
         ? t`Follow`
         : t`Request To Follow`;
 
@@ -46,7 +46,7 @@ export function CommunityMembershipButton({
       ariaLabel={t`Follow community`}
       onPress={async () => {
         try {
-          await follow.mutateAsync(community.id);
+          await follow.mutateAsync();
           if (requiresApproval) toast.show(t`Follow request sent`);
         } catch {
           toast.error(t`Something went wrong. Please try again.`);
