@@ -33,38 +33,40 @@ export function useMyCommunities() {
 }
 
 /** Membership state changed: refresh `me`, the "my communities" list and anything permission-gated. */
-function useInvalidateMembership() {
+function useInvalidateMembership(communityId: string) {
   const qc = useQueryClient();
   return () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: qk.me() }),
       qc.invalidateQueries({ queryKey: qk.myCommunities() }),
+      // Invalidate the community's members list so mounted components refetch it
+      qc.invalidateQueries({ queryKey: qk.members(communityId) }),
     ]);
 }
 
-export function useCreateCommunity() {
+export function useCreateCommunity(communityId: string) {
   const api = useApi();
-  const invalidate = useInvalidateMembership();
+  const invalidate = useInvalidateMembership(communityId);
   return useMutation({
     mutationFn: (input: NewCommunityInput) => api.communities.create(input),
     onSuccess: invalidate,
   });
 }
 
-export function useFollowCommunity() {
+export function useFollowCommunity(communityId: string) {
   const api = useApi();
-  const invalidate = useInvalidateMembership();
+  const invalidate = useInvalidateMembership(communityId);
   return useMutation({
-    mutationFn: (communityId: string) => api.communities.follow(communityId),
+    mutationFn: () => api.communities.follow(communityId),
     onSuccess: invalidate,
   });
 }
 
-export function useUnfollowCommunity() {
+export function useUnfollowCommunity(communityId: string) {
   const api = useApi();
-  const invalidate = useInvalidateMembership();
+  const invalidate = useInvalidateMembership(communityId);
   return useMutation({
-    mutationFn: (communityId: string) => api.communities.unfollow(communityId),
+    mutationFn: () => api.communities.unfollow(communityId),
     onSuccess: invalidate,
   });
 }

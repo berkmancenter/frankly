@@ -51,12 +51,27 @@ export function useUpdateThread(communityId: string) {
 }
 
 /**
- * Optimistic update of one thread across both caches that hold it (the list and the detail
- * page), with rollback on failure. This is the pattern for cheap, reversible reactions that
- * need no outbox because the user is looking right at the result.
+ * Applies one thread's own update to both caches that hold it (the list and the detail page).
+ * Rollback replays a `revert` of just the field this mutation owns against whatever the thread
+ * currently looks like, rather than restoring a whole snapshot: with two reactions in flight at
+ * once (two threads, or the vote and the emotion on the same thread), a snapshot taken before
+ * this mutation's own change would also undo the other one if it had already landed. The caller
+ * computes `revert` from the thread's state just before `apply`'s own update, so it undoes only
+ * what this mutation changed.
  */
 function useOptimisticThread(communityId: string) {
   const qc = useQueryClient();
+  const patch = (
+    threadId: string,
+    update: (t: DiscussionThread) => DiscussionThread,
+  ) => {
+    qc.setQueryData<DiscussionThread[]>(qk.threads(communityId), (list) =>
+      list?.map((t) => (t.id === threadId ? update(t) : t)),
+    );
+    qc.setQueryData<DiscussionThread>(qk.thread(threadId), (t) =>
+      t ? update(t) : t,
+    );
+  };
   return {
     async apply(
       threadId: string,
@@ -66,31 +81,15 @@ function useOptimisticThread(communityId: string) {
         qc.cancelQueries({ queryKey: qk.threads(communityId) }),
         qc.cancelQueries({ queryKey: qk.thread(threadId) }),
       ]);
-      const previousList = qc.getQueryData<DiscussionThread[]>(
-        qk.threads(communityId),
-      );
-      const previousOne = qc.getQueryData<DiscussionThread>(
-        qk.thread(threadId),
-      );
-      qc.setQueryData<DiscussionThread[]>(qk.threads(communityId), (list) =>
-        list?.map((t) => (t.id === threadId ? update(t) : t)),
-      );
-      qc.setQueryData<DiscussionThread>(qk.thread(threadId), (t) =>
-        t ? update(t) : t,
-      );
-      return { previousList, previousOne };
+      const before =
+        qc.getQueryData<DiscussionThread>(qk.thread(threadId)) ??
+        qc
+          .getQueryData<DiscussionThread[]>(qk.threads(communityId))
+          ?.find((t) => t.id === threadId);
+      patch(threadId, update);
+      return before;
     },
-    rollback(
-      threadId: string,
-      ctx:
-        | { previousList?: DiscussionThread[]; previousOne?: DiscussionThread }
-        | undefined,
-    ) {
-      if (ctx?.previousList)
-        qc.setQueryData(qk.threads(communityId), ctx.previousList);
-      if (ctx?.previousOne)
-        qc.setQueryData(qk.thread(threadId), ctx.previousOne);
-    },
+    rollback: patch,
     settle(threadId: string) {
       return Promise.all([
         qc.invalidateQueries({ queryKey: qk.threads(communityId) }),
@@ -100,23 +99,53 @@ function useOptimisticThread(communityId: string) {
   };
 }
 
+function voteOf(t: DiscussionThread | undefined, userId: string | undefined): Vote {
+  if (!userId || !t) return "neutral";
+  if (t.likedBy.includes(userId)) return "like";
+  if (t.dislikedBy.includes(userId)) return "dislike";
+  return "neutral";
+}
+
+function withVote(t: DiscussionThread, userId: string | undefined, vote: Vote): DiscussionThread {
+  const likedBy = t.likedBy.filter((u) => u !== userId);
+  const dislikedBy = t.dislikedBy.filter((u) => u !== userId);
+  if (userId && vote === "like") likedBy.push(userId);
+  if (userId && vote === "dislike") dislikedBy.push(userId);
+  return { ...t, likedBy, dislikedBy };
+}
+
 export function useVoteThread(communityId: string, userId: string | undefined) {
   const api = useApi();
   const opt = useOptimisticThread(communityId);
   return useMutation({
     mutationFn: ({ threadId, vote }: { threadId: string; vote: Vote }) =>
       api.threads.vote(communityId, threadId, vote),
-    onMutate: ({ threadId, vote }) =>
-      opt.apply(threadId, (t) => {
-        const likedBy = t.likedBy.filter((u) => u !== userId);
-        const dislikedBy = t.dislikedBy.filter((u) => u !== userId);
-        if (userId && vote === "like") likedBy.push(userId);
-        if (userId && vote === "dislike") dislikedBy.push(userId);
-        return { ...t, likedBy, dislikedBy };
-      }),
-    onError: (_e, { threadId }, ctx) => opt.rollback(threadId, ctx),
+    onMutate: async ({ threadId, vote }) => {
+      const before = await opt.apply(threadId, (t) => withVote(t, userId, vote));
+      return { threadId, previousVote: voteOf(before, userId) };
+    },
+    onError: (_e, _v, ctx) =>
+      ctx && opt.rollback(ctx.threadId, (t) => withVote(t, userId, ctx.previousVote)),
     onSettled: (_d, _e, { threadId }) => opt.settle(threadId),
   });
+}
+
+function emotionOf(
+  t: DiscussionThread | undefined,
+  userId: string | undefined,
+): EmotionType | null {
+  if (!userId || !t) return null;
+  return t.emotions.find((e) => e.userId === userId)?.emotion ?? null;
+}
+
+function withEmotion(
+  t: DiscussionThread,
+  userId: string | undefined,
+  emotion: EmotionType | null,
+): DiscussionThread {
+  const emotions = t.emotions.filter((e) => e.userId !== userId);
+  if (userId && emotion) emotions.push({ userId, emotion });
+  return { ...t, emotions };
 }
 
 export function useSetThreadEmotion(
@@ -133,13 +162,12 @@ export function useSetThreadEmotion(
       threadId: string;
       emotion: EmotionType | null;
     }) => api.threads.setEmotion(communityId, threadId, emotion),
-    onMutate: ({ threadId, emotion }) =>
-      opt.apply(threadId, (t) => {
-        const emotions = t.emotions.filter((e) => e.userId !== userId);
-        if (userId && emotion) emotions.push({ userId, emotion });
-        return { ...t, emotions };
-      }),
-    onError: (_e, { threadId }, ctx) => opt.rollback(threadId, ctx),
+    onMutate: async ({ threadId, emotion }) => {
+      const before = await opt.apply(threadId, (t) => withEmotion(t, userId, emotion));
+      return { threadId, previousEmotion: emotionOf(before, userId) };
+    },
+    onError: (_e, _v, ctx) =>
+      ctx && opt.rollback(ctx.threadId, (t) => withEmotion(t, userId, ctx.previousEmotion)),
     onSettled: (_d, _e, { threadId }) => opt.settle(threadId),
   });
 }
