@@ -45,6 +45,9 @@ export function useCreateEvent() {
         qc.invalidateQueries({ queryKey: qk.communities() }),
         qc.invalidateQueries({ queryKey: qk.upcomingEvents(event.communityId) }),
         qc.invalidateQueries({ queryKey: qk.allEvents(event.communityId) }),
+        qc.invalidateQueries({ queryKey: qk.templateEvents(event.communityId, event.templateId) }),
+        qc.invalidateQueries({ queryKey: qk.me() }),
+        qc.invalidateQueries({ queryKey: qk.members(event.communityId) }),
       ]),
   });
 }
@@ -108,8 +111,12 @@ function useEventChange<V>(change: (api: Api, event: Event, variables: V) => Pro
         qc.invalidateQueries({ queryKey: qk.eventParticipants(event.id) }),
         qc.invalidateQueries({ queryKey: qk.upcomingEvents(event.communityId) }),
         qc.invalidateQueries({ queryKey: qk.allEvents(event.communityId) }),
+        qc.invalidateQueries({ queryKey: qk.templateEvents(event.communityId, event.templateId) }),
         qc.invalidateQueries({ queryKey: qk.myEvents() }),
+        qc.invalidateQueries({ queryKey: qk.attendedTemplate(event.templateId) }),
         qc.invalidateQueries({ queryKey: qk.me() }),
+        qc.invalidateQueries({ queryKey: qk.myCommunities() }),
+        qc.invalidateQueries({ queryKey: qk.members(event.communityId) }),
       ]),
   });
 }
