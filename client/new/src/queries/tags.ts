@@ -47,7 +47,7 @@ export function useUserEmail(userId: string, communityId: string | undefined, en
   const api = useApi();
   return useQuery({
     queryKey: qk.userEmail(userId, communityId ?? ""),
-    queryFn: () => api.users.email(userId, communityId),
+    queryFn: async () => (await api.users.email(userId, communityId)) ?? null,
     enabled,
   });
 }
