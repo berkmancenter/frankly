@@ -276,6 +276,36 @@ describe("useVoteThread", () => {
     expect(listOf(queryClient)).toBeUndefined();
     expect(detailOf(queryClient)).toBeUndefined();
   });
+
+  it("does not undo a different thread's already-settled vote when this one rolls back", async () => {
+    const a = deferred<DiscussionThread>();
+    const { wrapper, queryClient } = setup({
+      threads: {
+        vote: (_c: string, threadId: string) => (threadId === "th1" ? a.promise : Promise.resolve(thread({ id: "th2" }))),
+      },
+    });
+    seed(queryClient, thread({ id: "th1" }), [thread({ id: "th2" })]);
+    queryClient.setQueryData(qk.thread("th2"), thread({ id: "th2" }));
+    // Two independent mutation instances, as two different buttons on screen would use.
+    const { result } = renderHook(
+      () => ({ vote1: useVoteThread(COMMUNITY, ME), vote2: useVoteThread(COMMUNITY, ME) }),
+      { wrapper },
+    );
+
+    // th1's vote is still in flight when th2's vote is fired and succeeds.
+    act(() => result.current.vote1.mutate({ threadId: "th1", vote: "like" }));
+    await waitFor(() => expect(detailOf(queryClient, "th1")?.likedBy).toContain(ME));
+    await act(() => result.current.vote2.mutateAsync({ threadId: "th2", vote: "like" }));
+    expect(detailOf(queryClient, "th2")?.likedBy).toContain(ME);
+
+    await act(async () => a.reject(new Error("offline")));
+    await waitFor(() => expect(result.current.vote1.isError).toBe(true));
+
+    expect(detailOf(queryClient, "th1")?.likedBy).not.toContain(ME);
+    // th2's vote must survive th1's rollback, in both the detail cache and the list.
+    expect(detailOf(queryClient, "th2")?.likedBy).toContain(ME);
+    expect(listOf(queryClient)?.find((t) => t.id === "th2")?.likedBy).toContain(ME);
+  });
 });
 
 describe("useSetThreadEmotion", () => {
@@ -365,6 +395,31 @@ describe("useSetThreadEmotion", () => {
 
     expect(isInvalidated(queryClient, qk.threads(COMMUNITY))).toBe(true);
     expect(isInvalidated(queryClient, qk.thread("th1"))).toBe(true);
+  });
+
+  it("does not undo a vote already applied to the same thread when the emotion rolls back", async () => {
+    const emotion = deferred<DiscussionThread>();
+    const { wrapper, queryClient } = setup({
+      threads: { setEmotion: () => emotion.promise, vote: async () => thread() },
+    });
+    seed(queryClient, thread({ id: "th1" }));
+    const { result } = renderHook(
+      () => ({ vote: useVoteThread(COMMUNITY, ME), emotion: useSetThreadEmotion(COMMUNITY, ME) }),
+      { wrapper },
+    );
+
+    // The emotion is still in flight when the vote is fired and succeeds on the same thread.
+    act(() => result.current.emotion.mutate({ threadId: "th1", emotion: "heart" }));
+    await waitFor(() => expect(detailOf(queryClient)?.emotions).toHaveLength(1));
+    await act(() => result.current.vote.mutateAsync({ threadId: "th1", vote: "like" }));
+    expect(detailOf(queryClient)?.likedBy).toContain(ME);
+
+    await act(async () => emotion.reject(new Error("offline")));
+    await waitFor(() => expect(result.current.emotion.isError).toBe(true));
+
+    expect(detailOf(queryClient)?.emotions).toEqual([]);
+    // The vote must survive the emotion's rollback.
+    expect(detailOf(queryClient)?.likedBy).toContain(ME);
   });
 });
 
