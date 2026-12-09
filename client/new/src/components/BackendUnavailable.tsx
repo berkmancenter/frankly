@@ -3,7 +3,7 @@ import Typography from "@mui/material/Typography";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import type { BackendFailure, BackendFailureKind } from "@/api/backendFailure";
-import { useFirebaseEmulators } from "@/api/firebase";
+import { useFirebaseEmulators } from "@/api/firebase/client";
 import { ActionButton } from "@/components/ActionButton";
 import { colors, fontSizes } from "@/theme/tokens";
 import { useLingui } from "@lingui/react/macro";
