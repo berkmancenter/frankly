@@ -490,7 +490,8 @@ class AssignToBreakouts {
 
       if (supportIn(maxIndex).length - supportIn(minIndex).length <= 1) {
         print(
-            'Support members are balanced: maxIndex $maxIndex, minIndex $minIndex');
+          'Support members are balanced: maxIndex $maxIndex, minIndex $minIndex',
+        );
         break;
       }
 
