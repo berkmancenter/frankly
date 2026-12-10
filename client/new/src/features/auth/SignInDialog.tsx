@@ -1,9 +1,4 @@
-import {
-  useCallback,
-  useRef,
-  useState,
-  type ReactElement,
-} from "react";
+import { useCallback, useRef, useState, type ReactElement } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { useAuthService } from "@/api/ApiProvider";
 import { isRegistered } from "@/api/auth";
@@ -69,9 +64,10 @@ export function useSignInDialog(): {
 }
 
 /**
- * Port of `guardSignedIn`: runs `action` for a registered user; an anonymous visitor is asked to
+ * Runs `action` for a registered user; an anonymous visitor is asked to
  * sign in or sign up first, and `action` runs only if they do. Resolves to `undefined` when it
  * did not run.
+ * @param action The action to run after the user is registered.
  */
 export function useGuardSignedIn(): {
   guard: <T>(action: () => Promise<T> | T) => Promise<T | undefined>;
@@ -79,6 +75,7 @@ export function useGuardSignedIn(): {
 } {
   const auth = useAuthService();
   const { open, dialog } = useSignInDialog();
+
   const guard = useCallback(
     async <T,>(action: () => Promise<T> | T) => {
       if (!isRegistered(auth.getSession())) await open();
