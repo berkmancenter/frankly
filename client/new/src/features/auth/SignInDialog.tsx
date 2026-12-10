@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import { useLingui } from "@lingui/react/macro";
 import { useAuthService } from "@/api/ApiProvider";
 import { isRegistered } from "@/api/auth";
@@ -40,6 +46,12 @@ export function useSignInDialog(): {
 } {
   const [request, setRequest] = useState<{ showSignUp: boolean } | null>(null);
   const settle = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      settle.current?.();
+    };
+  }, []);
 
   const open = useCallback(
     ({ newUser = true }: { newUser?: boolean } = {}) =>
