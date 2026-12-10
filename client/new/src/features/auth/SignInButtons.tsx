@@ -4,8 +4,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { useSignInDialog } from "./SignInDialog";
 
 /**
- * "Log In" / "Sign Up" for a visitor without an account (Flutter's `SignInWidget`). Flutter sends
- * them to the home page; there is none here yet, so each opens the sign-in dialog.
+ * "Log In" / "Sign Up" for a visitor without an account
  */
 export function SignInButtons() {
   const { t } = useLingui();

@@ -22,9 +22,8 @@ import { isEmailValid, isPasswordValid } from "./validation";
 type FieldErrors = { name?: string; email?: string; password?: string };
 
 /**
- * Sign in / sign up with email and password, or with Google. Port of Flutter's
- * `SignInOptionsContent`. Calls `onSignedIn` once the account call succeeds; the session
- * itself then updates through `useAuthSession`.
+ * Sign in / sign up with email and password, or with Google. Calls `onSignedIn`
+ * once the account call succeeds; the session itself then updates through `useAuthSession`.
  */
 export function SignInForm({
   showSignUp = true,
@@ -181,7 +180,7 @@ export function SignInForm({
         />
       )}
       {message && (
-        <Typography variant="body2" role="status" sx={{ mt: "9px", }}>
+        <Typography variant="body2" role="status" sx={{ mt: "9px" }}>
           {message}
         </Typography>
       )}

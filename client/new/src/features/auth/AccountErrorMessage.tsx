@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { colors } from "@/theme/tokens";
 import { appName, supportEmail } from "@/utils/appInfo";
 
-/** Inline text that acts like a link (Flutter's `buildActionText`). */
+/** Inline text that acts like a link */
 export function ActionText({
   onClick,
   children,
