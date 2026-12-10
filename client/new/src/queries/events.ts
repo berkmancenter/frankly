@@ -34,6 +34,16 @@ export function useEventParticipants(eventId: string | undefined, enabled = true
   });
 }
 
+/** The signed-in user's own RSVP: the one participant doc anyone may read, whatever the event type. */
+export function useMyParticipant(eventId: string | undefined, enabled = true) {
+  const api = useApi();
+  return useQuery({
+    queryKey: qk.myParticipant(eventId ?? ''),
+    queryFn: () => api.events.getMyParticipant(eventId!),
+    enabled: !!eventId && enabled,
+  });
+}
+
 export function useCreateEvent() {
   const api = useApi();
   const qc = useQueryClient();

@@ -132,6 +132,12 @@ export interface Api {
     create(input: NewEventInput): Promise<Event>;
     get(communityId: string, templateId: string, eventId: string): Promise<Event>;
     listParticipants(eventId: string): Promise<ParticipantWithUser[]>;
+    /**
+     * The signed-in user's own registration, or `undefined` if they never RSVP'd. Readable even
+     * where `listParticipants` is not: hostless and livestream events only let hosts and
+     * moderators list everyone, but anyone may read their own doc.
+     */
+    getMyParticipant(eventId: string): Promise<Participant | undefined>;
     /** RSVPs the signed-in user; with `joinCommunity` they also follow the community. */
     join(event: Event, options?: { joinCommunity?: boolean; survey?: SurveyAnswer[] }): Promise<void>;
     /** Withdraws an RSVP: the signed-in user's, or `participantId`'s when the host or a moderator removes them. */
