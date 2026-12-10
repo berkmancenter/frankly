@@ -49,8 +49,9 @@ jobs:
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         run: |
           curl -sL https://sentry.io/get-cli | bash
-          sentry-cli releases new -p $SENTRY_PROJECT $(sentry-cli releases propose-version)
-          echo "CURRENT_RELEASE=$(sentry-cli releases propose-version)" >> "$GITHUB_ENV"
+          CURRENT_RELEASE=$(sentry release propose-version --json | jq -r .version)
+          sentry release create "$CURRENT_RELEASE" --project "$SENTRY_PROJECT"
+          echo "CURRENT_RELEASE=$CURRENT_RELEASE" >> "$GITHUB_ENV"
 
       - name: Update Product Version
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
