@@ -78,41 +78,62 @@ describe("useCurrentUser / useCurrentUserId", () => {
 });
 
 describe("useMembership", () => {
-  const memberships = [
-    membership({ communityId: "c1", status: "member" }),
-    membership({ communityId: "c2", status: "moderator" }),
-  ];
-  const api = { me: { get: async () => me({ memberships }) } };
+  const memberships: Record<string, ReturnType<typeof membership>> = {
+    c1: membership({ communityId: "c1", status: "member" }),
+    c2: membership({ communityId: "c2", status: "moderator" }),
+  };
+  const api = {
+    communities: {
+      getMembership: async (communityId: string) =>
+        memberships[communityId] ?? membership({ communityId, status: "nonmember" }),
+    },
+  };
 
-  it("picks the current user's membership in the given community", async () => {
-    const { result } = renderQueryHook(() => useMembership("c2"), { api });
+  it("fetches the current user's membership in the given community", async () => {
+    const { result, api: fake } = renderQueryHook(() => useMembership("c2"), { api });
     expect(result.current).toBeUndefined();
-    await waitFor(() => expect(result.current).toEqual(memberships[1]));
+    await waitFor(() => expect(result.current).toEqual(memberships.c2));
+    expect(fake.communities.getMembership).toHaveBeenCalledWith("c2");
   });
 
-  it("is undefined for a community the user never interacted with", async () => {
-    const { result, api: fake } = renderQueryHook(() => useMembership("c3"), { api });
-    await waitFor(() => expect(fake.me.get).toHaveBeenCalled());
-    await waitFor(() => expect(result.current).toBeUndefined());
+  it("reports nonmember for a community the user never interacted with", async () => {
+    const { result } = renderQueryHook(() => useMembership("c3"), { api });
+    await waitFor(() =>
+      expect(result.current).toEqual(membership({ communityId: "c3", status: "nonmember" })),
+    );
+  });
+
+  // A community that requires approval leaves no `memberships` doc until the request is
+  // resolved, so a pending (or denied) request can only be read from the community directly.
+  it("surfaces a pending join request even with no membership doc yet", async () => {
+    const { result } = renderQueryHook(() => useMembership("c4"), {
+      api: {
+        communities: {
+          getMembership: async () =>
+            membership({ communityId: "c4", status: "nonmember", requestStatus: "pending" }),
+        },
+      },
+    });
+    await waitFor(() => expect(result.current?.requestStatus).toBe("pending"));
   });
 
   it("is undefined when no community id is given", async () => {
     const { result, api: fake } = renderQueryHook(() => useMembership(undefined), { api });
-    await waitFor(() => expect(fake.me.get).toHaveBeenCalled());
     expect(result.current).toBeUndefined();
+    expect(fake.communities.getMembership).not.toHaveBeenCalled();
   });
 
-  it("re-selects without refetching when the community changes", async () => {
-    const get = vi.fn(async () => me({ memberships }));
+  it("fetches again when the community changes (each community is its own request)", async () => {
+    const getMembership = vi.fn(async (communityId: string) => memberships[communityId]!);
     const { result, rerender } = renderQueryHook((id: string) => useMembership(id), {
-      api: { me: { get } },
+      api: { communities: { getMembership } },
       initialProps: "c1",
     });
     await waitFor(() => expect(result.current?.status).toBe("member"));
 
     rerender("c2");
-    expect(result.current?.status).toBe("moderator");
-    expect(get).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(result.current?.status).toBe("moderator"));
+    expect(getMembership).toHaveBeenCalledTimes(2);
   });
 });
 

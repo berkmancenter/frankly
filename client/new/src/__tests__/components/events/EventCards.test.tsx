@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
 import { describe, expect, it } from "vitest";
 import type { MembershipStatus } from "@/api/types";
-import { event, me, membership, user } from "@/__tests__/support/fixtures";
+import { event, membership, user } from "@/__tests__/support/fixtures";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { EventCard } from "@/components/events/EventCards";
 
@@ -34,7 +34,9 @@ function renderCard(over: Parameters<typeof event>[0] = {}, { status, attended =
       mobile,
       route: "/space/civic-lab/discuss/upcoming",
       api: {
-        me: { get: async () => me({ memberships: status ? [membership({ communityId: e.communityId, status })] : [] }) },
+        communities: {
+          getMembership: async () => membership({ communityId: e.communityId, status: status ?? "nonmember" }),
+        },
         events: {
           hasAttendedTemplate: async () => attended,
           listParticipants: async () =>

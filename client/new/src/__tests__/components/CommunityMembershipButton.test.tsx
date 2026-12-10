@@ -3,22 +3,23 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import type { Community } from "@/api/types";
-import { community, me, membership } from "@/__tests__/support/fixtures";
+import { community, membership } from "@/__tests__/support/fixtures";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { CommunityMembershipButton } from "@/components/CommunityMembershipButton";
 
 const needsApproval = (): Community =>
   community({ settings: { ...community().settings, requireApprovalToJoin: true } });
 
-const withMemberships = (...memberships: ReturnType<typeof membership>[]) => ({
-  me: { get: async () => me({ memberships }) },
-});
-
 describe("CommunityMembershipButton", () => {
   it("offers Follow on an open community and follows it when pressed", async () => {
     const user = userEvent.setup();
     const { api } = renderWithProviders(<CommunityMembershipButton community={community()} />, {
-      api: { ...withMemberships(), communities: { follow: async () => membership() } },
+      api: {
+        communities: {
+          getMembership: async () => membership({ status: "nonmember" }),
+          follow: async () => membership(),
+        },
+      },
     });
 
     const button = screen.getByRole("button", { name: "Follow community" });
@@ -33,7 +34,12 @@ describe("CommunityMembershipButton", () => {
   it("offers Request To Follow when approval is required, and confirms the request", async () => {
     const user = userEvent.setup();
     const { api } = renderWithProviders(<CommunityMembershipButton community={needsApproval()} />, {
-      api: { ...withMemberships(), communities: { follow: async () => membership({ requestStatus: "pending" }) } },
+      api: {
+        communities: {
+          getMembership: async () => membership({ status: "nonmember" }),
+          follow: async () => membership({ requestStatus: "pending" }),
+        },
+      },
     });
 
     const button = screen.getByRole("button", { name: "Follow community" });
@@ -46,7 +52,11 @@ describe("CommunityMembershipButton", () => {
 
   it("shows a disabled Follow Request Sent while the request is pending", async () => {
     renderWithProviders(<CommunityMembershipButton community={needsApproval()} />, {
-      api: withMemberships(membership({ requestStatus: "pending" })),
+      api: {
+        communities: {
+          getMembership: async () => membership({ status: "nonmember", requestStatus: "pending" }),
+        },
+      },
     });
 
     await waitFor(() =>
@@ -57,10 +67,14 @@ describe("CommunityMembershipButton", () => {
 
   it("shows Follow again once a request was approved", async () => {
     renderWithProviders(<CommunityMembershipButton community={needsApproval()} />, {
-      api: withMemberships(membership({ requestStatus: "approved" })),
+      api: {
+        communities: {
+          getMembership: async () => membership({ status: "nonmember", requestStatus: "approved" }),
+        },
+      },
     });
 
-    // Starts as "Request To Follow" until `me` loads.
+    // Starts as "Request To Follow" until the membership loads.
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Follow community" })).toHaveTextContent(/^Follow$/),
     );
@@ -72,8 +86,9 @@ describe("CommunityMembershipButton", () => {
     let requested = false;
     renderWithProviders(<CommunityMembershipButton community={needsApproval()} />, {
       api: {
-        me: { get: async () => me({ memberships: requested ? [membership({ requestStatus: "pending" })] : [] }) },
         communities: {
+          getMembership: async () =>
+            membership({ status: "nonmember", requestStatus: requested ? "pending" : undefined }),
           follow: async () => {
             requested = true;
             return membership({ requestStatus: "pending" });
@@ -94,8 +109,8 @@ describe("CommunityMembershipButton", () => {
     const user = userEvent.setup();
     renderWithProviders(<CommunityMembershipButton community={community()} />, {
       api: {
-        ...withMemberships(),
         communities: {
+          getMembership: async () => membership({ status: "nonmember" }),
           follow: async () => {
             throw new Error("boom");
           },
