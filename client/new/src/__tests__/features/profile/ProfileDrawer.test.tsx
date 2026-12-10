@@ -3,17 +3,15 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { MemberDetails, MembershipStatus, PublicUser } from "@/api/types";
+import type { Membership, MembershipStatus, PublicUser } from "@/api/types";
 import { community, membership, user } from "@/__tests__/support/fixtures";
 import { renderInCommunity, renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { ProfileDrawer } from "@/features/profile/ProfileDrawer";
 
 const ada = user({ id: "u2", displayName: "Ada Lovelace", about: "First programmer." });
 
-const memberOf = (u: PublicUser, status: MembershipStatus): MemberDetails => ({
-  user: u,
-  membership: membership({ userId: u.id, status }),
-});
+const memberOf = (u: PublicUser, status: MembershipStatus): Membership =>
+  membership({ userId: u.id, communityId: "c1", status });
 
 describe("ProfileDrawer", () => {
   describe("outside a community", () => {
@@ -65,15 +63,15 @@ describe("ProfileDrawer", () => {
       expect(initialAvatar).toHaveTextContent("A");
     });
 
-    it("does not show a role or look up members", async () => {
-      const listMembers = vi.fn(async () => [memberOf(ada, "moderator")]);
+    it("does not show a role or look up a membership", async () => {
+      const getUserMembership = vi.fn(async () => memberOf(ada, "moderator"));
       renderWithProviders(<ProfileDrawer userId="u2" onClose={() => {}} />, {
-        api: { users: { get: async () => ada }, communities: { listMembers } },
+        api: { users: { get: async () => ada }, communities: { getUserMembership } },
       });
       await screen.findByRole("heading", { name: "Ada Lovelace" });
 
       expect(screen.queryByText("Moderator")).not.toBeInTheDocument();
-      expect(listMembers).not.toHaveBeenCalled();
+      expect(getUserMembership).not.toHaveBeenCalled();
     });
 
     it("renders at phone width too", async () => {
@@ -86,16 +84,24 @@ describe("ProfileDrawer", () => {
   });
 
   describe("inside a community", () => {
-    const render = (members: MemberDetails[] | (() => Promise<MemberDetails[]>)) => {
+    // The role comes from the viewed user's own membership doc, which any signed-in viewer may
+    // read; the member directory is admin-only, so the drawer never asks for it.
+    const render = (getUserMembership: () => Promise<Membership>, status: MembershipStatus = "member") => {
       const c = community({ id: "c1" });
+      const listMembers = vi.fn(async () => {
+        throw new Error("permission-denied");
+      });
       return renderInCommunity(<ProfileDrawer userId="u2" onClose={() => {}} />, {
         community: c,
+        status,
         api: {
           users: { get: async () => ada },
-          // `renderInCommunity` replaces whole namespaces, so keep the community lookup it needs.
+          // `renderInCommunity` replaces whole namespaces, so keep the lookups it needs.
           communities: {
             getByDisplayId: async () => c,
-            listMembers: typeof members === "function" ? members : async () => members,
+            getMembership: async () => membership({ communityId: "c1", status }),
+            getUserMembership,
+            listMembers,
           },
         },
       });
@@ -109,45 +115,39 @@ describe("ProfileDrawer", () => {
       ["member", "Member"],
       ["banned", "Banned"],
     ])("shows the user's %s role as %s", async (status, label) => {
-      render([memberOf(ada, status)]);
+      render(async () => memberOf(ada, status));
       expect(await screen.findByText(label)).toBeInTheDocument();
       expect(screen.getByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
     });
 
-    it("asks for the members of the current community", async () => {
-      const listMembers = vi.fn(async () => [memberOf(ada, "member")]);
-      render(listMembers);
+    it("reads the viewed user's membership in the current community, never the member directory", async () => {
+      const getUserMembership = vi.fn(async () => memberOf(ada, "member"));
+      const { api } = render(getUserMembership);
       await screen.findByText("Member");
-      expect(listMembers).toHaveBeenCalledWith("c1");
+      expect(getUserMembership).toHaveBeenCalledWith("u2", "c1");
+      expect(api.communities.listMembers).not.toHaveBeenCalled();
     });
 
-    it("shows the role of the viewed user, not of other members", async () => {
-      render([memberOf(user({ id: "u1" }), "owner"), memberOf(ada, "facilitator")]);
-      expect(await screen.findByText("Facilitator")).toBeInTheDocument();
-      expect(screen.queryByText("Owner")).not.toBeInTheDocument();
-    });
-
-    it("shows no role for someone who is not in the member list", async () => {
-      const listMembers = vi.fn(async () => [memberOf(user({ id: "u1" }), "owner")]);
-      render(listMembers);
+    it("shows no role for someone who is not a member", async () => {
+      const getUserMembership = vi.fn(async () => memberOf(ada, "nonmember"));
+      render(getUserMembership);
       await screen.findByRole("heading", { name: "Ada Lovelace" });
-      await waitFor(() => expect(listMembers).toHaveBeenCalled());
-      expect(screen.queryByText("Owner")).not.toBeInTheDocument();
+      await waitFor(() => expect(getUserMembership).toHaveBeenCalled());
       expect(screen.queryByText("Non-member")).not.toBeInTheDocument();
     });
 
-    it("still shows the profile when the member list fails to load", async () => {
-      const listMembers = vi.fn(async () => {
+    it("still shows the profile when the membership fails to load", async () => {
+      const getUserMembership = vi.fn(async () => {
         throw new Error("boom");
       });
-      render(listMembers);
+      render(getUserMembership);
       expect(await screen.findByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
-      await waitFor(() => expect(listMembers).toHaveBeenCalled());
+      await waitFor(() => expect(getUserMembership).toHaveBeenCalled());
       expect(screen.getByText("First programmer.")).toBeInTheDocument();
     });
 
     it("shows the role next to the name and before the about text", async () => {
-      render([memberOf(ada, "moderator")]);
+      render(async () => memberOf(ada, "moderator"));
       const heading = await screen.findByRole("heading", { name: "Ada Lovelace" });
       const role = await screen.findByText("Moderator");
       const about = screen.getByText("First programmer.");
