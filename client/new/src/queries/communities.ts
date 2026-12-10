@@ -39,6 +39,7 @@ function useInvalidateMembership(communityId: string) {
     Promise.all([
       qc.invalidateQueries({ queryKey: qk.me() }),
       qc.invalidateQueries({ queryKey: qk.myCommunities() }),
+      qc.invalidateQueries({ queryKey: qk.membership(communityId) }),
       // Invalidate the community's members list so mounted components refetch it
       qc.invalidateQueries({ queryKey: qk.members(communityId) }),
     ]);

@@ -20,6 +20,7 @@ export const qk = {
   communityByDisplayId: (displayId: string) => ['communities', 'by-display-id', displayId] as const,
   /** Prefix for everything that belongs to one community. */
   community: (communityId: string) => ['community', communityId] as const,
+  membership: (communityId: string) => ['community', communityId, 'membership'] as const,
   members: (communityId: string) => ['community', communityId, 'members'] as const,
   prePostEnabled: (communityId: string) => ['community', communityId, 'pre-post-enabled'] as const,
   donationsEnabled: (communityId: string) => ['community', communityId, 'donations-enabled'] as const,
