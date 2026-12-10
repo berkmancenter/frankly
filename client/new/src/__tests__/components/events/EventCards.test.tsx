@@ -39,6 +39,7 @@ function renderCard(over: Parameters<typeof event>[0] = {}, { status, attended =
         },
         events: {
           hasAttendedTemplate: async () => attended,
+          getMyParticipant: async () => undefined,
           listParticipants: async () =>
             participants.map((name, i) => ({
               user: user({ id: `p${i}`, displayName: name }),
