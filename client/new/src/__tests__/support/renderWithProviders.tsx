@@ -12,7 +12,7 @@ import type { Community, MembershipStatus } from "@/api/types";
 import { ToastProvider } from "@/components/Toast";
 import { CommunityScope } from "@/scopes/CommunityScope";
 import { appTheme } from "@/theme/theme";
-import { community as communityFixture, me as meFixture, membership } from "@/__tests__/support/fixtures";
+import { community as communityFixture, membership } from "@/__tests__/support/fixtures";
 import { createFakeApi } from "@/__tests__/support/fakeApi";
 import { createFakeAuth, type FakeAuth } from "@/__tests__/support/fakeAuth";
 import type { AuthSession } from "@/api/auth";
@@ -127,12 +127,9 @@ export function renderInCommunity(
       ...rest,
       api: {
         ...api,
-        me: {
-          get: async () => meFixture({ memberships: [membership({ communityId: community.id, status })] }),
-          ...api?.me,
-        },
         communities: {
           getByDisplayId: async () => community,
+          getMembership: async () => membership({ communityId: community.id, status }),
           ...api?.communities,
         },
         templates: {

@@ -28,6 +28,44 @@ import {
   stringValue,
 } from "./shared";
 
+/** The join request's own `status` vocabulary, translated to `Membership["requestStatus"]`. */
+function mapRequestStatus(raw: string | undefined): Membership["requestStatus"] {
+  if (raw === "approved" || raw === "denied") return raw;
+  if (raw === "requested") return "pending";
+  return undefined;
+}
+
+/**
+ * A community that requires approval leaves no `memberships` doc until the request is
+ * resolved (approved or denied), so a pending or denied request lives only in its own
+ * `join-requests` doc — this is the one place both are read together.
+ */
+async function getCommunityMembership(
+  client: FirebaseClient,
+  userId: string,
+  communityId: string,
+): Promise<Membership> {
+  const [membershipSnapshot, requestSnapshot] = await Promise.all([
+    getDoc(
+      doc(
+        client.firestore,
+        "memberships",
+        userId,
+        "community-membership",
+        communityId,
+      ),
+    ),
+    getDoc(doc(client.firestore, "community", communityId, "join-requests", userId)),
+  ]);
+  const requestStatus = mapRequestStatus(
+    stringValue(requestSnapshot.data()?.status),
+  );
+  return mapMembership(userId, communityId, {
+    ...membershipSnapshot.data(),
+    ...(requestStatus ? { requestStatus } : {}),
+  });
+}
+
 /**
  * Requests membership in a community that requires admin approval, in place of joining
  * directly: writes the join request doc (rather than promoting to member, which the
@@ -54,21 +92,7 @@ async function requestToJoinCommunity(
       { merge: true },
     );
   }
-  const membershipSnapshot = await getDoc(
-    doc(
-      client.firestore,
-      "memberships",
-      userId,
-      "community-membership",
-      communityId,
-    ),
-  );
-  const mappedRequestStatus: Membership["requestStatus"] =
-    requestStatus === "approved" ? "approved" : "pending";
-  return mapMembership(userId, communityId, {
-    ...membershipSnapshot.data(),
-    requestStatus: mappedRequestStatus,
-  });
+  return getCommunityMembership(client, userId, communityId);
 }
 
 /** Joins (or rejoins) a community as a member. Shared with `events.join`, which follows on RSVP. */
@@ -162,6 +186,11 @@ export function createCommunitiesApi(
     },
 
     follow: (communityId) => followCommunity(client, communityId),
+
+    async getMembership(communityId) {
+      const user = await requireUser(client);
+      return getCommunityMembership(client, user.uid, communityId);
+    },
 
     async unfollow(communityId) {
       const user = await requireUser(client);

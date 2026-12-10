@@ -92,6 +92,12 @@ export interface Api {
     getByDisplayId(displayId: string): Promise<Community>;
     follow(communityId: string): Promise<Membership>;
     unfollow(communityId: string): Promise<void>;
+    /**
+     * The current user's membership in this community, including a pending (or denied) join
+     * request: a community that requires approval leaves no `memberships` doc until the
+     * request is resolved, so that status lives only in the request itself.
+     */
+    getMembership(communityId: string): Promise<Membership>;
     listMembers(communityId: string): Promise<MemberDetails[]>;
     donationsEnabled(communityId: string): Promise<boolean>;
     /** Whether this community shows pre- and post-event cards. */
