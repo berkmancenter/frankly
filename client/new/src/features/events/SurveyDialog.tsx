@@ -67,6 +67,7 @@ export function SurveyDialog({
                         setAnswers({ ...answers, [question.id]: { questionId: question.id, answerOptionId: option.id } })
                       }
                       ariaLabel={option.title}
+                      ariaPressed={selected}
                     >
                       {option.title}
                     </ActionButton>

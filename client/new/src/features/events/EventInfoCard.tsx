@@ -38,6 +38,7 @@ import {
   useCancelEvent,
   useEventParticipants,
   useJoinEvent,
+  useMyParticipant,
   useRefreshEventFromTemplate,
   useLeaveEvent,
 } from "@/queries/events";
@@ -81,10 +82,10 @@ export function EventInfoCard({ event }: { event: Event }) {
   const isMobile = useIsMobile();
   const { community, status, permissions } = useCommunityScope();
   const meId = useCurrentUserId();
-  // The card is the page's long-lived reader of the participants, so it keeps them fresh.
-  const participants =
-    useEventParticipants(event.id, true, EVENT_REFRESH_MS).data ?? [];
-  const self = participants.find(({ user }) => user.id === meId)?.participant;
+  // The viewer's own registration: the one participant doc everyone may read, whatever the event
+  // type (Firestore only lets everyone list a hosted event's participants). The card is the
+  // page's long-lived reader of it, so it keeps it fresh.
+  const self = useMyParticipant(event.id, true, EVENT_REFRESH_MS).data;
   const isParticipant = self?.status === "active";
   const isBanned = self?.status === "banned";
   const allowed = eventPermissions({
@@ -371,7 +372,11 @@ function JoinSection({
   const toast = useToast();
   const now = useNow();
   const { community, status, permissions } = useCommunityScope();
-  const participants = useEventParticipants(event.id).data;
+  // Seats only run out on a hosted event, and only there may everyone count who is going.
+  const participants = useEventParticipants(
+    event.id,
+    event.eventType === "hosted",
+  ).data;
   const join = useJoinEvent();
   const { guard, dialog } = useGuardSignedIn();
   const attended = useHasAttendedTemplate(event.prerequisiteTemplateId);
@@ -426,9 +431,13 @@ function JoinSection({
         joinCommunity: canFollow && followCommunity,
         survey,
       });
-      // The host's message for new sign-ups appears once, right after they sign up.
-      if (prePostEnabled.data && cardHasData(event.preEventCard))
-        setShowPreEvent(true);
+      // The host's message for new sign-ups appears once, right after they sign up. The
+      // community's switch for it may still be loading, so it is read now rather than from render.
+      if (cardHasData(event.preEventCard)) {
+        const enabled =
+          prePostEnabled.data ?? (await prePostEnabled.refetch()).data;
+        if (enabled) setShowPreEvent(true);
+      }
     } catch (error) {
       fail(error);
     }
@@ -487,8 +496,9 @@ function JoinSection({
               : t({ id: "enterEvent", message: "Enter Event" });
     const onPress = () =>
       guard(async () => {
-        if (!isParticipant) await rsvp();
+        // Nothing to sign up for once it is over.
         if (state.kind === "ended") return;
+        if (!isParticipant) await rsvp();
         toast.show(
           open
             ? t({

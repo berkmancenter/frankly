@@ -12,7 +12,7 @@ import {
   useClearAgenda,
   useDeleteAgendaItem,
   useEvent,
-  useEventParticipants,
+  useMyParticipant,
   useReorderAgenda,
   useUpdatePrePost,
   useUpsertAgendaItem,
@@ -20,6 +20,7 @@ import {
 import { useCurrentUserId } from "@/queries/me";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { eventPermissions } from "@/utils/events/eventPermissions";
+import { eventSettingValue } from "@/utils/events/eventSettings";
 import { cardHasData } from "@/utils/prePost";
 import { useIsMobile } from "@/utils/useResponsive";
 import { isFacilitator } from "@/utils/membership";
@@ -38,7 +39,8 @@ export function EventPage() {
   const isMobile = useIsMobile();
   const meId = useCurrentUserId();
   const event = useEvent(community.id, templateId, eventId);
-  const participants = useEventParticipants(eventId).data;
+  // The viewer's own registration: the one participant doc everyone may read, whatever the event type.
+  const isParticipant = useMyParticipant(eventId).data?.status === "active";
   // Tab id, not UI text.
   // eslint-disable-next-line lingui/no-unlocalized-strings
   const [tab, setTab] = useState<TabId>("about");
@@ -49,7 +51,9 @@ export function EventPage() {
   const updatePrePost = useUpdatePrePost();
 
   if (event.isPending) return <LoadingState height={400} />;
-  if (event.isError) {
+  // Not `isError`: a failed background refetch keeps the cached event, and unmounting the page
+  // for it would discard open drawers and unsaved edits.
+  if (!event.data) {
     return (
       <ErrorState
         height={400}
@@ -61,10 +65,6 @@ export function EventPage() {
     );
   }
 
-  const isParticipant = !!participants?.some(
-    ({ participant, user }) =>
-      user.id === meId && participant.status === "active",
-  );
   const { canEdit, isHost } = eventPermissions({
     event: event.data,
     userId: meId,
@@ -77,13 +77,13 @@ export function EventPage() {
     cardHasData(event.data.postEventCard);
   // Hosts set the cards up; participants only see them once there is something to see.
   // The agenda is public unless the host turned previews off; hosts and facilitators always see it.
-  const settings =
-    event.data.eventSettings ??
+  const agendaPreview = eventSettingValue("agendaPreview", [
+    event.data.eventSettings,
     templates.find((candidate) => candidate.id === event.data.templateId)
-      ?.eventSettings ??
-    community.eventSettings;
-  const showAgenda =
-    (settings.agendaPreview ?? false) || isHost || isFacilitator(status);
+      ?.eventSettings,
+    community.eventSettings,
+  ]);
+  const showAgenda = agendaPreview || isHost || isFacilitator(status);
   const showCtas = canEdit || (isParticipant && hasPrePost);
   const current: TabId =
     (tab === "ctas" && !showCtas) || (tab === "agenda" && !showAgenda)

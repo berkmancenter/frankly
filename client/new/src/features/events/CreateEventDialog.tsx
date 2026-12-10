@@ -62,9 +62,9 @@ function CreateEventDialog({
   const isMobile = useIsMobile();
   const createEvent = useCreateEvent();
 
-  // Step id, not UI text.
-  // eslint-disable-next-line lingui/no-unlocalized-strings
   const [stepIndex, setStepIndex] = useState(
+    // Step id, not UI text.
+    // eslint-disable-next-line lingui/no-unlocalized-strings
     start ? STEPS.indexOf("visibility") : 0,
   );
   const step = STEPS[stepIndex]!;
@@ -119,7 +119,13 @@ function CreateEventDialog({
   const next = () => (isLast ? submit() : setStepIndex((i) => i + 1));
 
   return (
-    <AppDialog open onClose={onClose} fullscreenOnMobile maxWidth={700}>
+    <AppDialog
+      open
+      onClose={onClose}
+      fullscreenOnMobile
+      maxWidth={700}
+      ariaLabel={titles[step]}
+    >
       <Box
         sx={{ display: "flex", flexDirection: "column", alignItems: "stretch" }}
       >

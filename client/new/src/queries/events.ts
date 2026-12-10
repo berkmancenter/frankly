@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '@/api/ApiProvider';
 import type { Api } from '@/api/api';
-import type { AgendaItem, BreakoutAssignmentMethod, Event, EventSettings, EventUpdate, NewEventInput, PrePostCard, SurveyAnswer, SurveyQuestion } from '@/api/types';
+import type { AgendaItem, BreakoutAssignmentMethod, Event, EventSettingsUpdate, EventUpdate, NewEventInput, PrePostCard, SurveyAnswer, SurveyQuestion } from '@/api/types';
 import { qk } from './keys';
 
 export function useUpcomingEvents(communityId: string | undefined) {
@@ -35,12 +35,13 @@ export function useEventParticipants(eventId: string | undefined, enabled = true
 }
 
 /** The signed-in user's own RSVP: the one participant doc anyone may read, whatever the event type. */
-export function useMyParticipant(eventId: string | undefined, enabled = true) {
+export function useMyParticipant(eventId: string | undefined, enabled = true, refetchInterval?: number) {
   const api = useApi();
   return useQuery({
     queryKey: qk.myParticipant(eventId ?? ''),
     queryFn: () => api.events.getMyParticipant(eventId!),
     enabled: !!eventId && enabled,
+    refetchInterval,
   });
 }
 
@@ -154,7 +155,9 @@ export const useClearAgenda = () => useEventChange<object>((api, event) => api.e
 export const useRefreshEventFromTemplate = () =>
   useEventChange<object>((api, event) => api.events.refreshFromTemplate(event));
 export const useUpdateEventSettings = () =>
-  useEventChange<{ settings: EventSettings }>((api, event, { settings }) => api.events.updateSettings(event, settings));
+  useEventChange<{ settings: EventSettingsUpdate }>((api, event, { settings }) =>
+    api.events.updateSettings(event, settings),
+  );
 
 export const useJoinEvent = () =>
   useEventChange<{ joinCommunity?: boolean; survey?: SurveyAnswer[] }>((api, event, { joinCommunity, survey }) =>

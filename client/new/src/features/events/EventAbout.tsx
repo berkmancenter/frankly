@@ -7,7 +7,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import IconButton from "@mui/material/IconButton";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
-import { useEventMessages, useEventParticipants, useRemoveEventMessage, useUpcomingEvents } from "@/queries/events";
+import { useEventMessages, useMyParticipant, useRemoveEventMessage, useUpcomingEvents } from "@/queries/events";
 import { useCurrentUserId, useUser } from "@/queries/me";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { freeText } from "@/theme/freeText";
@@ -22,10 +22,8 @@ export function EventAbout({ event }: { event: Event }) {
   const { t } = useLingui();
   const { community, status } = useCommunityScope();
   const meId = useCurrentUserId();
-  const participants = useEventParticipants(event.id).data;
-  const isParticipant = !!participants?.some(
-    ({ participant, user }) => user.id === meId && participant.status === "active",
-  );
+  // The viewer's own registration: the one participant doc everyone may read, whatever the event type.
+  const isParticipant = useMyParticipant(event.id).data?.status === "active";
   const canSeeAnnouncements = isParticipant || isMod(status);
   const messages = useEventMessages(canSeeAnnouncements ? event : undefined).data ?? [];
   const more = (useUpcomingEvents(community.id).data ?? [])
@@ -54,7 +52,8 @@ export function EventAbout({ event }: { event: Event }) {
                   key={message.id}
                   event={event}
                   message={message}
-                  canRemove={isMod(status) || event.creatorId === meId}
+                  // Who Firestore lets delete one: the announcement's author or a moderator.
+                  canRemove={isMod(status) || message.creatorId === meId}
                 />
               ))}
             </Box>
