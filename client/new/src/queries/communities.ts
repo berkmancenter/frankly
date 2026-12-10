@@ -80,6 +80,16 @@ export function useMembers(communityId: string) {
   });
 }
 
+/** One user's membership in a community, readable by any viewer (the member directory is not). */
+export function useUserMembership(communityId: string | undefined, userId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: qk.userMembership(communityId ?? '', userId ?? ''),
+    queryFn: () => api.communities.getUserMembership(userId!, communityId!),
+    enabled: !!communityId && !!userId,
+  });
+}
+
 export function usePrePostEnabled(communityId: string, enabled = true) {
   const api = useApi();
   return useQuery({
