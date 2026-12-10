@@ -64,7 +64,9 @@ function CreateEventDialog({
 
   // Step id, not UI text.
   // eslint-disable-next-line lingui/no-unlocalized-strings
-  const [stepIndex, setStepIndex] = useState(start ? STEPS.indexOf("visibility") : 0);
+  const [stepIndex, setStepIndex] = useState(
+    start ? STEPS.indexOf("visibility") : 0,
+  );
   const step = STEPS[stepIndex]!;
 
   const [template, setTemplate] = useState<Template | undefined>(
@@ -439,7 +441,6 @@ function TemplateStep({
                   position: "relative",
                   px: "20px",
                   py: "15px",
-                  fontSize: 14,
                   fontWeight: 900,
                   lineHeight: 1.3,
                   color: "primary.contrastText",

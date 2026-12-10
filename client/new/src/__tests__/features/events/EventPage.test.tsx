@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event, MembershipStatus, Participant } from "@/api/types";
-import { community, event, template, user } from "@/__tests__/support/fixtures";
+import { community, event, me, template, user } from "@/__tests__/support/fixtures";
 import { renderInCommunity } from "@/__tests__/support/renderWithProviders";
 import { EventPage } from "@/features/events/EventPage";
 import { enableDevEventSettings } from "@/utils/appInfo";
@@ -43,6 +43,7 @@ function setup(
         cancel: vi.fn(async () => {}),
         ...events,
       },
+      me: { get: async () => me() },
       tags: { listForTemplates: async () => [] },
       users: { get: async (id: string) => user({ id, displayName: `Person ${id}` }) },
       ...api,
