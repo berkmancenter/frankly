@@ -25,9 +25,7 @@ export function PrePostCardView({
   const email = useUserEmail(meId ?? "", event?.communityId, !!meId && !!event).data;
 
   const open = (url: string) => window.open(url, "_blank", "noopener,noreferrer");
-  const links = card.links.flatMap((link) => {
-    const url = finalLink(link, { userId: meId, eventId: event?.id ?? "", email: email ?? undefined });
-    return url ? [{ url, text: link.buttonText?.trim() || t({ id: "openLink", message: "Open Link" }) }] : [];
+const url = finalLink(event ? link : { ...link, attributes: [] }, { userId: meId, eventId: event?.id ?? "", email: email ?? undefined });
   });
 
   return (
