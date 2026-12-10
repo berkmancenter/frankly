@@ -85,8 +85,18 @@ class BreakoutRoomPresenter extends ChangeNotifier {
   bool get distributeFacilitatorsEvenly =>
       eventProvider.distributeFacilitatorsEvenly;
 
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
+
   Future<void> updateDistributeFacilitatorsEvenly(bool value) async {
     await eventProvider.updateDistributeFacilitatorsEvenly(value);
+    if (_disposed) return;
+
     showRegularToast(
       appLocalizationService.getLocalization().breakoutUpdated,
       ToastType.success,
