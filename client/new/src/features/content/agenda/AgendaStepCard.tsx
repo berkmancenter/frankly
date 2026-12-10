@@ -217,7 +217,7 @@ export function AgendaStepCard(props: StepCardProps) {
               <IconButton aria-label={t({ id: "duplicateItem", message: "Duplicate Item" })} onClick={onDuplicate}>
                 <CopyIcon />
               </IconButton>
-onClick={() => { setCollapsed(false); setEditing(true); }}
+              <IconButton aria-label={t({ id: "editItem", message: "Edit Item" })} onClick={() => setEditing(true)}>
                 <EditIcon />
               </IconButton>
             </>

@@ -139,7 +139,7 @@ function CardPanel({
           ? t({
               id: "confirmDeletePreEventItem",
               message:
-"Are you sure you want to delete this pre-event card? This action cannot be undone.",
+                "Are you sure you want to delete this pre-event agenda item? This action cannot be undone.",
             })
           : t({
               id: "confirmDeletePostEventItem",
