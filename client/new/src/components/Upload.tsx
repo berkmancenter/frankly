@@ -82,7 +82,7 @@ export function Upload({
         onProgress: setProgress,
         signal: controller.signal,
       });
-      onUploaded(image, file);
+      if (!controller.signal.aborted) onUploaded(image, file);
     } catch (e) {
       if (!isAbortError(e)) {
         setError(e instanceof Error ? e.message : t`Upload failed`);
