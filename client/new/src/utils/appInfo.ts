@@ -1,8 +1,10 @@
+/* eslint-disable lingui/no-unlocalized-strings */
 /** Branding that reads from `VITE_*` variables. */
-// eslint-disable-next-line lingui/no-unlocalized-strings
 export const appName: string = import.meta.env.VITE_APP_NAME || "Frankly";
-export const supportEmail: string = import.meta.env.VITE_SUPPORT_EMAIL || "";
-export const termsUrl: string = import.meta.env.VITE_TERMS_URL || "";
+export const supportEmail: string =
+  import.meta.env.VITE_SUPPORT_EMAIL || "support@frankly.org";
+export const termsUrl: string =
+  import.meta.env.VITE_TERMS_URL || "https://frankly.org/terms/";
 
 // Whether the app is running in development mode.
 export const isDev = process.env.NODE_ENV === "development";
