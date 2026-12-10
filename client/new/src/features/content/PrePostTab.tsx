@@ -123,6 +123,7 @@ function CardPanel({
   const isNew = JSON.stringify(card) === JSON.stringify(emptyCard());
   const [expanded, setExpanded] = useState(true);
   const [editing, setEditing] = useState(canEdit && isNew);
+  const [dirty, setDirty] = useState(false);
 
   const title =
     which === "pre"
@@ -139,12 +140,12 @@ function CardPanel({
           ? t({
               id: "confirmDeletePreEventItem",
               message:
-                "Are you sure you want to delete this pre-event agenda item? This action cannot be undone.",
+                "Are you sure you want to delete this pre-event card? This action cannot be undone.",
             })
           : t({
               id: "confirmDeletePostEventItem",
               message:
-                "Are you sure you want to delete this post-event agenda item? This action cannot be undone.",
+                "Are you sure you want to delete this post-event card? This action cannot be undone.",
             }),
       confirmText: t({ id: "delete", message: "Delete" }),
       cancelText: t({ id: "cancel", message: "Cancel" }),
@@ -190,6 +191,7 @@ function CardPanel({
                   ? t({ id: "viewCard", message: "View card" })
                   : t({ id: "editCard", message: "Edit card" })
               }
+              disabled={dirty}
               onClick={() => {
                 setExpanded(true);
                 setEditing(!editing);
@@ -220,8 +222,10 @@ function CardPanel({
               saved={card}
               eventId={event?.id ?? ""}
               onDelete={onDelete}
+              onDirtyChange={setDirty}
               onSave={async (next) => {
                 await onSave(which, next);
+                setDirty(false);
                 setEditing(false);
               }}
             />
@@ -243,25 +247,29 @@ function CardEditor({
   eventId,
   onSave,
   onDelete,
+  onDirtyChange,
 }: {
   which: PrePostWhich;
   saved: PrePostCard;
   eventId: string;
   onSave: (card: PrePostCard) => Promise<unknown>;
   onDelete: () => unknown;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const { t } = useLingui();
   const toast = useToast();
-  const [card, setCard] = useState<PrePostCard>(saved);
+  const [card, setCardState] = useState<PrePostCard>(saved);
   const dirty = JSON.stringify(card) !== JSON.stringify(saved);
+  const setCard = (next: PrePostCard) => {
+    setCardState(next);
+    onDirtyChange(JSON.stringify(next) !== JSON.stringify(saved));
+  };
 
   const setLink = (index: number, link: PrePostLink) =>
-    setCard((current) => ({
-      ...current,
-      links: current.links.map((existing, i) =>
-        i === index ? link : existing,
-      ),
-    }));
+    setCard({
+      ...card,
+      links: card.links.map((existing, i) => (i === index ? link : existing)),
+    });
 
   const message =
     which === "pre"
