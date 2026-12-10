@@ -2,6 +2,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ParticipantWithUser } from "@/api/api";
+import type { Participant } from "@/api/types";
 import { me, user } from "@/__tests__/support/fixtures";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { ParticipantsRow } from "@/components/events/ParticipantsRow";
@@ -69,5 +70,70 @@ describe("ParticipantsRow", () => {
     renderRow(people("Ada", "Grace", "Alan", "Edsger", "Barbara"), { meId: "u1", maxAvatars: 2 });
     expect(await screen.findByText("You + 4")).toBeInTheDocument();
     expect(avatarNames()).toEqual(["Grace", "Ada"]);
+  });
+});
+
+/**
+ * Hostless and livestream events: Firestore only lets hosts and moderators list the
+ * participants, so the row works from the event's head count and the viewer's own RSVP.
+ */
+describe("ParticipantsRow for an estimated (non-hosted) event", () => {
+  function renderEstimated({
+    registrationCount = 3,
+    mine,
+    maxAvatars = 4,
+  }: { registrationCount?: number; mine?: Participant; maxAvatars?: number } = {}) {
+    return renderWithProviders(
+      <ParticipantsRow
+        event={{ id: "e1", creatorId: "u2", eventType: "livestream", registrationCount }}
+        maxAvatars={maxAvatars}
+      />,
+      {
+        api: {
+          me: { get: async () => me({ user: user({ id: "u1", displayName: "Ada" }) }) },
+          events: {
+            getMyParticipant: async () => mine,
+            listParticipants: async () => {
+              throw new Error("permission-denied");
+            },
+          },
+        },
+      },
+    );
+  }
+
+  it("never lists the participants, only the viewer's own registration", async () => {
+    const { api } = renderEstimated();
+    expect(await screen.findByText("3 Registrations")).toBeInTheDocument();
+    await waitFor(() => expect(api.events.getMyParticipant).toHaveBeenCalledWith("e1"));
+    expect(api.events.listParticipants).not.toHaveBeenCalled();
+  });
+
+  it("shows the head count from the event with stand-in faces", async () => {
+    renderEstimated({ registrationCount: 3, maxAvatars: 4 });
+    expect(await screen.findByText("3 Registrations")).toBeInTheDocument();
+    // Not registered: no named avatar, four stand-ins.
+    await waitFor(() => expect(screen.queryAllByTitle(/.+/)).toHaveLength(0));
+  });
+
+  it("shows your real face once your own registration is read", async () => {
+    renderEstimated({
+      registrationCount: 3,
+      maxAvatars: 4,
+      mine: { userId: "u1", eventId: "e1", status: "active", isPresent: false },
+    });
+    expect(await screen.findByText("3 Registrations")).toBeInTheDocument();
+    await waitFor(() => expect(avatarNames()).toEqual(["Ada"]));
+  });
+
+  it("does not show your face for a withdrawn registration", async () => {
+    renderEstimated({ mine: { userId: "u1", eventId: "e1", status: "canceled", isPresent: false } });
+    expect(await screen.findByText("3 Registrations")).toBeInTheDocument();
+    expect(screen.queryAllByTitle(/.+/)).toHaveLength(0);
+  });
+
+  it("renders nothing without a head count", () => {
+    const { container } = renderEstimated({ registrationCount: 0 });
+    expect(container).toBeEmptyDOMElement();
   });
 });
