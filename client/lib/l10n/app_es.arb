@@ -443,6 +443,7 @@
       }
     }
   },
+  "addIntegration": "Añadir integración",
   "aVIssues": "Problemas de A/V",
   "about": "Acerca de",
   "aboutHint": "Añade más detalles sobre los objetivos de esta comunidad",
@@ -668,8 +669,59 @@
   "deletePostEventItem": "Eliminar elemento post-evento",
   "deletePreEventItem": "Eliminar elemento pre-evento",
   "deleteResource": "Eliminar recurso",
+  "deliveryAttempts": "{count} {count, plural, =1{intento} other{intentos}}",
+  "@deliveryAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryKindRecording": "Grabación",
+  "deliveryKindTranscript": "Transcripción",
+  "deliveryResend": "Reenviar",
+  "deliveryResent": "Enviado de nuevo",
+  "deliveryStatusDelivered": "Entregado",
+  "deliveryStatusFailed": "Fallido",
+  "deliveryStatusPending": "Pendiente",
+  "editIntegration": "Editar integración",
+  "eventIntegrationNeedsRecording": "Solo se envía algo en los eventos que se graban.",
+  "eventIntegrationReferenceHint": "Referencia (opcional)",
+  "eventIntegrationsTitle": "Enviar grabaciones a",
+  "externalIntegrations": "Integraciones",
+  "externalIntegrationsDescription": "Envía las grabaciones y transcripciones de esta comunidad a otras herramientas mediante webhooks firmados.",
+  "integrationActive": "Activa",
+  "integrationCopySecret": "Copiar secreto",
+  "integrationDelete": "Eliminar integración",
+  "integrationDeleteConfirm": "¿Eliminar {name}? Ya no se le enviarán grabaciones.",
+  "@integrationDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "integrationDeliveries": "Enviado a integraciones",
+  "integrationDescription": "Descripción breve",
+  "integrationDisplayName": "Nombre",
+  "integrationDone": "Listo",
+  "integrationEnabledForNewEvents": "Activar por defecto en los eventos nuevos",
+  "integrationEventRecordingReady": "Una grabación está lista",
+  "integrationEventsToSend": "Enviar cuando",
+  "integrationEventTranscriptReady": "Una transcripción está lista",
+  "integrationInactive": "Inactiva",
+  "integrationLogoUrl": "URL del logotipo (https)",
+  "integrationNameRequired": "El nombre y la URL del webhook son obligatorios, y hay que elegir al menos un evento.",
+  "integrationReferenceLabel": "Etiqueta de la referencia por evento (opcional)",
+  "integrationRemoved": "Integración eliminada",
+  "integrationRotateSecret": "Cambiar secreto",
+  "integrationRotateSecretConfirm": "El secreto actual dejará de funcionar de inmediato. Actualiza tu receptor con el nuevo. ¿Continuar?",
+  "integrationSaved": "Integración guardada",
+  "integrationSecretShownOnce": "Copia este secreto ahora y guárdalo en tu receptor. No se volverá a mostrar.",
+  "integrationSigningSecret": "Secreto de firma",
+  "integrationWebhookUrl": "URL del webhook (https)",
   "keepEvent": "Mantener evento",
-  "deleteAgendaItem":"Eliminar el elemento de agenda {title}",
+  "deleteAgendaItem": "Eliminar el elemento de agenda {title}",
   "deleteAgendaItemGeneral": "Eliminar elemento de agenda",
   "deleteComment": "Eliminar comentario",
   "deleteOption": "Eliminar opción",
@@ -680,6 +732,7 @@
   "devSettings": "Configuración para desarrolladores",
   "discard": "Descartar",
   "displayIdWarning": "El nombre de visualización de URL solo puede contener letras, números y guiones.",
+  "distributeFacilitatorsEvenly": "Distribuir facilitadores de manera uniforme",
   "donate": "Donar",
   "donateAmount": "Donar ${amount}",
   "donationSupportPrompt": "Si disfrutaste este evento, apoya a {name}.",
@@ -994,6 +1047,7 @@
   "noDevicesFound": "No se encontraron dispositivos",
   "noEvents": "Sin eventos",
   "noEventsFound": "No se encontraron eventos.",
+  "noExternalIntegrations": "Todavía no hay integraciones.",
   "noFollowRequestsCurrently": "No hay solicitudes de seguimiento actualmente",
   "noItems": "No hay {name}",
   "noLetThemStay": "No, déjalos quedarse",
@@ -1138,6 +1192,7 @@
   "recording": "Grabando",
   "recordingIndicator": "Grabando",
   "recordingPreparing": "Preparando grabación...",
+  "recordingsAreSentTo": "Las grabaciones de este evento se envían a los siguientes servicios externos.",
   "recordingStatusChecking": "(verificando...)",
   "recordingStatusFailed": "(error)",
   "recordingStatusFile": "archivo",
@@ -1237,6 +1292,7 @@
   "settingHelperMemberEvents": "Permite a los miembros de la comunidad crear y organizar eventos usando las plantillas de tu comunidad.",
   "settingHelperMemberTemplates": "Permite a los miembros crear y guardar plantillas de eventos reutilizables dentro de tu comunidad.",
   "settingHelperRecord": "Captura video del evento que los administradores pueden descargar más tarde. Esto incluye grabaciones tanto de la sala principal como de las salas de grupos.",
+  "settingHelperDistributeFacilitatorsEvenly": "Reparte a los facilitadores, moderadores y administradores que se unen a las salas de grupos de la forma más uniforme posible, para que el mayor número posible de grupos de discusión cuente con apoyo. (Los facilitadores que lleguen tarde serán colocados en la sala de espera.)",
   "settingHelperRequireMembershipApproval": "Todas las solicitudes de membresía deben ser revisadas y aprobadas por los administradores de la comunidad antes de otorgar el acceso. La participación en eventos estará restringida a miembros.",
   "settingHelperTalkTimer": "Muestra un indicador de tiempo de habla a los participantes y proporciona recordatorios sutiles para fomentar una discusión equilibrada.",
   "settingRequireApprovalForNewMembers": "Requerir aprobación para nuevos miembros",
