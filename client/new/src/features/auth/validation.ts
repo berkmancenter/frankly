@@ -1,6 +1,5 @@
-/** Same rule as Flutter's `isEmailValid`. */
 export function isEmailValid(email: string): boolean {
-  return /^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+/.test(
+  return /^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9-]+\.[a-zA-Z]+/.test(
     email,
   );
 }
