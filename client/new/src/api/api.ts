@@ -98,6 +98,13 @@ export interface Api {
      * request is resolved, so that status lives only in the request itself.
      */
     getMembership(communityId: string): Promise<Membership>;
+    /**
+     * Another user's membership in this community, from the one membership doc any signed-in
+     * user may read (unlike the member directory, which only admins may ask for). A user with
+     * no membership doc is a nonmember; their join request, if any, is not visible here.
+     */
+    getUserMembership(userId: string, communityId: string): Promise<Membership>;
+    /** The full member directory: only community admins may list it. */
     listMembers(communityId: string): Promise<MemberDetails[]>;
     donationsEnabled(communityId: string): Promise<boolean>;
     /** Whether this community shows pre- and post-event cards. */

@@ -22,6 +22,8 @@ export const qk = {
   community: (communityId: string) => ['community', communityId] as const,
   membership: (communityId: string) => ['community', communityId, 'membership'] as const,
   members: (communityId: string) => ['community', communityId, 'members'] as const,
+  /** Under `members`, so a change to the directory refreshes one person's role too. */
+  userMembership: (communityId: string, userId: string) => ['community', communityId, 'members', userId] as const,
   prePostEnabled: (communityId: string) => ['community', communityId, 'pre-post-enabled'] as const,
   donationsEnabled: (communityId: string) => ['community', communityId, 'donations-enabled'] as const,
   template: (communityId: string, templateId: string) => ['community', communityId, 'templates', templateId] as const,

@@ -192,6 +192,20 @@ export function createCommunitiesApi(
       return getCommunityMembership(client, user.uid, communityId);
     },
 
+    async getUserMembership(userId, communityId) {
+      await requireUser(client);
+      const snapshot = await getDoc(
+        doc(
+          client.firestore,
+          "memberships",
+          userId,
+          "community-membership",
+          communityId,
+        ),
+      );
+      return mapMembership(userId, communityId, snapshot.data());
+    },
+
     async unfollow(communityId) {
       const user = await requireUser(client);
       await client.functions.call("updateMembership", {

@@ -17,7 +17,7 @@ import { useCommunityScopeOrNull } from "@/scopes/CommunityScope";
 import type { SocialPlatform } from "@/api/types";
 import { useMe, useUser } from "@/queries/me";
 import { useUserEmail, useUserTags } from "@/queries/tags";
-import { useMembers } from "@/queries/communities";
+import { useUserMembership } from "@/queries/communities";
 import { colors, fontSizes } from "@/theme/tokens";
 
 /**
@@ -129,9 +129,9 @@ function RoleRow({
   communityId: string;
 }) {
   const { i18n } = useLingui();
-  const { data: members } = useMembers(communityId);
-  const status = members?.find((m) => m.user.id === userId)?.membership.status;
-  if (!status) return null;
+  // The viewed user's own membership doc: the member directory is only open to admins.
+  const status = useUserMembership(communityId, userId).data?.status;
+  if (!status || status === "nonmember") return null;
   return (
     <Typography sx={{ fontSize: fontSizes.md }}>{i18n._(roleLabel(status))}</Typography>
   );
