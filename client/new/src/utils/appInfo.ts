@@ -4,6 +4,9 @@ export const appName: string = import.meta.env.VITE_APP_NAME || "Frankly";
 export const supportEmail: string = import.meta.env.VITE_SUPPORT_EMAIL || "";
 export const termsUrl: string = import.meta.env.VITE_TERMS_URL || "";
 
+// Whether the app is running in development mode.
+export const isDev = process.env.NODE_ENV === "development";
+
 // Developer switches in the event settings: always outside production builds, and on a deployed
 // test environment when `VITE_ENABLE_DEV_EVENT_SETTINGS=true`.
 export const enableDevEventSettings = (): boolean =>
