@@ -14,15 +14,30 @@ import {
   type AnyEventSettingFlag,
   type EventSettingFlag,
   type EventSettings,
+  type EventSettingsUpdate,
 } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { useToast } from "@/components/Toast";
 import { useUpdateEventSettings } from "@/queries/events";
 import { enableDevEventSettings } from "@/utils/appInfo";
+import { resolveEventSettings } from "@/utils/events/eventSettings";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 
 const MAX_GRACE_MINUTES = 120;
+
+type SettingKey = keyof EventSettings;
+const SETTING_KEYS: SettingKey[] = [
+  ...ALL_EVENT_SETTING_FLAGS,
+  "autoEndGracePeriodMinutes",
+];
+
+// Whole minutes, 0-120.
+const clampGrace = (text: string) =>
+  Math.min(MAX_GRACE_MINUTES, Math.max(0, Math.floor(Number(text) || 0)));
+
+const sameOverrides = (a: EventSettings, b: EventSettings) =>
+  SETTING_KEYS.every((key) => a[key] === b[key]);
 
 interface Props {
   event: Event;
@@ -42,34 +57,34 @@ function Editor({ event, onClose }: Props) {
   const { confirm, dialog } = useConfirm();
   const { community, templates } = useCommunityScope();
 
-  // What this event starts from: its template's settings, else the community's.
+  // Each setting is an optional override: what the event does not set comes from its template,
+  // else the community. The switches show the effective values; only the event's own overrides
+  // are edited and written.
   const template = templates.find(
     (candidate) => candidate.id === event.templateId,
   );
-  const defaults: EventSettings =
-    template?.eventSettings ?? community.eventSettings;
-  const saved: EventSettings = event.eventSettings ?? community.eventSettings;
-  const [settings, setSettings] = useState<EventSettings>(saved);
+  const defaults = resolveEventSettings([
+    template?.eventSettings,
+    community.eventSettings,
+  ]);
+  const saved: EventSettings = event.eventSettings ?? {};
+  const [overrides, setOverrides] = useState<EventSettings>(saved);
   const [grace, setGrace] = useState(
-    String(saved.autoEndGracePeriodMinutes ?? 0),
+    String(
+      overrides.autoEndGracePeriodMinutes ??
+        defaults.autoEndGracePeriodMinutes ??
+        0,
+    ),
   );
 
-  const value = (flag: EventSettingFlag, fallback = false) =>
-    settings[flag] ?? fallback;
-  const set = (flag: EventSettingFlag, on: boolean) =>
-    setSettings((current) => ({ ...current, [flag]: on }));
+  const value = (flag: AnyEventSettingFlag) =>
+    overrides[flag] ?? defaults[flag] ?? false;
+  const set = (flag: AnyEventSettingFlag, on: boolean) =>
+    setOverrides((current) => ({ ...current, [flag]: on }));
   const changedFromDefault = (flag: EventSettingFlag) =>
-    (settings[flag] ?? false) !== (defaults[flag] ?? false);
-  const same = (a: EventSettings, b: EventSettings) =>
-    a.autoEndGracePeriodMinutes === b.autoEndGracePeriodMinutes &&
-    ALL_EVENT_SETTING_FLAGS.every((flag) => a[flag] === b[flag]);
-  const dirty = !same(settings, saved);
-
-  // Whole minutes, 0-120.
-  const correctedGrace = Math.min(
-    MAX_GRACE_MINUTES,
-    Math.max(0, Math.floor(Number(grace) || 0)),
-  );
+    value(flag) !== (defaults[flag] ?? false);
+  const dirty = !sameOverrides(overrides, saved);
+  const hasOverrides = SETTING_KEYS.some((key) => overrides[key] !== undefined);
 
   const close = async () => {
     if (!dirty) return onClose();
@@ -87,20 +102,26 @@ function Editor({ event, onClose }: Props) {
   };
 
   const save = async () => {
+    // An override that was removed (restored to default) is deleted, so the event inherits again.
+    const patch: EventSettingsUpdate = {};
+    for (const key of SETTING_KEYS) {
+      if (overrides[key] !== undefined) {
+        patch[key] = overrides[key] as never;
+      } else if (saved[key] !== undefined) {
+        patch[key] = null;
+      }
+    }
     try {
-      await update.mutateAsync({
-        event,
-        settings: {
-          ...settings,
-          ...(value("autoEndMeeting")
-            ? { autoEndGracePeriodMinutes: correctedGrace }
-            : {}),
-        },
-      });
+      await update.mutateAsync({ event, settings: patch });
       onClose();
     } catch {
       toast.error(t`Something went wrong. Please try again.`);
     }
+  };
+
+  const restoreDefaults = () => {
+    setOverrides({});
+    setGrace(String(defaults.autoEndGracePeriodMinutes ?? 0));
   };
 
   const rows: {
@@ -149,8 +170,9 @@ function Editor({ event, onClose }: Props) {
     {
       flag: "agendaPreview",
       label: t({ id: "previewAgenda", message: "Preview Agenda" }),
-      checked: value("agendaPreview", true),
-      marked: false,
+      // Off unless set somewhere, as the event page reads it.
+      checked: value("agendaPreview"),
+      marked: changedFromDefault("agendaPreview"),
     },
   ];
 
@@ -228,11 +250,17 @@ function Editor({ event, onClose }: Props) {
                   size="small"
                   type="number"
                   value={grace}
-                  onChange={(change) => setGrace(change.target.value)}
-                  onBlur={() => setGrace(String(correctedGrace))}
+                  onChange={(change) => {
+                    setGrace(change.target.value);
+                    setOverrides((current) => ({
+                      ...current,
+                      autoEndGracePeriodMinutes: clampGrace(change.target.value),
+                    }));
+                  }}
+                  onBlur={() => setGrace(String(clampGrace(grace)))}
                   error={
                     grace !== "" &&
-                    String(correctedGrace) !== String(Number(grace))
+                    String(clampGrace(grace)) !== String(Number(grace))
                   }
                   sx={{ width: 84 }}
                   slotProps={{
@@ -262,11 +290,8 @@ function Editor({ event, onClose }: Props) {
         <ActionButton
           expand
           type="outline"
-          disabled={same(settings, defaults)}
-          onPress={() => {
-            setSettings(defaults);
-            setGrace(String(defaults.autoEndGracePeriodMinutes ?? 0));
-          }}
+          disabled={!hasOverrides}
+          onPress={restoreDefaults}
         >
           {t({ id: "restoreSettings", message: "Restore Default Settings" })}
         </ActionButton>
@@ -283,11 +308,9 @@ function Editor({ event, onClose }: Props) {
             >
               <Typography>{flag}</Typography>
               <Switch
-                checked={settings[flag] ?? false}
+                checked={value(flag)}
                 slotProps={{ input: { "aria-label": flag } }}
-                onChange={(_change, on) =>
-                  setSettings((current) => ({ ...current, [flag]: on }))
-                }
+                onChange={(_change, on) => set(flag, on)}
               />
             </Box>
           ))}

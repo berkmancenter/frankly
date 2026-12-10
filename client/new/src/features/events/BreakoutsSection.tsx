@@ -145,6 +145,7 @@ function MatchingQuestions({ event }: { event: Event }) {
                 t({ id: "questionSaved", message: "Question saved!" }),
               );
               if (ok && question === unsaved) setUnsaved(undefined);
+              return ok;
             }}
             onDelete={async () => {
               if (question === unsaved) return setUnsaved(undefined);
@@ -177,7 +178,8 @@ interface CardProps {
   yes: string;
   no: string;
   onMove: (direction: -1 | 1) => void;
-  onSave: (question: SurveyQuestion) => Promise<unknown>;
+  // Resolves with whether the write succeeded; the card stays open for another try when it did not.
+  onSave: (question: SurveyQuestion) => Promise<boolean>;
   onDelete: () => Promise<unknown>;
 }
 
@@ -222,7 +224,7 @@ function QuestionCard({
       );
       return;
     }
-    await onSave(draft);
+    if (!(await onSave(draft))) return;
     setEditing(false);
     setExpanded(false);
     setAttempted(false);

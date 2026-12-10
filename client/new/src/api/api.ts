@@ -10,7 +10,7 @@ import type {
   CalendarLinks,
   Event,
   EventMessage,
-  EventSettings,
+  EventSettingsUpdate,
   EventUpdate,
   PrePostCard,
   SurveyAnswer,
@@ -174,7 +174,7 @@ export interface Api {
     ): Promise<void>;
     /** Saves the card shown after sign-up (`pre`) or after the event (`post`); `null` removes it. */
     updatePrePost(event: Event, which: 'pre' | 'post', card: PrePostCard | null): Promise<void>;
-    updateSettings(event: Event, settings: EventSettings): Promise<Event>;
+    updateSettings(event: Event, settings: EventSettingsUpdate): Promise<Event>;
     hasAttendedTemplate(templateId: string): Promise<boolean>;
   };
 

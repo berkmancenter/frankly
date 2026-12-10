@@ -101,8 +101,10 @@ function Editor({ event, onClose, onCancelEvent }: Props) {
     ...(duration !== event.durationInMinutes
       ? { durationInMinutes: duration }
       : {}),
+    // Against the unclamped value: a hostless event's 1000 shows as 50 once it becomes hosted,
+    // and that 50 has to be written.
     ...(eventType === "hosted" &&
-    maxParticipants !== clampParticipants(effectiveMaxParticipants(event))
+    maxParticipants !== effectiveMaxParticipants(event)
       ? { maxParticipants }
       : {}),
   };

@@ -36,6 +36,8 @@ function setup(
       events: {
         get: async () => current,
         listParticipants: async () => participants,
+        // The signed-in user is the `u1` of the `me()` fixture.
+        getMyParticipant: async () => participants.find(({ user }) => user.id === "u1")?.participant,
         listUpcoming: async () => [],
         listMessages: async () => [],
         join: vi.fn(async () => {}),
@@ -108,6 +110,23 @@ describe("EventPage", () => {
     expect(
       await screen.findByText("You were removed from this event and cannot rejoin."),
     ).toBeInTheDocument();
+  });
+
+  it("reads the viewer's own registration on a hostless event, where the list is off limits", async () => {
+    const { api } = setup(
+      { eventType: "hostless", registrationCount: 3 },
+      { participants: [going("u1")], events: { listParticipants: async () => Promise.reject(new Error("denied")) } },
+    );
+    expect(await screen.findByRole("button", { name: /^Starts in \d+ Days$/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(api.events.listParticipants).not.toHaveBeenCalled();
+  });
+
+  it("does not sign anyone up for an event that has ended", async () => {
+    const { api } = setup({ scheduledTime: "2020-01-01T18:00:00.000Z" });
+    await userEvent.click(await screen.findByRole("button", { name: "Event Ended" }));
+    await waitFor(() => expect(api.events.getMyParticipant).toHaveBeenCalled());
+    expect(api.events.join).not.toHaveBeenCalled();
   });
 
   it("shows a canceled event without a way to join", async () => {
@@ -230,6 +249,16 @@ describe("announcements", () => {
     setup({ creatorId: "host" }, { participants: [going("u1")] });
     expect(await screen.findByText("No announcements sent yet")).toBeInTheDocument();
   });
+
+  it("does not offer a host someone else's announcement to delete", async () => {
+    const byModerator = [{ ...messages[0]!, creatorId: "mod" }];
+    setup(
+      { creatorId: "u1" },
+      { status: "facilitator", participants: [going("u1")], events: { listMessages: async () => byModerator } },
+    );
+    expect(await screen.findByText("Room changed")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delete announcement" })).not.toBeInTheDocument();
+  });
 });
 
 describe("tags", () => {
@@ -309,6 +338,50 @@ describe("editing", () => {
     );
   });
 
+  it("writes the hosted cap when a hostless event with a bigger one becomes hosted", async () => {
+    const update = vi.fn(async (current: Event) => current);
+    setup({ creatorId: "u1", eventType: "hostless", maxParticipants: 1000 }, { ...host, events: { update } });
+    await userEvent.click(await screen.findByRole("button", { name: "Edit event" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "Hosted" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save Event" }));
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), { eventType: "hosted", maxParticipants: 50 }),
+    );
+  });
+
+  it("shows settings inherited from the template, and restoring defaults removes the event's overrides", async () => {
+    const updateSettings = vi.fn(async (current: Event) => current);
+    setup(
+      { creatorId: "u1", eventSettings: { chat: false } },
+      {
+        ...host,
+        events: { updateSettings },
+        api: { templates: { list: async () => [template({ eventSettings: { chat: true, alwaysRecord: true } })] } },
+      },
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Event Settings" }));
+    const drawer = await screen.findByRole("presentation");
+    expect(within(drawer).getByRole("switch", { name: "Recording" })).toBeChecked();
+    expect(within(drawer).getByRole("switch", { name: "Chat" })).not.toBeChecked();
+    expect(within(drawer).getByRole("switch", { name: "Preview Agenda" })).not.toBeChecked();
+    expect(within(drawer).getAllByTestId("CircleIcon")).toHaveLength(1);
+    await userEvent.click(within(drawer).getByRole("button", { name: "Restore Default Settings" }));
+    expect(within(drawer).getByRole("switch", { name: "Chat" })).toBeChecked();
+    expect(within(drawer).queryByTestId("CircleIcon")).not.toBeInTheDocument();
+    await userEvent.click(within(drawer).getByRole("button", { name: "Save Settings" }));
+    await waitFor(() => expect(updateSettings).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), { chat: null }));
+  });
+
+  it("counts a grace period edit as a change", async () => {
+    setup({ creatorId: "u1", eventSettings: { autoEndMeeting: true } }, host);
+    await userEvent.click(await screen.findByRole("button", { name: "Event Settings" }));
+    const grace = await screen.findByLabelText("Grace period in minutes");
+    await userEvent.clear(grace);
+    await userEvent.type(grace, "15");
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(await screen.findByText("Unsaved changes")).toBeInTheDocument();
+  });
+
   it("refreshes from the template after confirming, but not for an event with no template", async () => {
     const refreshFromTemplate = vi.fn(async () => {});
     const view = setup({ creatorId: "u1" }, { status: "moderator", events: { refreshFromTemplate } });
@@ -347,9 +420,23 @@ describe("pre- and post-event cards", () => {
   it("shows the host's message right after signing up", async () => {
     setup({ preEventCard: card }, { api: withPrePost(true) });
     await userEvent.click(await screen.findByRole("button", { name: "RSVP" }));
-    expect(await screen.findByText("Before you come")).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Before you come" })).toBeInTheDocument();
     expect(screen.getByText("Take this survey")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Survey" })).toBeInTheDocument();
+  });
+
+  it("still shows it when the community's switch had not loaded before signing up", async () => {
+    let answer: ((enabled: boolean) => void) | undefined;
+    const prePostEnabled = () => new Promise<boolean>((resolve) => (answer = resolve));
+    const { api } = setup(
+      { preEventCard: card },
+      { api: { communities: { getByDisplayId: async () => community(), prePostEnabled } } },
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "RSVP" }));
+    await waitFor(() => expect(api.events.join).toHaveBeenCalled());
+    expect(screen.queryByText("Before you come")).not.toBeInTheDocument();
+    answer!(true);
+    expect(await screen.findByText("Before you come")).toBeInTheDocument();
   });
 
   it("stays quiet when the community has the cards turned off", async () => {
@@ -465,6 +552,8 @@ describe("sign-up questions", () => {
     const dialog = await screen.findByRole("dialog");
     expect(api.events.join).not.toHaveBeenCalled();
     await userEvent.click(within(dialog).getByRole("button", { name: "Fine" }));
+    expect(within(dialog).getByRole("button", { name: "Fine" })).toHaveAttribute("aria-pressed", "true");
+    expect(within(dialog).getByRole("button", { name: "Great" })).toHaveAttribute("aria-pressed", "false");
     await userEvent.type(within(dialog).getByRole("textbox", { name: "Anything else?" }), "No");
     await userEvent.click(within(dialog).getByRole("button", { name: "Finish" }));
     await waitFor(() => expect(api.events.join).toHaveBeenCalled());
@@ -823,6 +912,17 @@ describe("breakouts", () => {
     );
     const [saved] = vi.mocked(saveSurveyQuestions).mock.calls[0]![1] as { options: { title: string }[] }[];
     expect(saved!.options.map((option) => option.title)).toEqual(["Yes", "No"]);
+  });
+
+  it("keeps a question open for another try when saving it fails", async () => {
+    const saveSurveyQuestions = vi.fn(async () => Promise.reject(new Error("offline")));
+    setup({ creatorId: "u1", breakout: smart }, { ...withFlag(true), events: { saveSurveyQuestions } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Agenda" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Add a question" }));
+    await userEvent.type(await screen.findByLabelText("Enter Question 1"), "Do you cook?");
+    await userEvent.click(screen.getByRole("button", { name: "Save question" }));
+    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Enter Question 1")).toBeEnabled();
   });
 
   it("will not save a question with no wording", async () => {
