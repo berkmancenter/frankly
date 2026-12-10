@@ -21,7 +21,10 @@ export function EventPageParticipantsList({
   onOpen,
 }: Props) {
   const { t } = useLingui();
-  const participants = useEventParticipants(event.id, event.eventType === "hosted", EVENT_REFRESH_MS).data;
+  // Only a hosted event is ever "live" by who is in the room, and only a hosted event lets
+  // everyone list its participants; hostless and livestream events keep a head count instead.
+  const hosted = event.eventType === "hosted";
+  const participants = useEventParticipants(hosted ? event.id : undefined, hosted, EVENT_REFRESH_MS).data;
   const row = (
     <ParticipantsRow
       event={event}

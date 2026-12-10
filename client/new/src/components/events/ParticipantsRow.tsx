@@ -2,8 +2,8 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import type { Event } from '@/api/types';
 import { Avatar } from '@/components/Avatar';
-import { useEventParticipants } from '@/queries/events';
-import { useCurrentUserId } from '@/queries/me';
+import { useEventParticipants, useMyParticipant } from '@/queries/events';
+import { useCurrentUser, useCurrentUserId } from '@/queries/me';
 import { colors } from "@/theme/tokens";
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -18,21 +18,25 @@ interface ParticipantsRowProps {
   maxAvatars?: number;
 }
 
+/** Hostless and livestream events keep a head count on the event and show stand-in faces. */
+const isEstimated = (event: ParticipantsRowProps['event']) => !!event.eventType && event.eventType !== 'hosted';
+
 /**
  * Overlapping avatar stack + count. The signed-in user and the event creator are drawn on top;
  * the text reads "You", "You + N", "+N", "N People" or the single participant's name.
  */
 export function ParticipantsRow({ event, presentOnly = false, iconSize = 30, maxAvatars = 6 }: ParticipantsRowProps) {
   const { t } = useLingui();
-  const participants = useEventParticipants(event.id).data;
+  const estimated = isEstimated(event);
+  // Only hosted events let everyone list the participants (Firestore denies it otherwise).
+  const participants = useEventParticipants(event.id, !estimated).data;
   const meId = useCurrentUserId();
+  if (estimated) return <EstimatedRow event={event} iconSize={iconSize} maxAvatars={maxAvatars} />;
+
   // Withdrawn and removed people are not part of the headcount.
   const data = participants?.filter(
     ({ participant }) => participant.status === 'active' && (!presentOnly || participant.isPresent),
   );
-  // Hostless and livestream events keep a head count on the event and show stand-in faces.
-  const estimated = !!event.eventType && event.eventType !== 'hosted';
-  if (estimated) return <EstimatedRow event={event} people={data ?? []} iconSize={iconSize} maxAvatars={maxAvatars} />;
   if (!data || data.length === 0) return null;
 
   const total = data.length;
@@ -69,25 +73,24 @@ export function ParticipantsRow({ event, presentOnly = false, iconSize = 30, max
   );
 }
 
+/**
+ * The head count comes from the event, and the only face a viewer can be sure of is their own:
+ * their registration is the one participant doc they may read, so it is looked up on its own.
+ */
 function EstimatedRow({
   event,
-  people,
   iconSize,
   maxAvatars,
 }: {
-  event: NonNullable<ParticipantsRowProps['event']>;
-  people: NonNullable<ReturnType<typeof useEventParticipants>['data']>;
+  event: ParticipantsRowProps['event'];
   iconSize: number;
   maxAvatars: number;
 }) {
-  const meId = useCurrentUserId();
+  const me = useCurrentUser();
+  const mine = useMyParticipant(event.id).data;
   const registered = event.registrationCount ?? 0;
   if (registered <= 0) return null;
-  // Me and the host are real faces; the rest of the row is filled with stand-ins.
-  const real = [
-    ...people.filter((p) => p.user.id === meId),
-    ...people.filter((p) => p.user.id === event.creatorId && p.user.id !== meId),
-  ];
+  const real = me && mine?.status === 'active' ? [me] : [];
   const standIns = Math.max(maxAvatars - real.length, 0);
   const overlap = Math.round(iconSize * 0.48);
   return (
@@ -99,8 +102,8 @@ function EstimatedRow({
           </Box>
         ))}
         {real.map((p) => (
-          <Box key={p.user.id} sx={{ ml: `-${overlap}px`, display: 'flex' }}>
-            <Avatar name={p.user.displayName} imageUrl={p.user.imageUrl} size={iconSize} />
+          <Box key={p.id} sx={{ ml: `-${overlap}px`, display: 'flex' }}>
+            <Avatar name={p.displayName} imageUrl={p.imageUrl} size={iconSize} />
           </Box>
         ))}
       </Box>

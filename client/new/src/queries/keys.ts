@@ -40,6 +40,8 @@ export const qk = {
   eventMessages: (eventId: string) => ['events', eventId, 'messages'] as const,
   calendarLinks: (eventId: string) => ['events', eventId, 'calendar-links'] as const,
   eventParticipants: (eventId: string) => ['events', eventId, 'participants'] as const,
+  /** Under `eventParticipants`, so an RSVP change refreshes both. */
+  myParticipant: (eventId: string) => ['events', eventId, 'participants', 'me'] as const,
 
   thread: (threadId: string) => ['threads', threadId] as const,
   threadComments: (threadId: string) => ['threads', threadId, 'comments'] as const,
