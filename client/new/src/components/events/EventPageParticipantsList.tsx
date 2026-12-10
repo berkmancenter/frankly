@@ -1,7 +1,7 @@
 import ButtonBase from "@mui/material/ButtonBase";
 import { useLingui } from "@lingui/react/macro";
 import type { Event } from "@/api/types";
-import { useEventParticipants } from "@/queries/events";
+import { EVENT_REFRESH_MS, useEventParticipants } from "@/queries/events";
 import { isMeetingLive } from "@/utils/events/participants";
 import { ParticipantsRow } from "./ParticipantsRow";
 
@@ -21,7 +21,7 @@ export function EventPageParticipantsList({
   onOpen,
 }: Props) {
   const { t } = useLingui();
-  const participants = useEventParticipants(event.id).data;
+  const participants = useEventParticipants(event.id, event.eventType === "hosted", EVENT_REFRESH_MS).data;
   const row = (
     <ParticipantsRow
       event={event}

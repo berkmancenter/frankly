@@ -151,7 +151,7 @@ function ContactInfo({ userId }: { userId: string }) {
   const me = useMe().data?.user.id;
   const allowed = !!me && (me === userId || (!!scope && isAdmin(scope.status)));
   const { data: email } = useUserEmail(userId, scope?.community.id, allowed);
-  if (!email) return null;
+  if (!allowed || !email) return null;
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: "8px", wordBreak: "break-all" }}>
       <EmailIcon aria-hidden fontSize="small" />
