@@ -5,7 +5,7 @@ export function firstAndLastInitial(
   fullName: string | null | undefined,
 ): string | null {
   if (!fullName) return null;
-  const parts = fullName.split(" ");
+  const parts = fullName.trim().split(/\s+/);
   const lastInitial = parts[parts.length - 1]?.[0];
   if (parts.length === 1 || !lastInitial) return parts[0] ?? null;
   return `${parts[0]} ${lastInitial}`;
