@@ -12,9 +12,18 @@ export const isDev = process.env.NODE_ENV === "development";
 // Developer switches in the event settings: always outside production builds, and on a deployed
 // test environment when `VITE_ENABLE_DEV_EVENT_SETTINGS=true`.
 export const enableDevEventSettings = (): boolean =>
-  import.meta.env.DEV ||
+  import.meta.env.NODE_ENV !== "production" ||
   import.meta.env.VITE_ENABLE_DEV_EVENT_SETTINGS === "true";
 
-/** Developer-only features when the app is served from `localhost`. */
+// The same for the developer switches in the community's admin settings.
+export const enableDevAdminSettings = (): boolean =>
+  import.meta.env.NODE_ENV !== "production" ||
+  import.meta.env.VITE_ENABLE_DEV_ADMIN_SETTINGS === "true";
+
+// External integrations are opt-in, including in development.
+export const enableExternalIntegrations = (): boolean =>
+  import.meta.env.VITE_ENABLE_EXTERNAL_INTEGRATIONS === "true";
+
+// Developer-only features when the app is served from `localhost`.
 export const isLocalhost = (): boolean =>
   window.location.hostname === "localhost";

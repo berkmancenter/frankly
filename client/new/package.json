@@ -11,6 +11,7 @@
     "build": "tsc -b && vite build",
     "build:hosting": "chmod +x build.sh && ./build.sh",
     "build:proxied": "tsc -b && PROXIED=1 vite build",
+    "build:proxied:hosting": "tsc -b && PROXIED=1 vite build --mode production",
     "coverage": "vitest run --coverage",
     "dev": "vite",
     "dev:proxied": "PROXIED=1 vite",
