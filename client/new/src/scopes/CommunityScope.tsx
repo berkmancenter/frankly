@@ -7,7 +7,7 @@ import {
   type CommunityPermissions,
 } from "@/utils/permissions";
 import { useCommunity } from "@/queries/communities";
-import { useMembership } from "@/queries/me";
+import { useMembershipQuery } from "@/queries/me";
 import { useTemplates } from "@/queries/templates";
 
 export interface CommunityScopeValue {
@@ -37,7 +37,8 @@ export function CommunityScope({
   const { t } = useLingui();
   const communityQuery = useCommunity(displayId);
   const community = communityQuery.data;
-  const membership = useMembership(community?.id);
+  const membershipQuery = useMembershipQuery(community?.id);
+  const membership = membershipQuery.data;
   const templatesQuery = useTemplates(community?.id);
 
   const templates = useMemo(
@@ -63,7 +64,9 @@ export function CommunityScope({
     [community, status, templates],
   );
 
-  if (communityQuery.isPending) return <LoadingState height="60vh" />;
+  if (communityQuery.isPending || (community && membershipQuery.isPending)) {
+    return <LoadingState height="60vh" />;
+  }
   // Not `isError ||`: a failed background refetch keeps the cached community, and unmounting
   // the page for it would discard open dialogs and unsaved input.
   if (!value) {
