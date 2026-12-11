@@ -71,7 +71,7 @@ export function ResourceDialog({ resource, onClose }: { resource?: CommunityReso
   };
 
   return (
-    <AppDialog open onClose={onClose} fullscreenOnMobile maxWidth={600}>
+    <AppDialog open onClose={onClose} fullscreenOnMobile maxWidth={600} ariaLabel={resource ? t`Edit resource` : t`Add a resource`}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '50px', pt: '10px' }}>
         <Box>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -88,6 +88,7 @@ export function ResourceDialog({ resource, onClose }: { resource?: CommunityReso
               <IconButton
                 aria-label={t`Load link`}
                 onClick={load}
+                disabled={loading}
                 sx={{ width: 50, height: 50, bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.main', opacity: 0.9 } }}
               >
                 <CheckIcon />
