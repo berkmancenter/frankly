@@ -24,18 +24,22 @@ import {
   filterDisplayId,
 } from "@/utils/displayId";
 
-/** Like Flutter, starting a community is for app owners, and for anyone when running on localhost. */
+/** Creating a community is for app owners, and for anyone when running on localhost. */
 export function useCanCreateCommunity(): boolean {
   const user = useCurrentUser();
   return !!user?.isAppOwner || isLocalhost();
 }
 
 /**
- * Port of `DialogFlow().show()` behind `guardSignedIn`. The opener owns the dialog: render `dialog`
+ * Behind `guardSignedIn`. The opener owns the dialog: render `dialog`
  * somewhere and call `open()`; `onDone` runs when the dialog closes, however it closed.
  */
-export function useCreateCommunityDialog(onDone?: () => void): {
+export function useCreateCommunityDialog(
+  communityId: string,
+  onDone?: () => void,
+): {
   open: () => void;
+
   dialog: ReactElement | null;
 } {
   const { guard, dialog: signInDialog } = useGuardSignedIn();
@@ -51,7 +55,9 @@ export function useCreateCommunityDialog(onDone?: () => void): {
     dialog: (
       <>
         {signInDialog}
-        {isOpen && <CreateCommunityDialog onClose={close} />}
+        {isOpen && (
+          <CreateCommunityDialog communityId={communityId} onClose={close} />
+        )}
       </>
     ),
   };
@@ -62,15 +68,17 @@ export function useCreateCommunityDialog(onDone?: () => void): {
  * for someone who may not create communities (see `useCanCreateCommunity`).
  */
 export function CreateCommunityButton({
+  communityId,
   showLabel = true,
   onDone,
 }: {
+  communityId: string;
   showLabel?: boolean;
   onDone?: () => void;
 }) {
   const { t } = useLingui();
   const allowed = useCanCreateCommunity();
-  const { open, dialog } = useCreateCommunityDialog(onDone);
+  const { open, dialog } = useCreateCommunityDialog(communityId, onDone);
   if (!allowed) return null;
   const label = t({ id: "startCommunity", message: "Start a community" });
   return (
@@ -100,9 +108,15 @@ export function CreateCommunityButton({
  * Create a community dialog flow. Step one names the community (and its URL), step two
  * congratulates and opens it. The community is created when the first step is submitted.
  */
-export function CreateCommunityDialog({ onClose }: { onClose: () => void }) {
+export function CreateCommunityDialog({
+  communityId,
+  onClose,
+}: {
+  communityId: string;
+  onClose: () => void;
+}) {
   const { t } = useLingui();
-  const create = useCreateCommunity();
+  const create = useCreateCommunity(communityId);
   const [created, setCreated] = useState<{
     name: string;
     displayId: string;
