@@ -21,6 +21,15 @@ export function useThreadComments(communityId: string, threadId: string) {
   });
 }
 
+/** The newest surviving comment of a thread, for the post list's previews. */
+export function useLatestComment(communityId: string, threadId: string) {
+  const api = useApi();
+  return useQuery({
+    queryKey: qk.threadLatestComment(threadId),
+    queryFn: () => api.threads.latestComment(communityId, threadId),
+  });
+}
+
 export function useCreateThread(communityId: string) {
   const api = useApi();
   const qc = useQueryClient();
