@@ -92,7 +92,12 @@ describe("createFirebaseAuthService", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     Object.values(fb).forEach((mock) => mock.mockReset());
     fb.onAuthStateChanged.mockImplementation((_auth: Auth, callback: (user: User | null) => void) => {
-      emitAuthState = callback;
+      // Real Firebase updates `auth.currentUser` before notifying listeners; match that here
+      // so the service's `auth.currentUser` staleness guard sees the user it just got.
+      emitAuthState = (user) => {
+        (auth as { currentUser: User | null }).currentUser = user;
+        callback(user);
+      };
       return () => {};
     });
     fb.getRedirectResult.mockResolvedValue(null);
