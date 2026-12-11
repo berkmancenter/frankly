@@ -294,6 +294,10 @@ function ContactSection({ community }: { community: Community }) {
         {donationsEnabled && (
           <ThickOutlineButton
             text={t({ id: "communityHome.donate", message: "Donate" })}
+            onPress={() => {
+              // Implement donation logic here
+              // (DonateWidget)
+            }}
           />
         )}
       </Box>
@@ -318,7 +322,9 @@ function EventsBlock({
 }) {
   const { t } = useLingui();
   const { community, permissions } = useCommunityScope();
-  const all = useAllEvents(community.id);
+  const empty = !loading && !error && (!events || events.length === 0);
+  // The full history is only consulted to fill empty state: has this community ever had an event?
+  const all = useAllEvents(community.id, empty && permissions.canEditCommunity);
   if (loading) return <LoadingState height={200} />;
   if (error)
     return <ErrorState message={t`There was an error loading events.`} />;
