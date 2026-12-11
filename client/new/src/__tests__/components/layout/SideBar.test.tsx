@@ -47,7 +47,16 @@ function apiFor(
           ),
         }),
     },
-    communities: { listMine: async () => memberships.map(([c]) => c) },
+    communities: {
+      listMine: async () => memberships.map(([c]) => c),
+      getMembership: async (communityId: string) => {
+        const found = memberships.find(([c]) => c.id === communityId);
+        return membership({
+          communityId,
+          status: found ? found[1] : "nonmember",
+        });
+      },
+    },
     resources: { list: async () => [] },
   };
 }
@@ -185,7 +194,7 @@ describe("SideBar", () => {
         api: {
           ...apiFor([[lab, "member"]]),
           communities: {
-            listMine: async () => [lab],
+            ...apiFor([[lab, "member"]]).communities,
             unfollow: async () => {},
           },
         },
@@ -209,7 +218,7 @@ describe("SideBar", () => {
         api: {
           ...apiFor([[lab, "member"]]),
           communities: {
-            listMine: async () => [lab],
+            ...apiFor([[lab, "member"]]).communities,
             unfollow: async () => {},
           },
         },
@@ -255,8 +264,8 @@ describe("SideBar", () => {
           ...apiFor(both),
           // `api` replaces whole namespaces, so the scope's own lookup is restated here.
           communities: {
+            ...apiFor(both).communities,
             getByDisplayId: async () => book,
-            listMine: async () => both.map(([c]) => c),
           },
         },
       });

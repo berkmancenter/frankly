@@ -64,6 +64,7 @@ function renderLayout({
         return c;
       },
       listMine: async () => [c],
+      getMembership: async () => membership({ communityId: c.id, status }),
     },
     templates: { list: async () => (hasTemplates ? [template({ communityId: c.id })] : []) },
     resources: { list: async () => [] },
