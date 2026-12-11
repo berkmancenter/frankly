@@ -8,7 +8,7 @@ import {
   type HttpsCallableOptions,
 } from "firebase/functions";
 import { getAuth, type Auth } from "firebase/auth";
-import { isDev } from "@/utils/dev";
+import { isDev } from "@/utils/appInfo";
 
 export interface CloudFunctionsOptions {
   region?: string;
