@@ -60,7 +60,7 @@ jobs:
         with:
           coverage-summary-path: client/new/coverage/coverage-summary.json
           badges-icon: vitest
-          commit-message: "build: update coverage badges"
+          no-commit: true
 
       #TODO: Parse Vite test results
 
