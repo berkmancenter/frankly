@@ -71,9 +71,12 @@ export function TemplatePage() {
   /* eslint-disable lingui/no-unlocalized-strings */
   const [tab, setTab] = useState<TabId>("about");
   const [eventType, setEventType] = useState<EventType>("hosted");
+  const [eventsShown, setEventsShown] = useState(EVENTS_SHOWN);
 
   if (template.isPending) return <LoadingState height={400} />;
-  if (template.isError) {
+  // Not `isError`: a failed background refetch keeps the cached template, and switching to the
+  // error page would discard the agenda/CTA editors' open state and the create-event dialog.
+  if (!template.data) {
     return (
       <ErrorState
         height={400}
@@ -91,14 +94,17 @@ export function TemplatePage() {
     (!!data.creatorId && data.creatorId === meId) || isMod(status);
   const showCtas = admin && prePostEnabled;
   const current: TabId = tab === "ctas" && !showCtas ? "about" : tab;
+  // The prerequisite exemption is narrower than edit access: a template's creator can edit it
+  // without having attended the prerequisite, same as the Flutter `NewEventCard`.
   const unmetPrerequisite =
-    !!data.prerequisiteTemplateId && attended.data !== true && !canEdit;
+    !!data.prerequisiteTemplateId && attended.data !== true && !isMod(status);
   const upcoming = events.data ?? [];
   const others = templates
     .filter((candidate) => candidate.id !== data.id)
     .slice(0, MORE_TEMPLATES);
   const communityName = community.name;
-  // Hostless events can be turned off per community; the others are always offered.
+  // Hostless events can be turned off per community. Livestream is offered only to admins:
+  // `CreateLiveStream` rejects anyone else.
   const hostingTypes: { type: EventType; label: string }[] = [
     { type: "hosted", label: t({ id: "hosted", message: "Hosted" }) },
     ...(community.settings.enableHostless
@@ -109,10 +115,14 @@ export function TemplatePage() {
           },
         ]
       : []),
-    {
-      type: "livestream",
-      label: t({ id: "livestream", message: "Livestream" }),
-    },
+    ...(admin
+      ? [
+          {
+            type: "livestream" as const,
+            label: t({ id: "livestream", message: "Livestream" }),
+          },
+        ]
+      : []),
   ];
 
   const newEventCard = permissions.canCreateEvent && (
@@ -373,7 +383,16 @@ export function TemplatePage() {
                   pt: "30px",
                 }}
               >
-                {upcoming.length === 0 ? (
+                {events.isPending ? (
+                  <LoadingState height={200} />
+                ) : events.isError && upcoming.length === 0 ? (
+                  <Typography>
+                    {t({
+                      id: "somethingWentWrongLoadingEvents",
+                      message: "Something went wrong loading events.",
+                    })}
+                  </Typography>
+                ) : upcoming.length === 0 ? (
                   <>
                     <Typography component="h3" sx={{ fontSize: fontSizes.lg }}>
                       {t({ id: "noEvents", message: "No events" })}
@@ -387,9 +406,31 @@ export function TemplatePage() {
                     </Typography>
                   </>
                 ) : (
-                  upcoming
-                    .slice(0, EVENTS_SHOWN)
-                    .map((event) => <EventCard key={event.id} event={event} />)
+                  <>
+                    {upcoming
+                      .slice(0, eventsShown)
+                      .map((event) => (
+                        <EventCard key={event.id} event={event} />
+                      ))}
+                    {eventsShown < upcoming.length && (
+                      <Box
+                        sx={{
+                          py: "10px",
+                          display: "flex",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <ActionButton
+                          onPress={() => setEventsShown((n) => n + EVENTS_SHOWN)}
+                        >
+                          {t({
+                            id: "viewMoreEvents",
+                            message: "View more events",
+                          })}
+                        </ActionButton>
+                      </Box>
+                    )}
+                  </>
                 )}
               </Box>
             )}

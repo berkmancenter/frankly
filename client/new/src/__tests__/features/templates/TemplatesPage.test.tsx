@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Template, TemplateTag } from "@/api/types";
 import { template } from "@/__tests__/support/fixtures";
 import { renderInCommunity } from "@/__tests__/support/renderWithProviders";
+import { qk } from "@/queries/keys";
 import { TemplatesPage } from "@/features/templates/TemplatesPage";
 
 const checkIn = template({ id: "t1", title: "Check-in", category: "Social" });
@@ -91,5 +92,21 @@ describe("TemplatesPage", () => {
       api: { templates: { list: async () => { throw new Error("offline"); } } },
     });
     expect(await screen.findByRole("alert")).toHaveTextContent("There was an error loading event templates.");
+  });
+
+  it("keeps showing templates when a background refetch fails", async () => {
+    const list = vi.fn(async () => [checkIn]);
+    const { queryClient } = renderInCommunity(<TemplatesPage />, { api: { templates: { list } } });
+    expect(await screen.findByRole("link", { name: "Check-in" })).toBeInTheDocument();
+    const callsBeforeRefetch = list.mock.calls.length;
+
+    list.mockRejectedValue(new Error("offline"));
+    // `CommunityScope` also reads this query, so it may have already fetched once more on its
+    // own; what matters is that invalidating triggers at least one further (failing) fetch.
+    await act(() => queryClient.invalidateQueries({ queryKey: qk.templates("c1") }));
+    expect(list.mock.calls.length).toBeGreaterThan(callsBeforeRefetch);
+
+    expect(screen.getByRole("link", { name: "Check-in" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
