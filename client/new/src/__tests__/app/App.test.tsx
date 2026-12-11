@@ -35,7 +35,11 @@ const signedIn = {
         memberships: [membership({ communityId: "c1", status: "member" })],
       }),
   },
-  communities: { getByDisplayId: async () => lab, listMine: async () => [lab] },
+  communities: {
+    getByDisplayId: async () => lab,
+    listMine: async () => [lab],
+    getMembership: async () => membership({ communityId: "c1", status: "member" }),
+  },
   templates: { list: async () => [] },
   events: {
     listUpcoming: async () => [event({ title: "Weekly chat" })],
