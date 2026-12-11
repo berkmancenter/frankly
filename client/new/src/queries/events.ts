@@ -13,11 +13,12 @@ export function useUpcomingEvents(communityId: string | undefined) {
   });
 }
 
-export function useAllEvents(communityId: string) {
+export function useAllEvents(communityId: string, enabled = true) {
   const api = useApi();
   return useQuery({
     queryKey: qk.allEvents(communityId),
     queryFn: () => api.events.listAll(communityId),
+    enabled,
   });
 }
 
