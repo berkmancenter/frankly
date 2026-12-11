@@ -45,12 +45,19 @@ function useInvalidateMembership(communityId: string) {
     ]);
 }
 
-export function useCreateCommunity(communityId: string) {
+export function useCreateCommunity() {
   const api = useApi();
-  const invalidate = useInvalidateMembership(communityId);
+  const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: NewCommunityInput) => api.communities.create(input),
-    onSuccess: invalidate,
+    // The community has no id until the server assigns one, so the caller cannot pass it in.
+    // The creator becomes its owner, which changes `me` and the "my communities" list.
+    onSuccess: ({ communityId }) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: qk.me() }),
+        qc.invalidateQueries({ queryKey: qk.myCommunities() }),
+        qc.invalidateQueries({ queryKey: qk.membership(communityId) }),
+      ]),
   });
 }
 
