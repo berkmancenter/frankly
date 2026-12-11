@@ -61,7 +61,7 @@ function MyCommunities() {
       </Typography>
       {communities.isPending ? (
         <LoadingState height="40vh" />
-      ) : communities.isError ? (
+      ) : communities.isLoadingError ? (
         <ErrorState
           message={t({
             id: "errorLoadingCommunitiesMessage",
