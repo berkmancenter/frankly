@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router";
 import { me } from "@/__tests__/support/fixtures";
+import { qk } from "@/queries/keys";
 import { anonymousSession, authUser, createFakeAuth } from "@/__tests__/support/fakeAuth";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { RootLayout } from "@/app/layouts/RootLayout";
@@ -40,6 +41,19 @@ describe("RootLayout", () => {
     renderWithProviders(page, { api: { me: { get: async () => me() } } });
     expect(await screen.findByText("Child page")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+  });
+
+  it("keeps showing the page when a background refetch of the user fails", async () => {
+    const get = vi.fn(async () => me());
+    const { queryClient } = renderWithProviders(page, { api: { me: { get } } });
+    expect(await screen.findByText("Child page")).toBeInTheDocument();
+
+    get.mockRejectedValue(new Error("offline"));
+    await act(() => queryClient.invalidateQueries({ queryKey: qk.me() }));
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+
+    expect(screen.getByText("Child page")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not load your session\./)).not.toBeInTheDocument();
   });
 
   it("explains that the session could not be loaded, instead of rendering the page", async () => {

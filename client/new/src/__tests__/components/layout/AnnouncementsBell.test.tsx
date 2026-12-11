@@ -79,6 +79,19 @@ describe("AnnouncementsBell", () => {
     expect(await screen.findByText("Announcement deleted")).toBeInTheDocument();
   });
 
+  it("shows an error and keeps the announcement when deleting fails", async () => {
+    const user = userEvent.setup();
+    const remove = vi.fn(async () => {
+      throw new Error("nope");
+    });
+    renderBell([announcement({ id: "a1", title: "Potluck" })], { status: "admin", extra: { remove } });
+    await openBell(user);
+    await user.click(await screen.findByRole("button", { name: "Delete announcement" }));
+    await user.click(await screen.findByRole("button", { name: "Yes" }));
+    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(screen.getByText("Potluck")).toBeInTheDocument();
+  });
+
   it("does not delete when the admin answers No", async () => {
     const user = userEvent.setup();
     const remove = vi.fn(async () => {});

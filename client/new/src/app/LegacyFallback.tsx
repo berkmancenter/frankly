@@ -9,16 +9,38 @@ const LOOP_WINDOW_MS = 5000;
 
 /**
  * Whether to hand `target` to the legacy (Flutter) app. Refuses when we already handed this exact
- * URL off a moment ago: that means the edge routed it back here (rules out of sync, or no Flutter
- * behind this server), and reloading again would loop forever.
+ * URL off a moment ago and this document was loaded at it: that means the edge routed it back
+ * here (rules out of sync, or no Flutter behind this server), and reloading again would loop
+ * forever. A document loaded elsewhere got here by navigating inside the app, so the earlier
+ * hand-off succeeded and this is a legitimate repeat visit; `loadedAt` is null where unknown.
  */
-export function shouldHandOff(target: string, previous: string | null, now: number): boolean {
+export function shouldHandOff(
+  target: string,
+  previous: string | null,
+  now: number,
+  loadedAt: string | null,
+): boolean {
   if (!previous) return true;
+  if (loadedAt !== null && loadedAt !== target) return true;
   try {
     const { target: t, at } = JSON.parse(previous) as { target: string; at: number };
     return !(t === target && now - at < LOOP_WINDOW_MS);
   } catch {
     return true;
+  }
+}
+
+/** The URL this document was loaded at, as opposed to one React Router has navigated to since. */
+function loadedUrl(): string | null {
+  try {
+    // A performance entry type, not UI text.
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    const entry = performance.getEntriesByType('navigation')[0];
+    if (!entry) return null;
+    const { pathname, search, hash } = new URL(entry.name);
+    return `${pathname}${search}${hash}`;
+  } catch {
+    return null;
   }
 }
 
@@ -46,7 +68,10 @@ function write(target: string) {
 export function LegacyFallback() {
   const { pathname, search, hash } = useLocation();
   const target = `${pathname}${search}${hash}`;
-  const handOff = useMemo(() => shouldHandOff(target, read(), Date.now()), [target]);
+  const handOff = useMemo(
+    () => shouldHandOff(target, read(), Date.now(), loadedUrl()),
+    [target],
+  );
 
   useEffect(() => {
     if (!handOff) return;

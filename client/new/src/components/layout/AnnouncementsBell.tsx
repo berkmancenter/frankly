@@ -110,8 +110,14 @@ export function AnnouncementsBell() {
                             confirmText: t`Yes`,
                           })
                         ) {
-                          await remove.mutateAsync(a.id);
-                          toast.show(t`Announcement deleted`);
+                          try {
+                            await remove.mutateAsync(a.id);
+                            toast.show(t`Announcement deleted`);
+                          } catch {
+                            toast.error(
+                              t`Something went wrong. Please try again.`,
+                            );
+                          }
                         }
                       }}
                     >

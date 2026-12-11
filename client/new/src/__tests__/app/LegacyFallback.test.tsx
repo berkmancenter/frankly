@@ -59,6 +59,25 @@ describe("LegacyFallback", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("hands off again when this page was loaded somewhere else, so the last hand-off worked", () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ target: "/settings", at: Date.now() }));
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+      { name: `${window.location.origin}/home` } as PerformanceEntry,
+    ]);
+    renderWithProviders(<LegacyFallback />, { route: "/settings" });
+    expect(replace).toHaveBeenCalledWith("/settings");
+  });
+
+  it("still refuses when this page was loaded at the URL it just handed off", () => {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ target: "/settings", at: Date.now() }));
+    vi.spyOn(performance, "getEntriesByType").mockReturnValue([
+      { name: `${window.location.origin}/settings` } as PerformanceEntry,
+    ]);
+    renderWithProviders(<LegacyFallback />, { route: "/settings" });
+    expect(screen.getByText("This URL was not found")).toBeInTheDocument();
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("hands off again when the previous hand-off was a different URL or long ago", () => {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ target: "/newspace", at: Date.now() }));
     const first = renderWithProviders(<LegacyFallback />, { route: "/settings" });
