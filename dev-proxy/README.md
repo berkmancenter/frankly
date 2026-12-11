@@ -35,7 +35,9 @@ apps' files apart.
 2. **Proxy + Flutter + React**, from the repo root:
 
    ```bash
-   npm i
+   npm ci
+   npm --prefix dev-proxy ci
+   npm --prefix client/new ci
    npm run dev:proxy
    ```
 
