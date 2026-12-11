@@ -77,7 +77,7 @@ function SidebarCommunityItem({
   const navigate = useNavigate();
   const membership = useMembership(community.id);
   const resources = useResources(community.id);
-  const unfollow = useUnfollowCommunity();
+  const unfollow = useUnfollowCommunity(community.id);
   const { confirm, dialog } = useConfirm();
   const status: MembershipStatus = membership?.status ?? "nonmember";
   const permissions = computeCommunityPermissions(community, status, true);
@@ -179,7 +179,7 @@ function SidebarCommunityItem({
                       }),
                     })
                   ) {
-                    await unfollow.mutateAsync(community.id);
+                    await unfollow.mutateAsync();
                   }
                 }}
               />

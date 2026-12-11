@@ -24,7 +24,10 @@ describe("HomeBottomNavBar", () => {
 
 describe("CommunityBottomNavBar", () => {
   it("has a labeled navigation landmark with my events and the profile menu", async () => {
-    renderInCommunity(<CommunityBottomNavBar showCreateEventButton={false} />, { mobile: true });
+    renderInCommunity(<CommunityBottomNavBar showCreateEventButton={false} />, {
+      mobile: true,
+      api: signedIn,
+    });
     const nav = await screen.findByRole("navigation", { name: "Bottom navigation" });
     expect(within(nav).getByRole("button", { name: "My events" })).toBeInTheDocument();
     expect(await within(nav).findByRole("button", { name: "Profile Button" })).toBeInTheDocument();
