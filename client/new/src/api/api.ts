@@ -199,6 +199,11 @@ export interface Api {
       communityId: string,
       threadId: string,
     ): Promise<DiscussionThreadComment[]>;
+    /** The newest comment that has not been deleted, for a post's preview; null when there is none. */
+    latestComment(
+      communityId: string,
+      threadId: string,
+    ): Promise<DiscussionThreadComment | null>;
     addComment(
       communityId: string,
       threadId: string,

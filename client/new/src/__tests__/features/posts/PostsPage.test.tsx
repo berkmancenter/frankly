@@ -5,7 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageUploadProvider } from "@/utils/imageUpload";
 import type { Vote } from "@/api/api";
 import type { DiscussionThread } from "@/api/types";
-import { comment, thread, user as userFixture } from "@/__tests__/support/fixtures";
+import { comment, me, thread, user as userFixture } from "@/__tests__/support/fixtures";
+import { anonymousSession } from "@/__tests__/support/fakeAuth";
 import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
 import { PostsPage } from "@/features/posts/PostsPage";
 
@@ -34,7 +35,8 @@ const posts = () => [
 ];
 
 const defaultApi = (list: DiscussionThread[] = posts()) => ({
-  threads: { list: async () => list, listComments: async () => [] },
+  me: { get: async () => me({ user: userFixture({ id: ME, displayName: "Ada Lovelace" }) }) },
+  threads: { list: async () => list, latestComment: async () => null },
   users: {
     get: async (id: string) =>
       userFixture({ id, displayName: { u1: "Ada Lovelace", u2: "Grace Hopper", u3: "Alan Turing" }[id] ?? id }),
@@ -46,8 +48,8 @@ function votingServer() {
   let list = posts();
   return {
     list: async () => list,
-    listComments: async () => [],
-    vote: async (threadId: string, vote: Vote) => {
+    latestComment: async () => null,
+    vote: async (_communityId: string, threadId: string, vote: Vote) => {
       list = list.map((t) =>
         t.id !== threadId
           ? t
@@ -154,7 +156,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            listComments: async () => [],
+            latestComment: async () => null,
             create: async (_communityId: string, input: { content: string }) => {
               const created = thread({ id: "th3", creatorId: ME, content: input.content });
               list = [created, ...list];
@@ -182,7 +184,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            listComments: async () => [],
+            latestComment: async () => null,
             create: async (_communityId: string, input: { content: string }) => {
               const created = thread({ id: "th1", creatorId: ME, content: input.content });
               list = [created];
@@ -225,11 +227,31 @@ describe("PostsPage", () => {
     });
   });
 
+  describe("for a visitor without an account", () => {
+    it("asks them to sign in instead of opening the composer", async () => {
+      const user = userEvent.setup();
+      setup({ auth: anonymousSession() });
+      await screen.findByText("First post about parks");
+      await user.click(screen.getByRole("button", { name: "Create post" }));
+      expect(await screen.findByRole("heading", { name: "New to Frankly?" })).toBeInTheDocument();
+      expect(screen.queryByRole("textbox", { name: "Post text" })).not.toBeInTheDocument();
+    });
+
+    it("asks them to sign in instead of opening the comment dialog", async () => {
+      const user = userEvent.setup();
+      setup({ auth: anonymousSession() });
+      const first = await cardOf("First post about parks");
+      await user.click(first.getByRole("button", { name: /Reply/ }));
+      expect(await screen.findByRole("heading", { name: "New to Frankly?" })).toBeInTheDocument();
+      expect(screen.queryByRole("textbox", { name: "Comment" })).not.toBeInTheDocument();
+    });
+  });
+
   describe("commenting", () => {
     it("opens the comment dialog for the post whose Reply box was pressed", async () => {
       const user = userEvent.setup();
       const { api } = setup({
-        api: { threads: { list: async () => posts(), listComments: async () => [], addComment: async () => comment() } },
+        api: { threads: { list: async () => posts(), latestComment: async () => null, addComment: async () => comment() } },
       });
       const second = await cardOf("Second post about buses");
       await user.click(second.getByRole("button", { name: /Reply/ }));
@@ -237,7 +259,7 @@ describe("PostsPage", () => {
       await user.click(screen.getByRole("button", { name: "Add comment" }));
 
       await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-      expect(api.threads.addComment).toHaveBeenCalledWith("th2", { comment: "Buses are late", replyToCommentId: undefined });
+      expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th2", { comment: "Buses are late", replyToCommentId: undefined });
     });
 
     it("closes the dialog and refreshes the post's comments and count after commenting", async () => {
@@ -248,8 +270,9 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            listComments: async (threadId: string) => (threadId === "th1" ? comments : []),
-            addComment: async (_threadId: string, input: { comment: string }) => {
+            latestComment: async (_communityId: string, threadId: string) =>
+              threadId === "th1" ? (comments[0] ?? null) : null,
+            addComment: async (_communityId: string, _threadId: string, input: { comment: string }) => {
               const added = comment({ id: "cm9", threadId: "th1", comment: input.comment });
               comments = [added];
               list = list.map((t) => (t.id === "th1" ? { ...t, commentCount: 1 } : t));
@@ -294,7 +317,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            listComments: async () => [],
+            latestComment: async () => null,
             vote: async () => {
               await gate;
               list = list.map((t) => (t.id === "th1" ? { ...t, likedBy: [ME, "u9"] } : t));
@@ -311,7 +334,7 @@ describe("PostsPage", () => {
       // Optimistic: one like (mine) is shown while the request is still pending.
       await waitFor(() => expect(first.getByText("1")).toBeInTheDocument());
       expect(first.getByRole("button", { name: "Like" })).toHaveAttribute("aria-pressed", "true");
-      expect(api.threads.vote).toHaveBeenCalledWith("th1", "like");
+      expect(api.threads.vote).toHaveBeenCalledWith("c1", "th1", "like");
 
       release();
       // Server truth (two likes) replaces the guess after the refetch.
@@ -327,7 +350,7 @@ describe("PostsPage", () => {
       expect(first.getByRole("button", { name: "Dislike" })).toHaveAttribute("aria-pressed", "true");
 
       await user.click(first.getByRole("button", { name: "Dislike" }));
-      expect(api.threads.vote).toHaveBeenLastCalledWith("th1", "neutral");
+      expect(api.threads.vote).toHaveBeenLastCalledWith("c1", "th1", "neutral");
       await waitFor(() => expect(first.getByText("0")).toBeInTheDocument());
     });
 
@@ -336,7 +359,7 @@ describe("PostsPage", () => {
       let fail!: () => void;
       const gate = new Promise<DiscussionThread>((_resolve, reject) => (fail = () => reject(new Error("offline"))));
       setup({
-        api: { threads: { list: async () => posts(), listComments: async () => [], vote: () => gate } },
+        api: { threads: { list: async () => posts(), latestComment: async () => null, vote: () => gate } },
       });
       const first = await cardOf("First post about parks");
       await waitFor(() => expect(first.getByText("0")).toBeInTheDocument());
@@ -357,7 +380,7 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => posts(),
-            listComments: async () => [],
+            latestComment: async () => null,
             setEmotion: async () => {
               await gate;
               return thread();
@@ -369,7 +392,7 @@ describe("PostsPage", () => {
       await user.click(first.getByRole("button", { name: "Add reaction" }));
       await user.click(screen.getByRole("button", { name: "Heart" }));
 
-      expect(api.threads.setEmotion).toHaveBeenCalledWith("th1", "heart");
+      expect(api.threads.setEmotion).toHaveBeenCalledWith("c1", "th1", "heart");
       // The strip of emoji + total appears before the server has answered.
       await waitFor(() => expect(first.getByText("1")).toBeInTheDocument());
       expect(first.getAllByRole("presentation").some((img) => img.getAttribute("src") === "/media/emoji-heart.png")).toBe(

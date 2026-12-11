@@ -6,6 +6,7 @@ import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { EmptyPageContent } from "@/components/EmptyPageContent";
 import { ScaffoldFab } from "@/components/layout/AppScaffold";
 import { ErrorState, LoadingState } from "@/components/States";
+import { useGuardSignedIn } from "@/features/auth/SignInDialog";
 import { useIsMobile } from "@/utils/useResponsive";
 import { useThreads } from "@/queries/threads";
 import { useCommunityScope } from "@/scopes/CommunityScope";
@@ -21,6 +22,11 @@ export function PostsPage() {
   const threads = useThreads(community.id);
   const [createOpen, setCreateOpen] = useState(false);
   const [replyTo, setReplyTo] = useState<DiscussionThread | null>(null);
+  // Posting and commenting are for people with an account, not an anonymous session.
+  const { guard, dialog: signInDialog } = useGuardSignedIn();
+  const startPost = () => void guard(() => setCreateOpen(true));
+  const reply = (thread: DiscussionThread) =>
+    void guard(() => setReplyTo(thread));
 
   const list = threads.data ?? [];
   return (
@@ -34,7 +40,7 @@ export function PostsPage() {
           <EmptyPageContent
             type="posts"
             showContainer={false}
-            onButtonPress={() => setCreateOpen(true)}
+            onButtonPress={startPost}
           />
         </Box>
       ) : isMobile ? (
@@ -47,20 +53,21 @@ export function PostsPage() {
           }}
         >
           {list.map((t) => (
-            <PostPreviewCard key={t.id} thread={t} onReply={setReplyTo} />
+            <PostPreviewCard key={t.id} thread={t} onReply={reply} />
           ))}
         </Box>
       ) : (
         <ConstrainedBody>
           <Box sx={{ py: "30px", columnCount: 2, columnGap: "40px" }}>
             {list.map((t) => (
-              <PostPreviewCard key={t.id} thread={t} onReply={setReplyTo} />
+              <PostPreviewCard key={t.id} thread={t} onReply={reply} />
             ))}
           </Box>
         </ConstrainedBody>
       )}
       <Box sx={{ height: 100 }} />
-      <ScaffoldFab text={t`Create post`} onClick={() => setCreateOpen(true)} />
+      <ScaffoldFab text={t`Create post`} onClick={startPost} />
+      {signInDialog}
       {createOpen && <CreatePostDialog onClose={() => setCreateOpen(false)} />}
       {replyTo && (
         <AddCommentDialog thread={replyTo} onClose={() => setReplyTo(null)} />
