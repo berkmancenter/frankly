@@ -64,16 +64,16 @@ describe('shouldHandOff', () => {
   const prev = (target: string, ago: number) => JSON.stringify({ target, at: now - ago });
 
   it('hands off the first time', () => {
-    expect(shouldHandOff('/settings', null, now)).toBe(true);
+    expect(shouldHandOff('/settings', null, now, null)).toBe(true);
   });
 
   it('refuses to hand the same URL off twice in a row (the edge sent it back)', () => {
-    expect(shouldHandOff('/settings', prev('/settings', 800), now)).toBe(false);
+    expect(shouldHandOff('/settings', prev('/settings', 800), now, null)).toBe(false);
   });
 
   it('hands off again for a different URL, an old attempt, or unreadable state', () => {
-    expect(shouldHandOff('/settings', prev('/newspace', 800), now)).toBe(true);
-    expect(shouldHandOff('/settings', prev('/settings', 60_000), now)).toBe(true);
-    expect(shouldHandOff('/settings', 'not json', now)).toBe(true);
+    expect(shouldHandOff('/settings', prev('/newspace', 800), now, null)).toBe(true);
+    expect(shouldHandOff('/settings', prev('/settings', 60_000), now, null)).toBe(true);
+    expect(shouldHandOff('/settings', 'not json', now, null)).toBe(true);
   });
 });

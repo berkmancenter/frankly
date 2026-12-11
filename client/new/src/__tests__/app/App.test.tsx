@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // Never touch Firebase or load the real message catalogs.
-vi.mock("@/api/firebaseBackend", () => ({
+vi.mock("@/api/firebase/backend", () => ({
   createFirebaseBackend: mocks.createFirebaseBackend,
 }));
 vi.mock("@/app/i18n", () => ({
