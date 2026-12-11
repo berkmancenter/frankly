@@ -7,6 +7,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   orderBy,
   query,
   runTransaction,
@@ -253,6 +254,25 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       return snapshots.docs.map((snapshot) =>
         mapComment(snapshot.id, threadId, snapshot.data()),
       );
+    },
+
+    async latestComment(communityId, threadId) {
+      await requireUser(client);
+      const threadRef = getThreadReference(client, communityId, threadId);
+      const snapshots = await getDocs(
+        query(
+          collection(
+            client.firestore,
+            threadRef.path,
+            "discussion-thread-comments",
+          ),
+          where("isDeleted", "==", false),
+          orderBy("createdAt", "desc"),
+          limit(1),
+        ),
+      );
+      const first = snapshots.docs[0];
+      return first ? mapComment(first.id, threadId, first.data()) : null;
     },
 
     async addComment(communityId, threadId, input) {

@@ -47,4 +47,6 @@ export const qk = {
 
   thread: (threadId: string) => ['threads', threadId] as const,
   threadComments: (threadId: string) => ['threads', threadId, 'comments'] as const,
+  /** Under `threadComments`, so a new comment refreshes the preview too. */
+  threadLatestComment: (threadId: string) => ['threads', threadId, 'comments', 'latest'] as const,
 };

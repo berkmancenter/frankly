@@ -4,7 +4,7 @@ import IconButton from "@mui/material/IconButton";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { DiscussionThread } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { useToast } from "@/components/Toast";
@@ -32,11 +32,13 @@ export function AddCommentDialog({
   const [text, setText] = useState("");
   const [touched, setTouched] = useState(false);
   const empty = isBlank(text);
+  const titleId = useId();
 
   return (
     <Dialog
       open
       onClose={onClose}
+      aria-labelledby={titleId}
       slotProps={{
         paper: {
           sx: {
@@ -59,6 +61,7 @@ export function AddCommentDialog({
       >
         <Typography
           component="h2"
+          id={titleId}
           sx={{ fontSize: isMobile ? fontSizes["3xl"] : fontSizes["2xl"] }}
         >
           <Trans>Add comment</Trans>

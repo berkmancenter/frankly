@@ -69,6 +69,8 @@ export function CreatePostDialog({
       fullScreen={isMobile}
       slotProps={{
         paper: {
+          // On the paper, which is the dialog itself; the root is only a backdrop.
+          "aria-label": editing ? t`Edit post` : t`Create post`,
           sx: {
             width: "100%",
             maxWidth: 640,

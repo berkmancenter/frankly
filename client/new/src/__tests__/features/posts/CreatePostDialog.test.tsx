@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageUploadProvider } from "@/utils/imageUpload";
-import { community, thread } from "@/__tests__/support/fixtures";
+import { community, me, thread, user as userFixture } from "@/__tests__/support/fixtures";
 import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
 import { CreatePostDialog } from "@/features/posts/CreatePostDialog";
 
@@ -48,6 +48,7 @@ function setup(
   const view = renderInCommunity(<CreatePostDialog onClose={onClose} {...props} />, {
     ...options,
     api: {
+      me: { get: async () => me({ user: userFixture({ id: "u1", displayName: "Ada Lovelace" }) }) },
       threads: { create: async () => thread({ id: "new" }), update: async () => thread() },
       ...options.api,
     } as CommunityRenderOptions["api"],
@@ -76,6 +77,17 @@ describe("CreatePostDialog (new post)", () => {
     expect(await postText()).toHaveValue("");
     expect(screen.getByPlaceholderText("Type something")).toBe(screen.getByRole("textbox", { name: "Post text" }));
     expect(submit()).toBeDisabled();
+  });
+
+  it("is named for screen readers, as a new post or an edit", async () => {
+    const { unmount } = setup();
+    await postText();
+    expect(screen.getByRole("dialog", { name: "Create post" })).toBeInTheDocument();
+    unmount();
+
+    setup({ thread: thread({ id: "th1", content: "Original text" }) });
+    await postText();
+    expect(screen.getByRole("dialog", { name: "Edit post" })).toBeInTheDocument();
   });
 
   it("shows the signed-in user's avatar", async () => {
@@ -384,7 +396,7 @@ describe("CreatePostDialog (editing a post)", () => {
 
     expect(await screen.findByText("Post has been updated")).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(api.threads.update).toHaveBeenCalledWith("th1", {
+    expect(api.threads.update).toHaveBeenCalledWith("c1", "th1", {
       content: "Edited text",
       imageUrl: "https://img.example/old.png",
     });
@@ -408,7 +420,7 @@ describe("CreatePostDialog (editing a post)", () => {
     await waitFor(() => expect(api.threads.update).toHaveBeenCalled());
     // The `imageUrl` key must be present (even if undefined): the API treats a missing key as
     // "leave unchanged" and a present one as "delete the field".
-    expect(vi.mocked(api.threads.update).mock.calls[0]![1]).toStrictEqual({
+    expect(vi.mocked(api.threads.update).mock.calls[0]![2]).toStrictEqual({
       content: "Original text",
       imageUrl: undefined,
     });
@@ -424,7 +436,7 @@ describe("CreatePostDialog (editing a post)", () => {
     await user.click(submit("Update"));
 
     await waitFor(() => expect(api.threads.update).toHaveBeenCalled());
-    expect(api.threads.update).toHaveBeenCalledWith("th1", { content: "Original text", imageUrl: UPLOADED_URL });
+    expect(api.threads.update).toHaveBeenCalledWith("c1", "th1", { content: "Original text", imageUrl: UPLOADED_URL });
   });
 
   it("shows an error toast and stays open when the update fails", async () => {

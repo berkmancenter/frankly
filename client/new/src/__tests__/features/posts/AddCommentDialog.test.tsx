@@ -25,6 +25,8 @@ describe("AddCommentDialog", () => {
   it("shows a titled dialog with an empty comment box", async () => {
     setup();
     expect(await screen.findByRole("heading", { name: "Add comment" })).toBeInTheDocument();
+    // The heading names the dialog itself for screen readers.
+    expect(screen.getByRole("dialog", { name: "Add comment" })).toBeInTheDocument();
     expect(await textbox()).toHaveValue("");
     expect(submitButton()).toBeEnabled();
   });
@@ -42,7 +44,7 @@ describe("AddCommentDialog", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.threads.addComment).toHaveBeenCalledTimes(1);
-    expect(api.threads.addComment).toHaveBeenCalledWith("th7", { comment: "Great idea!", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th7", { comment: "Great idea!", replyToCommentId: undefined });
   });
 
   it("keeps multi-line comments intact", async () => {
@@ -52,7 +54,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", {
       comment: "First line\nSecond line",
       replyToCommentId: undefined,
     });
@@ -65,7 +67,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", { comment: "I disagree", replyToCommentId: "cm42" });
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", { comment: "I disagree", replyToCommentId: "cm42" });
   });
 
   it("refuses an empty comment, explaining why, without calling the API", async () => {
@@ -170,6 +172,6 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", { comment: "From my phone", replyToCommentId: undefined });
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", { comment: "From my phone", replyToCommentId: undefined });
   });
 });
