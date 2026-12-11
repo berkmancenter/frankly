@@ -138,7 +138,9 @@ function SessionGate() {
 function SessionBoundary() {
   const me = useMe();
   if (me.isPending) return <LoadingState height="100dvh" />;
-  if (me.isError)
+  // Not `isError`: a failed background refetch keeps the cached user, and unmounting the whole
+  // page for it would discard open dialogs and unsaved input.
+  if (!me.data)
     return <BackendUnavailable failure={describeBackendFailure(me.error)} />;
   return <Outlet />;
 }

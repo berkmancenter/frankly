@@ -73,7 +73,9 @@ function SidebarCommunityItem({
   onNavigate: () => void;
 }) {
   const { t } = useLingui();
-  const [open, setOpen] = useState(openByDefault || !collapsible);
+  const [open, setOpen] = useState(openByDefault);
+  // The only community in the list cannot be collapsed, even if it was collapsed while it had company.
+  const expanded = open || !collapsible;
   const navigate = useNavigate();
   const membership = useMembership(community.id);
   const resources = useResources(community.id);
@@ -131,7 +133,7 @@ function SidebarCommunityItem({
           </IconButton>
         )}
       </Box>
-      <Collapse in={open} unmountOnExit>
+      <Collapse in={expanded} unmountOnExit>
         {permissions.canViewCommunityLinks ? (
           <Box sx={{ pt: "12px", display: "flex", flexDirection: "column" }}>
             <SidebarLink

@@ -190,8 +190,9 @@ export function NavBar({ onMenuClick }: { onMenuClick: () => void }) {
                 sx={{
                   display: "flex",
                   alignItems: "center",
-                  ml: "20px",
-                  gap: "20px",
+                  // Tight: with discussions on, an admin's row has six controls to fit in 375px.
+                  ml: "8px",
+                  gap: "4px",
                 }}
               >
                 {!canViewLinks ? (

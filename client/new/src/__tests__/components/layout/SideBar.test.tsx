@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,7 @@ import {
   renderWithProviders,
 } from "@/__tests__/support/renderWithProviders";
 import { SideBar } from "@/components/layout/SideBar";
+import { qk } from "@/queries/keys";
 import { isLocalhost } from "@/utils/appInfo";
 import { version } from "../../../../package.json";
 
@@ -254,6 +255,24 @@ describe("SideBar", () => {
       expect(
         screen.getByRole("button", { name: "Collapse" }),
       ).toBeInTheDocument();
+    });
+
+    it("opens a collapsed community once it is the only one left", async () => {
+      const api = apiFor(both);
+      const listMine = vi.fn(api.communities.listMine);
+      const { queryClient } = renderWithProviders(<SideBar onClose={() => {}} />, {
+        api: { ...api, communities: { ...api.communities, listMine } },
+        route: "/home",
+      });
+      await screen.findByText("Civic Lab");
+      expect(screen.getAllByRole("button", { name: "Expand" })).toHaveLength(2);
+
+      listMine.mockResolvedValue([lab]);
+      await act(() => queryClient.invalidateQueries({ queryKey: qk.myCommunities() }));
+      await waitFor(() => expect(screen.queryByText("Book Club")).not.toBeInTheDocument());
+
+      expect(await screen.findByRole("button", { name: "Events" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Expand" })).not.toBeInTheDocument();
     });
 
     it("puts the current community first and opens it", async () => {
