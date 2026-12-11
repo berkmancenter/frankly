@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useApi } from '@/api/ApiProvider';
 import type { Api } from '@/api/api';
-import type { Me, Membership, PublicUser } from '@/api/types';
+import type { Membership, PublicUser } from '@/api/types';
 import { qk } from './keys';
 
 export const meQuery = (api: Api) =>
@@ -32,12 +32,19 @@ export function useCurrentUserId(): string | undefined {
   return useMe().data?.user.id;
 }
 
-/** The current user's membership in a community (or `undefined` if they never interacted). */
+/**
+ * The current user's membership in a community, including a pending or denied join request.
+ * `undefined` only while it loads, or when no community id is given yet. A community that
+ * requires approval leaves no `memberships` doc until the request is resolved, so that status
+ * can't come from `useMe`'s bundled memberships (there is nothing there to find) — this reads
+ * the community directly instead.
+ */
 export function useMembership(communityId: string | undefined): Membership | undefined {
   const api = useApi();
   const { data } = useQuery({
-    ...meQuery(api),
-    select: (me: Me) => me.memberships.find((m) => m.communityId === communityId),
+    queryKey: qk.membership(communityId ?? ''),
+    queryFn: () => api.communities.getMembership(communityId!),
+    enabled: !!communityId,
   });
   return data;
 }

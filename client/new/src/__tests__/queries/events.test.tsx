@@ -8,6 +8,7 @@ import {
   useAllEvents,
   useCreateEvent,
   useEventParticipants,
+  useMyParticipant,
   useUpcomingEvents,
 } from "@/queries/events";
 import { qk } from "@/queries/keys";
@@ -86,6 +87,40 @@ describe("useEventParticipants", () => {
 
     rerender(true);
     await waitFor(() => expect(result.current.data).toEqual(participants));
+  });
+});
+
+describe("useMyParticipant", () => {
+  const mine = { userId: "u1", eventId: "e1", status: "active" as const, isPresent: false };
+
+  it("reads the signed-in user's own registration without listing everyone", async () => {
+    const getMyParticipant = vi.fn(async () => mine);
+    const listParticipants = vi.fn(async () => []);
+    const { result } = renderQueryHook(() => useMyParticipant("e1"), {
+      api: { events: { getMyParticipant, listParticipants } },
+    });
+    await waitFor(() => expect(result.current.data).toEqual(mine));
+    expect(getMyParticipant).toHaveBeenCalledWith("e1");
+    expect(listParticipants).not.toHaveBeenCalled();
+  });
+
+  it("does not fetch without an event id, or when disabled", () => {
+    const getMyParticipant = vi.fn(async () => mine);
+    const api = { events: { getMyParticipant } };
+    expect(renderQueryHook(() => useMyParticipant(undefined), { api }).result.current.fetchStatus).toBe("idle");
+    expect(renderQueryHook(() => useMyParticipant("e1", false), { api }).result.current.fetchStatus).toBe("idle");
+    expect(getMyParticipant).not.toHaveBeenCalled();
+  });
+
+  it("is refreshed by the same invalidation as the full participant list (an RSVP change)", async () => {
+    const getMyParticipant = vi.fn(async () => mine);
+    const { result, queryClient } = renderQueryHook(() => useMyParticipant("e1"), {
+      api: { events: { getMyParticipant } },
+    });
+    await waitFor(() => expect(result.current.data).toEqual(mine));
+
+    await act(() => queryClient.invalidateQueries({ queryKey: qk.eventParticipants("e1") }));
+    await waitFor(() => expect(getMyParticipant).toHaveBeenCalledTimes(2));
   });
 });
 

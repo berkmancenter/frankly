@@ -39,6 +39,7 @@ function useInvalidateMembership(communityId: string) {
     Promise.all([
       qc.invalidateQueries({ queryKey: qk.me() }),
       qc.invalidateQueries({ queryKey: qk.myCommunities() }),
+      qc.invalidateQueries({ queryKey: qk.membership(communityId) }),
       // Invalidate the community's members list so mounted components refetch it
       qc.invalidateQueries({ queryKey: qk.members(communityId) }),
     ]);
@@ -76,6 +77,16 @@ export function useMembers(communityId: string) {
   return useQuery({
     queryKey: qk.members(communityId),
     queryFn: () => api.communities.listMembers(communityId),
+  });
+}
+
+/** One user's membership in a community, readable by any viewer (the member directory is not). */
+export function useUserMembership(communityId: string | undefined, userId: string | undefined) {
+  const api = useApi();
+  return useQuery({
+    queryKey: qk.userMembership(communityId ?? '', userId ?? ''),
+    queryFn: () => api.communities.getUserMembership(userId!, communityId!),
+    enabled: !!communityId && !!userId,
   });
 }
 
