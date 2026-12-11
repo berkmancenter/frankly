@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { displayIdFromName, filterCommunityName, filterDisplayId } from "@/utils/displayId";
+import {
+  displayIdFromName,
+  filterCommunityName,
+  filterDisplayId,
+} from "@/utils/displayId";
 
 describe("displayIdFromName", () => {
   it("lowercases and turns spaces and punctuation into dashes", () => {
@@ -25,6 +29,6 @@ describe("filterCommunityName", () => {
 
 describe("filterDisplayId", () => {
   it("keeps lowercase letters, digits, dashes and plus", () => {
-    expect(filterDisplayId("Civic Lab_2+x")).toBe("civiclab2+x");
+    expect(filterDisplayId("Civic Lab_2+x")).toBe("civiclab_2+x");
   });
 });

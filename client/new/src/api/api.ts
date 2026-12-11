@@ -166,16 +166,22 @@ export interface Api {
       input: { title?: string; content: string; imageUrl?: string },
     ): Promise<DiscussionThread>;
     update(
+      communityId: string,
       threadId: string,
       patch: { content?: string; imageUrl?: string },
     ): Promise<DiscussionThread>;
-    vote(threadId: string, vote: Vote): Promise<DiscussionThread>;
+    vote(communityId: string, threadId: string, vote: Vote): Promise<DiscussionThread>;
     setEmotion(
+      communityId: string,
       threadId: string,
       emotion: EmotionType | null,
     ): Promise<DiscussionThread>;
-    listComments(threadId: string): Promise<DiscussionThreadComment[]>;
+    listComments(
+      communityId: string,
+      threadId: string,
+    ): Promise<DiscussionThreadComment[]>;
     addComment(
+      communityId: string,
       threadId: string,
       input: { comment: string; replyToCommentId?: string },
     ): Promise<DiscussionThreadComment>;
