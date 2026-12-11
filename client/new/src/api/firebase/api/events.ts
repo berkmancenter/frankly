@@ -814,14 +814,17 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
         event.templateId,
         event.id,
       );
-      // One field at a time, so settings this app does not show are left as they were.
+      // One field at a time, so settings this app does not show are left as they were;
+      // null removes the event's override so it inherits the template's or community's again.
       await updateDoc(
         reference,
         Object.fromEntries(
           // Firestore field paths, not UI text.
           /* eslint-disable lingui/no-unlocalized-strings */
           Object.entries(settings).flatMap(([key, value]) =>
-            value === undefined ? [] : [[`eventSettings.${key}`, value]],
+            value === undefined
+              ? []
+              : [[`eventSettings.${key}`, value === null ? deleteField() : value]],
           ),
           /* eslint-enable lingui/no-unlocalized-strings */
         ),

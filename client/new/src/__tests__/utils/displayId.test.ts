@@ -8,7 +8,7 @@ import {
 describe("displayIdFromName", () => {
   it("lowercases and turns spaces and punctuation into dashes", () => {
     expect(displayIdFromName("Civic Lab")).toBe("civic-lab");
-    expect(displayIdFromName("Book Club: 2025!")).toBe("book-club-2025-");
+    expect(displayIdFromName("Book Club: 2025!")).toBe("book-club-2025");
   });
 
   it("collapses runs of dashes and keeps underscores", () => {

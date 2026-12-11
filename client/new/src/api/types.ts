@@ -171,6 +171,11 @@ export type EventSettings = { [K in AnyEventSettingFlag]?: boolean } & {
   autoEndGracePeriodMinutes?: number;
 };
 
+/** A write to an event's own settings: `null` removes that override so the event inherits again. */
+export type EventSettingsUpdate = {
+  [K in keyof EventSettings]?: EventSettings[K] | null;
+};
+
 // Firestore values, not UI text.
 export const PRE_POST_ATTRIBUTES = ["userId", "eventId", "email"] as const;
 export type PrePostAttribute = (typeof PRE_POST_ATTRIBUTES)[number];
