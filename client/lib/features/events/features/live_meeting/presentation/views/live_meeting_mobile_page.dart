@@ -30,7 +30,6 @@ import 'package:client/features/events/features/live_meeting/features/video/pres
 import 'package:client/features/events/features/live_meeting/features/video/presentation/views/video_flutter_meeting.dart';
 import 'package:client/features/events/features/live_meeting/features/live_stream/presentation/widgets/live_stream_widget.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_agenda/data/providers/meeting_agenda_provider.dart';
-import 'package:client/features/events/features/live_meeting/features/meeting_agenda/presentation/widgets/user_submitted_agenda.dart';
 import 'package:client/features/events/features/event_page/presentation/widgets/waiting_room.dart';
 import 'package:client/features/community/data/providers/community_provider.dart';
 import 'package:client/core/utils/error_utils.dart';
@@ -140,7 +139,7 @@ class _LiveMeetingMobilePageState extends State<LiveMeetingMobilePage>
     if (keyboardIsOpen) {
       _presenter
           .toggleBottomSheetState(LiveMeetingMobileBottomSheetState.hidden);
-    } else if ((isLargeAgendaItem || selectedTab == TabType.suggestions) &&
+    } else if (isLargeAgendaItem &&
         _model.bottomSheetState ==
             LiveMeetingMobileBottomSheetState.partiallyVisible) {
       _presenter.toggleBottomSheetState(
@@ -247,24 +246,6 @@ class _LiveMeetingMobilePageState extends State<LiveMeetingMobilePage>
                             listen: false,
                           );
                           eventTabsController.openTab(TabType.chat);
-                          _presenter.toggleBottomSheetState(
-                            LiveMeetingMobileBottomSheetState.fullyVisible,
-                          );
-                        },
-                      ),
-                    if (eventTabsController.widget.enableUserSubmittedAgenda)
-                      AppClickableWidget(
-                        child: Icon(
-                          Icons.lightbulb_outline_rounded,
-                          size: 30,
-                        ),
-                        onTap: () {
-                          final eventTabsController =
-                              Provider.of<EventTabsControllerState>(
-                            context,
-                            listen: false,
-                          );
-                          eventTabsController.openTab(TabType.suggestions);
                           _presenter.toggleBottomSheetState(
                             LiveMeetingMobileBottomSheetState.fullyVisible,
                           );
@@ -794,6 +775,7 @@ class _LiveMeetingMobilePageState extends State<LiveMeetingMobilePage>
                                               TargetPlatform.iOS ||
                                           defaultTargetPlatform ==
                                               TargetPlatform.android),
+                                  isSelfView: true,
                                 );
                               },
                             ),
@@ -1005,14 +987,7 @@ class _LiveMeetingBottomSheetState extends State<LiveMeetingBottomSheet> {
     final size = MediaQuery.of(context).size;
     final pillWidth = size.width / 3.5;
 
-    final eventTabsController = Provider.of<EventTabsControllerState>(context);
-
-    final selectedTabIndex =
-        eventTabsController.selectedTabController.selectedIndex;
-    final selectedTab = eventTabsController.tabs[selectedTabIndex];
-
     final localOnClose = widget.onClose;
-    final isAdmin = selectedTab == TabType.admin;
 
     return PointerInterceptor(
       child: Container(
@@ -1086,11 +1061,6 @@ class _LiveMeetingBottomSheetState extends State<LiveMeetingBottomSheet> {
                 context.watch<LiveMeetingProvider>().isInBreakoutWaitingRoom) &&
             context.watch<EventPermissionsProvider>().canBroadcastChat,
         broadcastParentPath: EventProvider.read(context).event.fullPath,
-      );
-    } else if (selectedTab == TabType.suggestions) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: UserSubmittedAgenda(),
       );
     } else if (selectedTab == TabType.admin) {
       return AdminPanel(

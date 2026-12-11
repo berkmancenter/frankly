@@ -43,7 +43,7 @@ jobs:
             - name: Install python
               uses: actions/setup-python@v5
               with:
-                python-version: 3.9
+                python-version: "3.12"
             - run: pip install mkdocs-material
             # Reference: https://www.mkdocs.org/user-guide/deploying-your-docs/#github-pages
             - name: Build docs

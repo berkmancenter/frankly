@@ -132,6 +132,8 @@ _$_EventSettings _$$_EventSettingsFromJson(Map<String, dynamic> json) =>
       agendaPreview: json['agendaPreview'] as bool?,
       autoEndMeeting: json['autoEndMeeting'] as bool?,
       autoEndGracePeriodMinutes: json['autoEndGracePeriodMinutes'] as int?,
+      distributeFacilitatorsEvenly:
+          json['distributeFacilitatorsEvenly'] as bool?,
     );
 
 Map<String, dynamic> _$$_EventSettingsToJson(_$_EventSettings instance) =>
@@ -150,6 +152,7 @@ Map<String, dynamic> _$$_EventSettingsToJson(_$_EventSettings instance) =>
       'agendaPreview': instance.agendaPreview,
       'autoEndMeeting': instance.autoEndMeeting,
       'autoEndGracePeriodMinutes': instance.autoEndGracePeriodMinutes,
+      'distributeFacilitatorsEvenly': instance.distributeFacilitatorsEvenly,
     };
 
 _$_LiveStreamInfo _$$_LiveStreamInfoFromJson(Map<String, dynamic> json) =>
@@ -200,6 +203,7 @@ _$_Participant _$$_ParticipantFromJson(Map<String, dynamic> json) =>
           const [],
       mostRecentPresentTime:
           dateTimeFromTimestamp(json['mostRecentPresentTime']),
+      firstPresentTime: dateTimeFromTimestamp(json['firstPresentTime']),
       zipCode: json['zipCode'] as String?,
       email: json['email'] as String?,
       name: json['name'] as String?,
@@ -225,6 +229,7 @@ Map<String, dynamic> _$$_ParticipantToJson(_$_Participant instance) =>
           instance.breakoutRoomSurveyQuestions.map((e) => e.toJson()).toList(),
       'mostRecentPresentTime':
           serverTimestampOrNull(instance.mostRecentPresentTime),
+      'firstPresentTime': timestampFromDateTime(instance.firstPresentTime),
       'zipCode': instance.zipCode,
       'email': instance.email,
       'name': instance.name,
