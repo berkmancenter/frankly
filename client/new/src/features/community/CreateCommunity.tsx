@@ -34,12 +34,8 @@ export function useCanCreateCommunity(): boolean {
  * Behind `guardSignedIn`. The opener owns the dialog: render `dialog`
  * somewhere and call `open()`; `onDone` runs when the dialog closes, however it closed.
  */
-export function useCreateCommunityDialog(
-  communityId: string,
-  onDone?: () => void,
-): {
+export function useCreateCommunityDialog(onDone?: () => void): {
   open: () => void;
-
   dialog: ReactElement | null;
 } {
   const { guard, dialog: signInDialog } = useGuardSignedIn();
@@ -55,9 +51,7 @@ export function useCreateCommunityDialog(
     dialog: (
       <>
         {signInDialog}
-        {isOpen && (
-          <CreateCommunityDialog communityId={communityId} onClose={close} />
-        )}
+        {isOpen && <CreateCommunityDialog onClose={close} />}
       </>
     ),
   };
@@ -68,17 +62,15 @@ export function useCreateCommunityDialog(
  * for someone who may not create communities (see `useCanCreateCommunity`).
  */
 export function CreateCommunityButton({
-  communityId,
   showLabel = true,
   onDone,
 }: {
-  communityId: string;
   showLabel?: boolean;
   onDone?: () => void;
 }) {
   const { t } = useLingui();
   const allowed = useCanCreateCommunity();
-  const { open, dialog } = useCreateCommunityDialog(communityId, onDone);
+  const { open, dialog } = useCreateCommunityDialog(onDone);
   if (!allowed) return null;
   const label = t({ id: "startCommunity", message: "Start a community" });
   return (
@@ -108,15 +100,9 @@ export function CreateCommunityButton({
  * Create a community dialog flow. Step one names the community (and its URL), step two
  * congratulates and opens it. The community is created when the first step is submitted.
  */
-export function CreateCommunityDialog({
-  communityId,
-  onClose,
-}: {
-  communityId: string;
-  onClose: () => void;
-}) {
+export function CreateCommunityDialog({ onClose }: { onClose: () => void }) {
   const { t } = useLingui();
-  const create = useCreateCommunity(communityId);
+  const create = useCreateCommunity();
   const [created, setCreated] = useState<{
     name: string;
     displayId: string;
