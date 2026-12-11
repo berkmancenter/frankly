@@ -233,7 +233,11 @@ function AboutSection({ description }: { description: string }) {
           <Typography
             sx={{ textDecoration: "underline", color: "primary.main" }}
           >
-            <Trans>{expanded ? "Less" : "Read More"}</Trans>
+            {expanded ? (
+              <Trans>Less</Trans>
+            ) : (
+              <Trans>Read More</Trans>
+            )}
           </Typography>
         </ButtonBase>
       )}
