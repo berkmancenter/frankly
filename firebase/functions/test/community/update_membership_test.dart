@@ -1,3 +1,4 @@
+import 'package:data_models/community/community.dart';
 import 'package:data_models/community/membership.dart';
 import 'package:firebase_admin_interop/firebase_admin_interop.dart';
 import 'package:firebase_functions_interop/firebase_functions_interop.dart';
@@ -277,5 +278,136 @@ void main() {
     );
 
     expect(updatedMembership.status, equals(MembershipStatus.nonmember));
+  });
+
+  group('Banned user', () {
+    const bannedId = 'bannedUserId';
+
+    setUp(() async {
+      await communityTestUtils.addCommunityMember(
+        communityId: communityId,
+        userId: bannedId,
+        status: MembershipStatus.banned,
+      );
+    });
+
+    // Cover each status a user may normally set for themselves.
+    for (final status in [
+      MembershipStatus.member,
+      MembershipStatus.attendee,
+      MembershipStatus.nonmember,
+    ]) {
+      test('cannot change own status to ${status.name}', () async {
+        await expectLater(
+          () => UpdateMembership().action(
+            UpdateMembershipRequest(
+              communityId: communityId,
+              userId: bannedId,
+              status: status,
+            ),
+            CallableContext(bannedId, null, 'fakeInstanceId'),
+          ),
+          throwsA(
+            predicate(
+              (e) =>
+                  e is HttpsError &&
+                  e.code == HttpsError.failedPrecondition &&
+                  e.message == 'unauthorized',
+            ),
+          ),
+        );
+
+        final snapshot = await firestore
+            .document('memberships/$bannedId/community-membership/$communityId')
+            .get();
+        final membership = Membership.fromJson(
+          firestoreUtils.fromFirestoreJson(snapshot.data.toMap()),
+        );
+        expect(membership.status, equals(MembershipStatus.banned));
+      });
+    }
+
+    test('can be unbanned by an admin', () async {
+      await UpdateMembership().action(
+        UpdateMembershipRequest(
+          communityId: communityId,
+          userId: bannedId,
+          status: MembershipStatus.member,
+        ),
+        CallableContext(adminId, null, 'fakeInstanceId'),
+      );
+
+      final snapshot = await firestore
+          .document('memberships/$bannedId/community-membership/$communityId')
+          .get();
+      final membership = Membership.fromJson(
+        firestoreUtils.fromFirestoreJson(snapshot.data.toMap()),
+      );
+      expect(membership.status, equals(MembershipStatus.member));
+    });
+  });
+
+  group('Community requires approval to join', () {
+    const joinerId = 'joinerUserId';
+
+    setUp(() async {
+      await firestore.document('community/$communityId').updateData(
+            UpdateData.fromMap({
+              '${Community.kFieldCommunitySettings}.'
+                  '${CommunitySettings.kFieldRequireApprovalToJoin}': true,
+            }),
+          );
+    });
+
+    Future<MembershipStatus?> joinerStatus() async {
+      final snapshot = await firestore
+          .document('memberships/$joinerId/community-membership/$communityId')
+          .get();
+      if (!snapshot.exists) return null;
+      return Membership.fromJson(
+        firestoreUtils.fromFirestoreJson(snapshot.data.toMap()),
+      ).status;
+    }
+
+    test('user cannot make themselves a member', () async {
+      await expectLater(
+        () => UpdateMembership().action(
+          UpdateMembershipRequest(
+            communityId: communityId,
+            userId: joinerId,
+            status: MembershipStatus.member,
+          ),
+          CallableContext(joinerId, null, 'fakeInstanceId'),
+        ),
+        throwsA(
+          predicate(
+            (e) =>
+                e is HttpsError &&
+                e.code == HttpsError.failedPrecondition &&
+                e.message == 'unauthorized',
+          ),
+        ),
+      );
+
+      expect(await joinerStatus(), isNull);
+    });
+
+    for (final status in [
+      MembershipStatus.attendee,
+      MembershipStatus.nonmember,
+    ]) {
+      test('user can make themselves ${status.name}', () async {
+        await UpdateMembership().action(
+          UpdateMembershipRequest(
+            communityId: communityId,
+            userId: joinerId,
+            status: status,
+          ),
+          CallableContext(joinerId, null, 'fakeInstanceId'),
+        );
+
+        expect(await joinerStatus(), equals(status));
+      });
+    }
   });
 }
