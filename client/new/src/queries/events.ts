@@ -46,7 +46,6 @@ export function useCreateEvent() {
         qc.invalidateQueries({ queryKey: qk.upcomingEvents(event.communityId) }),
         qc.invalidateQueries({ queryKey: qk.allEvents(event.communityId) }),
         qc.invalidateQueries({ queryKey: qk.templateEvents(event.communityId, event.templateId) }),
-        qc.invalidateQueries({ queryKey: qk.me() }),
         qc.invalidateQueries({ queryKey: qk.members(event.communityId) }),
       ]),
   });
