@@ -6,7 +6,11 @@ import Chip from "@mui/material/Chip";
 import TextField from "@mui/material/TextField";
 import { useLingui } from "@lingui/react/macro";
 import { useState } from "react";
-import { SOCIAL_PLATFORMS, type PublicUser, type SocialPlatform } from "@/api/types";
+import {
+  SOCIAL_PLATFORMS,
+  type PublicUser,
+  type SocialPlatform,
+} from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { Avatar } from "@/components/Avatar";
@@ -15,7 +19,11 @@ import { useToast } from "@/components/Toast";
 import { Upload } from "@/components/Upload";
 import { useMe } from "@/queries/me";
 import { useUpdateProfile } from "@/queries/profile";
-import { useProfileTagMutations, useTagSuggestions, useUserTags } from "@/queries/tags";
+import {
+  useProfileTagMutations,
+  useTagSuggestions,
+  useUserTags,
+} from "@/queries/tags";
 import { colors } from "@/theme/tokens";
 import { ProfileDrawer } from "./ProfileDrawer";
 
@@ -24,7 +32,9 @@ const AVATAR_SIZE = 160;
 type Links = Record<SocialPlatform, string>;
 
 const linksOf = (user: PublicUser): Links => {
-  const links = Object.fromEntries(SOCIAL_PLATFORMS.map((platform) => [platform, ""])) as Links;
+  const links = Object.fromEntries(
+    SOCIAL_PLATFORMS.map((platform) => [platform, ""]),
+  ) as Links;
   for (const link of user.socialLinks ?? []) links[link.platform] = link.url;
   return links;
 };
@@ -59,9 +69,11 @@ function ProfileForm({ user }: { user: PublicUser }) {
 
   const saved = linksOf(user);
   const dirty =
-    name !== user.displayName ||
+    name.trim() !== user.displayName ||
     about !== (user.about ?? "") ||
-    SOCIAL_PLATFORMS.some((platform) => links[platform].trim() !== saved[platform]);
+    SOCIAL_PLATFORMS.some(
+      (platform) => links[platform].trim() !== saved[platform],
+    );
   const labels: Record<SocialPlatform, string> = {
     instagram: t({ id: "socialInstagram", message: "Instagram URL" }),
     twitter: t({ id: "socialTwitter", message: "Twitter URL" }),
@@ -84,21 +96,38 @@ function ProfileForm({ user }: { user: PublicUser }) {
       displayName: name.trim(),
       about,
       socialLinks: SOCIAL_PLATFORMS.flatMap((platform) =>
-        links[platform].trim() ? [{ platform, url: links[platform].trim() }] : [],
+        links[platform].trim()
+          ? [{ platform, url: links[platform].trim() }]
+          : [],
       ),
     });
-    if (saved) toast.success(t({ id: "profileUpdated", message: "Profile updated" }));
+    if (saved)
+      toast.success(t({ id: "profileUpdated", message: "Profile updated" }));
   };
 
   return (
-    <Box sx={{ width: "100%", maxWidth: 600, pt: "20px", display: "flex", flexDirection: "column", gap: "20px" }}>
+    <Box
+      sx={{
+        width: "100%",
+        maxWidth: 600,
+        pt: "20px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "20px",
+      }}
+    >
       <Box sx={{ display: "flex", alignItems: "center", gap: "20px" }}>
         <ButtonBase
           aria-label={t`Change picture`}
           onClick={() => setUploading(true)}
           sx={{ position: "relative", borderRadius: "50%", flexShrink: 0 }}
         >
-          <Avatar name={user.displayName} imageUrl={user.imageUrl} size={AVATAR_SIZE} ring={false} />
+          <Avatar
+            name={user.displayName}
+            imageUrl={user.imageUrl}
+            size={AVATAR_SIZE}
+            ring={false}
+          />
           <Box
             aria-hidden
             sx={{
@@ -142,10 +171,14 @@ function ProfileForm({ user }: { user: PublicUser }) {
           fullWidth
           label={labels[platform]}
           value={links[platform]}
-          onChange={(event) => setLinks({ ...links, [platform]: event.target.value })}
+          onChange={(event) =>
+            setLinks({ ...links, [platform]: event.target.value })
+          }
         />
       ))}
-      <Box sx={{ display: "flex", justifyContent: "space-between", gap: "10px" }}>
+      <Box
+        sx={{ display: "flex", justifyContent: "space-between", gap: "10px" }}
+      >
         <ActionButton type="outline" onPress={() => setPreviewing(true)}>
           {t({ id: "preview", message: "Preview" })}
         </ActionButton>
@@ -170,7 +203,9 @@ function ProfileForm({ user }: { user: PublicUser }) {
           />
         </Box>
       </AppDialog>
-      {previewing && <ProfileDrawer userId={user.id} onClose={() => setPreviewing(false)} />}
+      {previewing && (
+        <ProfileDrawer userId={user.id} onClose={() => setPreviewing(false)} />
+      )}
     </Box>
   );
 }
@@ -188,13 +223,24 @@ function TagsEditor({ userId }: { userId: string }) {
   const addTag = (raw: string) => {
     const title = raw.trim().replace(/^#+/, "").trim();
     setInput("");
-    if (!title || tags.some((tag) => tag.title.toLowerCase() === title.toLowerCase())) return;
+    if (
+      !title ||
+      tags.some((tag) => tag.title.toLowerCase() === title.toLowerCase())
+    )
+      return;
     add.mutate(title, { onError: fail });
   };
 
   return (
     <Box>
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: "4px", mb: tags.length ? "10px" : 0 }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "4px",
+          mb: tags.length ? "10px" : 0,
+        }}
+      >
         {tags.map((tag) => (
           <Chip
             key={tag.id}
@@ -208,11 +254,18 @@ function TagsEditor({ userId }: { userId: string }) {
         clearOnBlur={false}
         options={suggestions.map((tag) => tag.title)}
         filterOptions={(options) => options}
+        // This is not a persistent selection
+        value={null}
         inputValue={input}
-        onInputChange={(_event, value, reason) => reason !== "reset" && setInput(value)}
+        onInputChange={(_event, value, reason) =>
+          reason !== "reset" && setInput(value)
+        }
         onChange={(_event, value) => typeof value === "string" && addTag(value)}
         renderInput={(params) => (
-          <TextField {...params} label={t({ id: "addATag", message: "Add a tag" })} />
+          <TextField
+            {...params}
+            label={t({ id: "addATag", message: "Add a tag" })}
+          />
         )}
       />
     </Box>

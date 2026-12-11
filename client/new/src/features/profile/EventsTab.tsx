@@ -7,7 +7,7 @@ import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { EventCard } from "@/components/events/EventCards";
 import { ErrorState, LoadingState } from "@/components/States";
 import { useMyEvents } from "@/queries/profile";
-import { useClock } from "@/utils/clock";
+import { useNow } from "@/utils/useNow";
 import { fontSizes } from "@/theme/tokens";
 
 const MAX_SHOWN = 40;
@@ -17,23 +17,24 @@ const time = (event: Event) => Date.parse(event.scheduledTime ?? "");
 // The "my events" tab: what the user is registered for, upcoming (soonest first) then history (latest first).
 export function EventsTab() {
   const { t } = useLingui();
-  const clock = useClock();
+  // Refreshes every minute; ensures upcoming and past events are updated as time passes
+  const now = useNow(60_000);
   const events = useMyEvents();
 
   const { upcoming, past } = useMemo(() => {
-    const now = clock.now().getTime();
+    const nowMs = now.getTime();
     const scheduled = (events.data ?? []).filter(
       (event) => event.status === "active" && event.scheduledTime,
     );
     return {
       upcoming: scheduled
-        .filter((event) => time(event) > now)
+        .filter((event) => time(event) > nowMs)
         .sort((a, b) => time(a) - time(b)),
       past: scheduled
-        .filter((event) => time(event) < now)
+        .filter((event) => time(event) < nowMs)
         .sort((a, b) => time(b) - time(a)),
     };
-  }, [events.data, clock]);
+  }, [events.data, now]);
 
   if (events.isPending) return <LoadingState height={300} />;
   if (events.isError) {

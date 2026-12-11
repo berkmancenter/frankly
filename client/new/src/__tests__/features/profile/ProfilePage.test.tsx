@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { anonymousSession } from "@/__tests__/support/fakeAuth";
 import { community, event, me, membership, user } from "@/__tests__/support/fixtures";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
@@ -48,6 +48,8 @@ function setup(route = "/profile", api: Record<string, unknown> = {}) {
   });
 }
 
+afterEach(() => vi.useRealTimers());
+
 describe("ProfilePage", () => {
   it("asks an anonymous visitor to sign in", () => {
     renderWithProviders(<ProfilePage />, { route: "/profile", auth: anonymousSession() });
@@ -72,6 +74,38 @@ describe("ProfilePage", () => {
     it("explains when the events cannot be loaded", async () => {
       setup("/profile", { events: { listMine: async () => { throw new Error("offline"); } } });
       expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong loading your events.");
+    });
+
+    it("moves an event from upcoming to history as its time passes, with no new data", async () => {
+      // Fake timers before mount: `useNow`'s interval is registered on mount, and switching to
+      // fake timers afterward wouldn't bring an already-running real interval under our control.
+      // `shouldAdvanceTime` keeps the fake clock ticking with real time, so the initial render's
+      // own async data fetch still resolves normally.
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const startsSoon = event({
+        id: "soon",
+        title: "Starting soon",
+        scheduledTime: new Date(Date.now() + 90_000).toISOString(),
+      });
+      setup("/profile", { events: { listMine: async () => [startsSoon] } });
+
+      const upcomingHeading = await screen.findByRole("heading", { name: "UPCOMING" });
+      const historyHeading = screen.getByRole("heading", { name: "HISTORY" });
+      const eventText = await screen.findByText("Starting soon");
+      // DOCUMENT_POSITION_FOLLOWING: true when the second node comes after the first.
+      expect(
+        upcomingHeading.compareDocumentPosition(eventText) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        historyHeading.compareDocumentPosition(eventText) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeFalsy();
+
+      await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
+
+      expect(
+        historyHeading.compareDocumentPosition(screen.getByText("Starting soon")) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
   });
 
@@ -119,6 +153,26 @@ describe("ProfilePage", () => {
       expect(await screen.findByText("Profile updated")).toBeInTheDocument();
     });
 
+    it("re-disables Update Profile once a name saved with surrounding whitespace comes back trimmed", async () => {
+      let displayName = ada.displayName;
+      const updateMe = vi.fn(async (patch: { displayName: string }) => {
+        displayName = patch.displayName;
+        return { ...ada, displayName };
+      });
+      setup("/profile?section=profile", {
+        me: { get: async () => me({ user: { ...ada, displayName } }) },
+        users: { updateMe },
+      });
+      const name = await screen.findByLabelText("Name");
+      await userEvent.clear(name);
+      await userEvent.type(name, "  Ada L  ");
+      await userEvent.click(screen.getByRole("button", { name: "Update Profile" }));
+      await waitFor(() =>
+        expect(updateMe).toHaveBeenCalledWith(expect.objectContaining({ displayName: "Ada L" })),
+      );
+      await waitFor(() => expect(screen.getByRole("button", { name: "Update Profile" })).toBeDisabled());
+    });
+
     it("refuses to save an empty name", async () => {
       setup("/profile?section=profile");
       await userEvent.clear(await screen.findByLabelText("Name"));
@@ -159,6 +213,28 @@ describe("ProfilePage", () => {
       });
       await userEvent.type(await screen.findByLabelText("Add a tag"), "#gardening{Enter}");
       await waitFor(() => expect(addToMyProfile).toHaveBeenCalledWith("gardening"));
+    });
+
+    it("lets the same tag be typed again right after removing it", async () => {
+      let current = [poetry];
+      const removeFromMyProfile = vi.fn(async (id: string) => {
+        current = current.filter((tag) => tag.id !== id);
+      });
+      const addToMyProfile = vi.fn(async (title: string) => {
+        const tag = { id: "d3", title };
+        current = [...current, tag];
+        return tag;
+      });
+      setup("/profile?section=profile", {
+        tags: { listForUser: async () => current, suggest: async () => [], removeFromMyProfile, addToMyProfile },
+      });
+      const chip = await screen.findByText("#poetry");
+      await userEvent.click(chip.parentElement!.querySelector("svg")!);
+      await waitFor(() => expect(screen.queryByText("#poetry")).not.toBeInTheDocument());
+
+      await userEvent.type(await screen.findByLabelText("Add a tag"), "poetry{Enter}");
+      await waitFor(() => expect(addToMyProfile).toHaveBeenCalledWith("poetry"));
+      expect(await screen.findByText("#poetry")).toBeInTheDocument();
     });
 
     it("previews tags, a link per social platform and the user's own email", async () => {
@@ -209,6 +285,26 @@ describe("ProfilePage", () => {
       await userEvent.click(await screen.findByLabelText("Notify me about new events"));
       await waitFor(() => expect(update).toHaveBeenCalledWith("c1", { notifyEvents: false }));
       await waitFor(() => expect(screen.getByLabelText("Notify me about new events")).not.toBeChecked());
+    });
+
+    it("disables both checkboxes while a save is in flight, so a second click can't race the first", async () => {
+      let resolveUpdate!: (value: typeof settings) => void;
+      const update = vi.fn(
+        () => new Promise<typeof settings>((resolve) => { resolveUpdate = resolve; }),
+      );
+      setup("/profile?section=notifications&communityId=c1", {
+        notifications: { get: async () => settings, update },
+      });
+      const announcements = await screen.findByLabelText("Notify me about new announcements");
+      const events = screen.getByLabelText("Notify me about new events");
+
+      await userEvent.click(events);
+      expect(announcements).toBeDisabled();
+      expect(events).toBeDisabled();
+
+      resolveUpdate({ ...settings, notifyEvents: false });
+      await waitFor(() => expect(events).not.toBeDisabled());
+      expect(announcements).not.toBeDisabled();
     });
 
     it("explains when the user belongs to no communities", async () => {
