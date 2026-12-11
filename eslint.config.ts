@@ -100,6 +100,7 @@ export default defineConfig(
           ],
           ignoreNames: [
             "aria-labelledby",
+            "aria-hidden",
             "id",
             "type",
             "contentAlign",
@@ -189,6 +190,7 @@ export default defineConfig(
             "gridTemplateColumns",
             "rowGap",
             "justifyItems",
+            "alignContent",
             "fontFamily",
             "borderTop",
             "borderLeft",

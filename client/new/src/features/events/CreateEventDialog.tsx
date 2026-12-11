@@ -29,6 +29,7 @@ import { useIsMobile } from "@/utils/useResponsive";
 import { useCreateEvent } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { colors, fontSizes } from "@/theme/tokens";
+// import Button from "@mui/material/Button";
 
 type StepId = "template" | "visibility" | "date" | "time";
 
@@ -50,9 +51,12 @@ export interface CreateEventStart {
 function CreateEventDialog({
   onClose,
   start,
+  onCreateTemplate,
 }: {
   onClose: () => void;
   start?: CreateEventStart;
+  /** Called (after `onClose`) when the host starts creating a template from here instead. */
+  onCreateTemplate?: () => void;
 }) {
   const { t } = useLingui();
   const { community, permissions, templates } = useCommunityScope();
@@ -61,9 +65,7 @@ function CreateEventDialog({
   const toast = useToast();
   const isMobile = useIsMobile();
   const createEvent = useCreateEvent();
-
   const [stepIndex, setStepIndex] = useState(
-    // Step id, not UI text.
     // eslint-disable-next-line lingui/no-unlocalized-strings
     start ? STEPS.indexOf("visibility") : 0,
   );
@@ -153,10 +155,10 @@ function CreateEventDialog({
             selected={template}
             onSelect={setTemplate}
             canCreateTemplate={permissions.canCreateTemplate}
-            // Creating templates is not migrated: this hands off to Flutter.
-            onCreateTemplate={() =>
-              navigate(paths.community(community.displayId).templates)
-            }
+            onCreateTemplate={() => {
+              onClose();
+              onCreateTemplate?.();
+            }}
           />
         )}
         {step === "visibility" && (
@@ -343,7 +345,7 @@ function TemplateStep({
         sx={{
           display: "flex",
           overflowX: "auto",
-          height: 168,
+          height: 180,
           gap: "20px",
           alignItems: "center",
           py: "4px",
@@ -351,7 +353,6 @@ function TemplateStep({
       >
         {canCreateTemplate && (
           <ButtonBase
-            onClick={onCreateTemplate}
             sx={{
               flex: "0 0 156px",
               height: 156,
@@ -360,8 +361,9 @@ function TemplateStep({
               flexDirection: "column",
               gap: "6px",
               color: "primary.main",
-              bgcolor: colors.surfaceContainerLowest,
+              bgcolor: colors.onPrimary,
             }}
+            onClick={onCreateTemplate}
           >
             <AddIcon />
             <Typography
@@ -478,12 +480,18 @@ function TemplateStep({
  * nav, empty state) calls this hook and renders `dialog`; the dialog (and its state) exists only
  * while open and is owned by that component — no global dialog store.
  */
-export function useCreateEventDialog() {
+export function useCreateEventDialog(options?: {
+  onCreateTemplate?: () => void;
+}) {
   const [state, setState] = useState<{ start?: CreateEventStart } | null>(null);
   return {
     open: (start?: CreateEventStart) => setState({ start }),
     dialog: state ? (
-      <CreateEventDialog start={state.start} onClose={() => setState(null)} />
+      <CreateEventDialog
+        start={state.start}
+        onClose={() => setState(null)}
+        onCreateTemplate={options?.onCreateTemplate}
+      />
     ) : null,
   };
 }

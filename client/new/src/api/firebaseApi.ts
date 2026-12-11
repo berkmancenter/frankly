@@ -985,7 +985,8 @@ function callableTime(value: unknown): string | undefined {
   if (typeof value === "number") return new Date(value).toISOString();
   const pair = asRecord(value);
   const seconds = pair.seconds ?? pair._seconds;
-  if (typeof seconds === "number") return new Date(seconds * 1000).toISOString();
+  if (typeof seconds === "number")
+    return new Date(seconds * 1000).toISOString();
   return optionalIsoDate(value);
 }
 
@@ -999,11 +1000,14 @@ function fileUrls(body: unknown, key: string): string[] {
   const urls = (Array.isArray(list) ? list : [])
     .map((entry) => stringValue(asRecord(entry).url) ?? "")
     .filter((url) => url !== "");
-  if (urls.length === 0) throw new ApiError("notFound", t`The files are still being prepared`);
+  if (urls.length === 0)
+    throw new ApiError("notFound", t`The files are still being prepared`);
   return urls;
 }
 
-function mapRecordingSession(snapshot: QueryDocumentSnapshot<DocumentData>): RecordingSession {
+function mapRecordingSession(
+  snapshot: QueryDocumentSnapshot<DocumentData>,
+): RecordingSession {
   const data = snapshot.data();
   const keys = Object.keys(asRecord(data.artifactPaths));
   const status = stringValue(data.status);
@@ -1011,14 +1015,18 @@ function mapRecordingSession(snapshot: QueryDocumentSnapshot<DocumentData>): Rec
   return {
     id: snapshot.id,
     status:
-      status === "starting" || status === "recording" || status === "stopping" || status === "stopped"
+      status === "starting" ||
+      status === "recording" ||
+      status === "stopping" ||
+      status === "stopped"
         ? status
         : "failed",
     ...(stoppedAt ? { stoppedAt } : {}),
     hasRecorder: !!stringValue(data.agoraSid),
     hasTranscriber: !!stringValue(data.agoraRttAgentId),
     videoParts: keys.filter((key) => key.startsWith("complete_mp4")).length,
-    transcriptParts: keys.filter((key) => key.startsWith("complete_trx")).length,
+    transcriptParts: keys.filter((key) => key.startsWith("complete_trx"))
+      .length,
   };
 }
 
@@ -1032,7 +1040,9 @@ function surveyAnswerTexts(value: unknown): string[] {
     for (const group of question.answers) {
       const options = asRecord(group).options;
       if (!Array.isArray(options)) continue;
-      const match = options.map(asRecord).find((option) => option.id === chosen);
+      const match = options
+        .map(asRecord)
+        .find((option) => option.id === chosen);
       if (match) return stringValue(match.title) ?? "";
     }
     return "";
@@ -1214,6 +1224,56 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return { id, title: clean };
       },
 
+      async setForTemplate(communityId, templateId, tags) {
+        await requireUser(client);
+        const reference = collection(
+          client.firestore,
+          "community",
+          communityId,
+          "templates",
+          templateId,
+          TAGS,
+        );
+        const existing = await getDocs(reference);
+        await Promise.all(existing.docs.map((snapshot) => deleteDoc(snapshot.ref)));
+        await Promise.all(
+          tags.map(async (tag) => {
+            let definitionId = tag.id;
+            if (!definitionId) {
+              const title = tag.title.trim();
+              const matches = await getDocs(
+                query(
+                  collection(client.firestore, TAG_DEFINITIONS),
+                  where("title", "==", title),
+                  limit(1),
+                ),
+              );
+              const existingDefinition = matches.docs[0];
+              if (existingDefinition) {
+                definitionId = existingDefinition.id;
+              } else {
+                const definition = doc(
+                  collection(client.firestore, TAG_DEFINITIONS),
+                );
+                await setDoc(definition, {
+                  id: definition.id,
+                  title,
+                  searchKey: normalizeSearchKey(title),
+                });
+                definitionId = definition.id;
+              }
+            }
+            await setDoc(doc(reference, definitionId), {
+              communityId,
+              // eslint-disable-next-line lingui/no-unlocalized-strings -- Firestore enum value, not UI text
+              taggedItemType: "template",
+              taggedItemId: templateId,
+              definitionId,
+            });
+          }),
+        );
+      },
+
       async removeFromMyProfile(tagId) {
         const user = await requireUser(client);
         await deleteDoc(
@@ -1225,47 +1285,76 @@ export function createFirebaseApi(client: FirebaseClient): Api {
     externalIntegrations: {
       async list(communityId) {
         const snapshot = await getDocs(
-          collection(client.firestore, "community", communityId, "external-integrations"),
-        );
-        return snapshot.docs.map((entry) => {
-          const data = entry.data();
-          return {
-            id: entry.id,
+          collection(
+            client.firestore,
+            "community",
             communityId,
-            displayName: requiredString(data.displayName, "displayName"),
-            logoUrl: stringValue(data.logoUrl) ?? null,
-            description: stringValue(data.description) ?? null,
-            externalReferenceLabel: stringValue(data.externalReferenceLabel) ?? null,
-            isActive: optionalBoolean(data.isActive, true),
-            enabledForNewEvents: optionalBoolean(data.enabledForNewEvents, false),
-            events: stringArray(data.events),
-          };
-        }).sort((a, b) => a.displayName.localeCompare(b.displayName));
+            "external-integrations",
+          ),
+        );
+        return snapshot.docs
+          .map((entry) => {
+            const data = entry.data();
+            return {
+              id: entry.id,
+              communityId,
+              displayName: requiredString(data.displayName, "displayName"),
+              logoUrl: stringValue(data.logoUrl) ?? null,
+              description: stringValue(data.description) ?? null,
+              externalReferenceLabel:
+                stringValue(data.externalReferenceLabel) ?? null,
+              isActive: optionalBoolean(data.isActive, true),
+              enabledForNewEvents: optionalBoolean(
+                data.enabledForNewEvents,
+                false,
+              ),
+              events: stringArray(data.events),
+            };
+          })
+          .sort((a, b) => a.displayName.localeCompare(b.displayName));
       },
       async getWebhookUrl(communityId, integrationId) {
-        const endpoint = await getDoc(doc(
-          client.firestore, "community", communityId, "external-integration-endpoints", integrationId,
-        ));
-        if (!endpoint.exists()) throw new ApiError("notFound", t`Integration endpoint not found`);
+        const endpoint = await getDoc(
+          doc(
+            client.firestore,
+            "community",
+            communityId,
+            "external-integration-endpoints",
+            integrationId,
+          ),
+        );
+        if (!endpoint.exists())
+          throw new ApiError("notFound", t`Integration endpoint not found`);
         return requiredString(endpoint.data().webhookUrl, "webhookUrl");
       },
       async upsert(input) {
-        const response = asRecord(await client.functions.call("upsertExternalIntegration", input));
+        const response = asRecord(
+          await client.functions.call("upsertExternalIntegration", input),
+        );
         return {
-          integrationId: requiredString(response.integrationId, "integrationId"),
+          integrationId: requiredString(
+            response.integrationId,
+            "integrationId",
+          ),
           ...(!input.integrationId || response.secret != null
             ? { secret: requiredString(response.secret, "secret") }
             : {}),
         };
       },
       async rotateSecret(communityId, integrationId) {
-        const response = asRecord(await client.functions.call(
-          "rotateExternalIntegrationSecret", { communityId, integrationId },
-        ));
+        const response = asRecord(
+          await client.functions.call("rotateExternalIntegrationSecret", {
+            communityId,
+            integrationId,
+          }),
+        );
         return requiredString(response.secret, "secret");
       },
       async delete(communityId, integrationId) {
-        await client.functions.call("deleteExternalIntegration", { communityId, integrationId });
+        await client.functions.call("deleteExternalIntegration", {
+          communityId,
+          integrationId,
+        });
       },
     },
 
@@ -1534,7 +1623,12 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         await requireUser(client);
         const requests = await getDocs(
           query(
-            collection(client.firestore, "community", communityId, "join-requests"),
+            collection(
+              client.firestore,
+              "community",
+              communityId,
+              "join-requests",
+            ),
             where("status", "==", "requested"),
           ),
         );
@@ -1594,6 +1688,55 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         if (!snapshot.exists())
           throw new ApiError("notFound", t`This template was not found.`);
         return mapTemplate(snapshot.id, communityId, snapshot.data());
+      },
+
+      async create(communityId, input) {
+        const user = await requireUser(client);
+        const reference = doc(
+          collection(client.firestore, "community", communityId, "templates"),
+        );
+        const data = {
+          id: reference.id,
+          collectionPath: reference.parent.path,
+          orderingPriority: 0,
+          creatorId: user.uid,
+          prerequisiteTemplateId: null,
+          createdDate: serverTimestamp(),
+          title: input.title.trim(),
+          url: null,
+          image:
+            input.image ??
+            `https://picsum.photos/seed/${reference.id}/300`,
+          description: input.description?.trim() ?? "",
+          category: null,
+          eventSettings: null,
+          isOfficial: false,
+          status: "active",
+          agendaItems: [],
+          preEventCardData: null,
+          postEventCardData: null,
+        };
+        await setDoc(reference, data);
+        return mapTemplate(reference.id, communityId, {
+          ...data,
+          createdDate: new Date().toISOString(),
+        });
+      },
+
+      async update(template, patch) {
+        await requireUser(client);
+        const reference = templateDocument(
+          client,
+          template.communityId,
+          template.id,
+        );
+        await updateDoc(reference, {
+          title: patch.title.trim(),
+          description: patch.description?.trim() ?? "",
+          image: patch.image ?? deleteField(),
+        });
+        const snapshot = await getDoc(reference);
+        return mapTemplate(template.id, template.communityId, snapshot.data());
       },
 
       async updatePrePost(template, which, card) {
@@ -2247,13 +2390,25 @@ export function createFirebaseApi(client: FirebaseClient): Api {
 
       async registrants(event) {
         await requireUser(client);
-        const path = eventDocument(client, event.communityId, event.templateId, event.id).path;
-        const snapshots = await getDocs(collection(client.firestore, path, "event-participants"));
+        const path = eventDocument(
+          client,
+          event.communityId,
+          event.templateId,
+          event.id,
+        ).path;
+        const snapshots = await getDocs(
+          collection(client.firestore, path, "event-participants"),
+        );
         const active = snapshots.docs.filter((snapshot) => {
           const status = stringValue(snapshot.data().status);
           return status !== "canceled" && status !== "banned";
         });
-        const byId = new Map(active.map((snapshot) => [stringValue(snapshot.data().id) ?? snapshot.id, snapshot.data()]));
+        const byId = new Map(
+          active.map((snapshot) => [
+            stringValue(snapshot.data().id) ?? snapshot.id,
+            snapshot.data(),
+          ]),
+        );
         const userIds = [...byId.keys()];
         const details = new Map<string, Record<string, unknown>>();
         for (let from = 0; from < userIds.length; from += 1000) {
@@ -2264,7 +2419,9 @@ export function createFirebaseApi(client: FirebaseClient): Api {
               eventPath: path,
             }),
           );
-          for (const entry of Array.isArray(response.membersDetailsList) ? response.membersDetailsList : []) {
+          for (const entry of Array.isArray(response.membersDetailsList)
+            ? response.membersDetailsList
+            : []) {
             const detail = asRecord(entry);
             const id = stringValue(detail.id);
             if (id) details.set(id, detail);
@@ -2276,17 +2433,22 @@ export function createFirebaseApi(client: FirebaseClient): Api {
           const participant = byId.get(userId) ?? {};
           const registeredAt = optionalIsoDate(participant.createdDate);
           const firstPresentAt = optionalIsoDate(participant.firstPresentTime);
-          const lastPresentAt = optionalIsoDate(participant.mostRecentPresentTime);
+          const lastPresentAt = optionalIsoDate(
+            participant.mostRecentPresentTime,
+          );
           return [
             {
               userId,
               displayName: stringValue(detail.displayName) ?? "",
               email: stringValue(detail.email) ?? "",
-              memberStatus: stringValue(asRecord(detail.membership).status) ?? "",
+              memberStatus:
+                stringValue(asRecord(detail.membership).status) ?? "",
               ...(registeredAt ? { registeredAt } : {}),
               ...(firstPresentAt ? { firstPresentAt } : {}),
               ...(lastPresentAt ? { lastPresentAt } : {}),
-              answers: surveyAnswerTexts(participant.breakoutRoomSurveyQuestions),
+              answers: surveyAnswerTexts(
+                participant.breakoutRoomSurveyQuestions,
+              ),
             },
           ];
         });
@@ -2296,10 +2458,17 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         await requireUser(client);
         try {
           const meeting = `${eventDocument(client, event.communityId, event.templateId, event.id).path}/live-meetings/${event.id}`;
-          const sessions = await getDocs(collection(client.firestore, `${meeting}/breakout-room-sessions`));
+          const sessions = await getDocs(
+            collection(client.firestore, `${meeting}/breakout-room-sessions`),
+          );
           const rooms: BreakoutRoomRecord[] = [];
           for (const session of sessions.docs) {
-            const snapshots = await getDocs(collection(client.firestore, `${meeting}/breakout-room-sessions/${session.id}/breakout-rooms`));
+            const snapshots = await getDocs(
+              collection(
+                client.firestore,
+                `${meeting}/breakout-room-sessions/${session.id}/breakout-rooms`,
+              ),
+            );
             for (const snapshot of snapshots.docs) {
               const data = snapshot.data();
               rooms.push({
@@ -2318,14 +2487,27 @@ export function createFirebaseApi(client: FirebaseClient): Api {
 
       async chatMessages(event) {
         await requireUser(client);
-        const eventPath = eventDocument(client, event.communityId, event.templateId, event.id).path;
-        const response = asRecord(await client.functions.call("GetMeetingChatSuggestionData", { eventPath }));
-        const items = Array.isArray(response.chatsSuggestionsList) ? response.chatsSuggestionsList : [];
+        const eventPath = eventDocument(
+          client,
+          event.communityId,
+          event.templateId,
+          event.id,
+        ).path;
+        const response = asRecord(
+          await client.functions.call("GetMeetingChatSuggestionData", {
+            eventPath,
+          }),
+        );
+        const items = Array.isArray(response.chatsSuggestionsList)
+          ? response.chatsSuggestionsList
+          : [];
         return items.map(asRecord).flatMap((item): ChatRecord[] => {
           if (item.type !== undefined && item.type !== "chat") return [];
           const createdAt = callableTime(item.createdDate);
           const message = stringValue(item.message);
-          const emotion = stringValue(item.emotionType) as EmotionType | undefined;
+          const emotion = stringValue(item.emotionType) as
+            | EmotionType
+            | undefined;
           return [
             {
               ...(createdAt ? { createdAt } : {}),
@@ -2341,14 +2523,21 @@ export function createFirebaseApi(client: FirebaseClient): Api {
 
       async suggestionsAndPolls(event) {
         await requireUser(client);
-        const eventPath = eventDocument(client, event.communityId, event.templateId, event.id).path;
+        const eventPath = eventDocument(
+          client,
+          event.communityId,
+          event.templateId,
+          event.id,
+        ).path;
         const [suggested, polled] = await Promise.all([
           client.functions.call("GetMeetingChatSuggestionData", { eventPath }),
           client.functions.call("GetMeetingPollData", { eventPath }),
         ]);
         const suggestionItems = asRecord(suggested).chatsSuggestionsList;
         const pollItems = asRecord(polled).polls;
-        const suggestions = (Array.isArray(suggestionItems) ? suggestionItems : [])
+        const suggestions = (
+          Array.isArray(suggestionItems) ? suggestionItems : []
+        )
           .map(asRecord)
           .filter((item) => item.type === "suggestion")
           .map((item): SuggestionRecord => {
@@ -2360,21 +2549,27 @@ export function createFirebaseApi(client: FirebaseClient): Api {
               ...(agendaItemId ? { agendaItemId } : {}),
               message: stringValue(item.message) ?? "",
               roomId: stringValue(item.roomId) ?? "",
-              ...(typeof item.upvotes === "number" ? { upvotes: item.upvotes } : {}),
-              ...(typeof item.downvotes === "number" ? { downvotes: item.downvotes } : {}),
+              ...(typeof item.upvotes === "number"
+                ? { upvotes: item.upvotes }
+                : {}),
+              ...(typeof item.downvotes === "number"
+                ? { downvotes: item.downvotes }
+                : {}),
               deleted: item.deleted === true,
             };
           });
-        const polls = (Array.isArray(pollItems) ? pollItems : []).map(asRecord).map((item): PollRecord => {
-          const answeredAt = callableTime(item.answeredDate);
-          return {
-            ...(answeredAt ? { answeredAt } : {}),
-            userId: stringValue(item.userId) ?? "",
-            question: stringValue(item.pollQuestion) ?? "",
-            response: stringValue(item.pollResponse) ?? "",
-            roomId: stringValue(item.roomId) ?? "",
-          };
-        });
+        const polls = (Array.isArray(pollItems) ? pollItems : [])
+          .map(asRecord)
+          .map((item): PollRecord => {
+            const answeredAt = callableTime(item.answeredDate);
+            return {
+              ...(answeredAt ? { answeredAt } : {}),
+              userId: stringValue(item.userId) ?? "",
+              question: stringValue(item.pollQuestion) ?? "",
+              response: stringValue(item.pollResponse) ?? "",
+              roomId: stringValue(item.roomId) ?? "",
+            };
+          });
         return { suggestions, polls };
       },
 
@@ -2392,19 +2587,37 @@ export function createFirebaseApi(client: FirebaseClient): Api {
 
       async recordingUrls(event) {
         await requireUser(client);
-        const eventPath = eventDocument(client, event.communityId, event.templateId, event.id).path;
-        return fileUrls(await client.functions.post("downloadRecording", { eventPath }), RECORDINGS_KEY);
+        const eventPath = eventDocument(
+          client,
+          event.communityId,
+          event.templateId,
+          event.id,
+        ).path;
+        return fileUrls(
+          await client.functions.post("downloadRecording", { eventPath }),
+          RECORDINGS_KEY,
+        );
       },
 
       async transcriptUrls(event) {
         await requireUser(client);
-        const eventPath = eventDocument(client, event.communityId, event.templateId, event.id).path;
-        return fileUrls(await client.functions.post("downloadTranscripts", { eventPath }), TRANSCRIPTS_KEY);
+        const eventPath = eventDocument(
+          client,
+          event.communityId,
+          event.templateId,
+          event.id,
+        ).path;
+        return fileUrls(
+          await client.functions.post("downloadTranscripts", { eventPath }),
+          TRANSCRIPTS_KEY,
+        );
       },
 
       async repairRecording(sessionId) {
         await requireUser(client);
-        const body = asRecord(await client.functions.post("repairSessionArtifacts", { sessionId }));
+        const body = asRecord(
+          await client.functions.post("repairSessionArtifacts", { sessionId }),
+        );
         return { noTranscript: body.transcript === "none" };
       },
 
@@ -2441,6 +2654,23 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return snapshots.docs.map((snapshot) =>
           mapThread(snapshot.id, communityId, snapshot.data()),
         );
+      },
+
+      async get(communityId, threadId) {
+        await requireUser(client);
+        const snapshot = await getDoc(
+          doc(
+            client.firestore,
+            "community",
+            communityId,
+            "discussion-threads",
+            threadId,
+          ),
+        );
+        if (!snapshot.exists() || snapshot.data().isDeleted === true) {
+          throw new ApiError("notFound", t`Post not found`);
+        }
+        return mapThread(threadId, communityId, snapshot.data());
       },
 
       async create(communityId, input) {
@@ -2500,27 +2730,34 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         return mapThread(threadId, communityId, snapshot.data());
       },
 
-      async vote(threadId, vote) {
+      async vote(communityId, threadId, vote) {
         const user = await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
-        const changes = {
+        const threadRef = doc(
+          client.firestore,
+          "community",
+          communityId,
+          "discussion-threads",
+          threadId,
+        );
+        await updateDoc(threadRef, {
           likedByIds:
             vote === "like" ? arrayUnion(user.uid) : arrayRemove(user.uid),
           dislikedByIds:
             vote === "dislike" ? arrayUnion(user.uid) : arrayRemove(user.uid),
-        };
-        await updateDoc(threadRef, changes);
+        });
         const snapshot = await getDoc(threadRef);
-        return mapThread(
-          threadId,
-          threadRef.path.split("/")[1],
-          snapshot.data(),
-        );
+        return mapThread(threadId, communityId, snapshot.data());
       },
 
-      async setEmotion(threadId, emotion) {
+      async setEmotion(communityId, threadId, emotion) {
         const user = await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
+        const threadRef = doc(
+          client.firestore,
+          "community",
+          communityId,
+          "discussion-threads",
+          threadId,
+        );
         await runTransaction(client.firestore, async (transaction) => {
           const snapshot = await transaction.get(threadRef);
           if (!snapshot.exists()) {
@@ -2540,21 +2777,19 @@ export function createFirebaseApi(client: FirebaseClient): Api {
           });
         });
         const snapshot = await getDoc(threadRef);
-        return mapThread(
-          threadId,
-          threadRef.path.split("/")[1],
-          snapshot.data(),
-        );
+        return mapThread(threadId, communityId, snapshot.data());
       },
 
-      async listComments(threadId) {
+      async listComments(threadId, communityId) {
         await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
         const snapshots = await getDocs(
           query(
             collection(
               client.firestore,
-              threadRef.path,
+              "community",
+              communityId,
+              "discussion-threads",
+              threadId,
               "discussion-thread-comments",
             ),
             orderBy("createdAt", "desc"),
@@ -2565,13 +2800,15 @@ export function createFirebaseApi(client: FirebaseClient): Api {
         );
       },
 
-      async addComment(threadId, input) {
+      async addComment(threadId, communityId, input) {
         const user = await requireUser(client);
-        const threadRef = await getThreadReference(client, threadId);
         const commentRef = doc(
           collection(
             client.firestore,
-            threadRef.path,
+            "community",
+            communityId,
+            "discussion-threads",
+            threadId,
             "discussion-thread-comments",
           ),
         );

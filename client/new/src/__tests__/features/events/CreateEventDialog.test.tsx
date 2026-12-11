@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import type { Event, MembershipStatus, NewEventInput, Template } from "@/api/types";
@@ -10,6 +11,7 @@ import { ClockContext } from "@/utils/clock";
 import { useUpcomingEvents } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { useCreateEventDialog } from "@/features/events/CreateEventDialog";
+import { useCreateTemplateDialog } from "@/features/templates/CreateTemplateDialog";
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -25,8 +27,8 @@ const debate = template({ id: "t2", title: "Town hall debate", category: "Civic"
 const retired = template({ id: "t3", title: "Retired format", status: "removed" });
 
 /** Whatever component starts the flow owns the dialog; this one also shows the URL and the upcoming list. */
-function Launcher() {
-  const createEvent = useCreateEventDialog();
+function Launcher({ onCreateTemplate }: { onCreateTemplate?: () => void } = {}) {
+  const createEvent = useCreateEventDialog({ onCreateTemplate });
   const { pathname } = useLocation();
   const { community: c } = useCommunityScope();
   const upcoming = useUpcomingEvents(c.id);
@@ -41,6 +43,31 @@ function Launcher() {
       </ul>
       {createEvent.dialog}
     </ClockContext.Provider>
+  );
+}
+
+/**
+ * Mirrors how `CommunityLayout` wires the two dialogs together: the event dialog's
+ * `onCreateTemplate` only flips a flag here, and an effect opens the template dialog on the next
+ * render, after the event dialog's own close has committed.
+ */
+function LauncherWithTemplates() {
+  const createTemplate = useCreateTemplateDialog();
+  const [openTemplateAfterEventClose, setOpenTemplateAfterEventClose] =
+    useState(false);
+  useEffect(() => {
+    if (!openTemplateAfterEventClose) return;
+    setOpenTemplateAfterEventClose(false);
+    createTemplate.open();
+  }, [openTemplateAfterEventClose]);
+
+  return (
+    <>
+      <Launcher
+        onCreateTemplate={() => setOpenTemplateAfterEventClose(true)}
+      />
+      {createTemplate.dialog}
+    </>
   );
 }
 
@@ -65,7 +92,7 @@ function setup({ templates = [checkIn, debate], status = "member", mobile, creat
         })),
   );
   const listUpcoming = vi.fn(async () => [event({ id: "old", title: "Existing event" })]);
-  const result = renderInCommunity(<Launcher />, {
+  const result = renderInCommunity(<LauncherWithTemplates />, {
     status,
     mobile,
     community: community({ id: "c1", displayId: "civic-lab" }),
@@ -237,13 +264,14 @@ describe("CreateEventDialog", () => {
       expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
     });
 
-    it("lets a moderator start creating a new template, which hands off to the templates page", async () => {
+    it("lets a moderator start creating a new template, closing the event dialog for it", async () => {
       const { user } = setup({ status: "moderator" });
       await open(user);
 
       await user.click(screen.getByRole("button", { name: "Create a new template" }));
 
-      expect(pathname()).toBe("/space/civic-lab/discuss");
+      expect(screen.queryByRole("heading", { name: "Choose Template" })).not.toBeInTheDocument();
+      expect(await screen.findByRole("heading", { name: "Create a template" })).toBeInTheDocument();
     });
 
     it("does not offer new-template creation to a plain member", async () => {
