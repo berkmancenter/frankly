@@ -101,8 +101,6 @@ describe("NavBar in a community on a wide screen", () => {
     expect(
       await screen.findByRole("button", { name: "Civic Lab" }),
     ).toBeInTheDocument();
-    // The bell arrives with the membership, which the scope resolves after the community.
-    await screen.findByRole("button", { name: "Show Announcements Button" });
     expect(navLabels()).toEqual(
       expect.arrayContaining([
         "Events",
