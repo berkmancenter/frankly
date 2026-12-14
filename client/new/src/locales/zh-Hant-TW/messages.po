@@ -49,7 +49,7 @@ msgstr "{0, plural, one {# 則留言} other {# 則留言}}"
 #~ msgstr "{0}"
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:26
+#: src/features/home/HomePage.tsx:30
 msgid "appNameHome"
 msgstr "{appName} - 首頁"
 
@@ -68,7 +68,7 @@ msgstr "{appName} 的服務條款"
 msgid "participantCount"
 msgstr "{count} 位參與者"
 
-#: src/api/firebase/api/shared.ts:457
+#: src/api/firebase/api/shared.ts:460
 msgid "{entity} not found"
 msgstr "找不到{entity}"
 
@@ -560,7 +560,7 @@ msgstr "社區名稱"
 
 #: src/api/firebase/api/communities.ts:108
 #: src/api/firebase/api/communities.ts:184
-#: src/api/firebase/api/shared.ts:286
+#: src/api/firebase/api/shared.ts:289
 msgid "Community not found"
 msgstr "找不到該社群"
 
@@ -938,7 +938,7 @@ msgstr "輸入文字雲提示"
 msgid "forgotPasswordEnterEmail"
 msgstr "輸入您的電子郵件"
 
-#: src/api/firebase/api/shared.ts:447
+#: src/api/firebase/api/shared.ts:450
 msgid "Error in updating agenda ordering. Please refresh."
 msgstr "更新議程順序時發生錯誤。請重新整理頁面。"
 
@@ -1140,7 +1140,7 @@ msgid "hideNotice"
 msgstr "隱藏此通知"
 
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:53
+#: src/features/profile/EventsTab.tsx:42
 msgid "historyHeader"
 msgstr "歷史記錄"
 
@@ -1472,7 +1472,7 @@ msgid "mustBeLoggedInToAccessThisSection"
 msgstr "必須登入才能存取此區塊"
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:51
+#: src/features/home/HomePage.tsx:73
 msgid "myCommunities"
 msgstr "我的社區"
 
@@ -1494,6 +1494,11 @@ msgstr "我的活動"
 #: src/components/layout/ProfileMenu.tsx:73
 msgid "profileMenu.myProfile"
 msgstr "我的個人檔案"
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:117
+msgid "myUpcomingEvents"
+msgstr "我的近期活動"
 
 #. js-lingui-explicit-id
 #: src/features/profile/ProfileTab.tsx:152
@@ -1556,17 +1561,17 @@ msgstr "沒有留言"
 msgid "noDescriptionForEvent"
 msgstr "此活動沒有說明"
 
-#: src/components/EmptyPageContent.tsx:77
-msgid "No events"
-msgstr "尚無活動"
-
 #. js-lingui-explicit-id
 #: src/features/templates/TemplatePage.tsx:398
 msgid "noEvents"
 msgstr "沒有活動"
 
+#: src/components/EmptyPageContent.tsx:77
+msgid "No events"
+msgstr "尚無活動"
+
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:83
+#: src/features/profile/EventsTab.tsx:72
 msgid "noEventsFound"
 msgstr "找不到活動"
 
@@ -1706,8 +1711,8 @@ msgid "Paste or enter URL"
 msgstr "貼上或輸入網址"
 
 #: src/features/home/HomePage.tsx:57
-msgid "Placeholder: the home page is not built yet. This is a plain list of your communities."
-msgstr "預留位置：首頁尚未完成。這裡只是你所屬社群的簡單清單。"
+#~ msgid "Placeholder: the home page is not built yet. This is a plain list of your communities."
+#~ msgstr "預留位置：首頁尚未完成。這裡只是你所屬社群的簡單清單。"
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/AgendaStepCard.tsx:82
@@ -2199,7 +2204,7 @@ msgid "Something went wrong creating the event. Please try again."
 msgstr "建立活動時發生錯誤。請再試一次。"
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:66
+#: src/features/home/HomePage.tsx:82
 msgid "errorLoadingCommunitiesMessage"
 msgstr "載入社群時發生錯誤。請重新整理頁面。"
 
@@ -2235,7 +2240,8 @@ msgstr "載入資源時發生錯誤。"
 msgid "Something went wrong loading the community."
 msgstr "載入社群時發生錯誤。"
 
-#: src/features/profile/EventsTab.tsx:42
+#: src/features/home/HomePage.tsx:122
+#: src/features/profile/EventsTab.tsx:31
 msgid "Something went wrong loading your events."
 msgstr "載入你的活動時發生問題。"
 
@@ -2540,6 +2546,11 @@ msgid "Unknown VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\". Use \"cloudinary\" or
 msgstr "未知的 VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\"。請使用 \"cloudinary\" 或 \"firebase\"。"
 
 #. js-lingui-explicit-id
+#: src/components/CommunitiesCarousel.tsx:100
+msgid "unnamedCommunity"
+msgstr "未命名社群"
+
+#. js-lingui-explicit-id
 #: src/components/layout/SideBar.tsx:104
 msgid "sidebar.unnamedCommunity"
 msgstr "未命名社群"
@@ -2551,7 +2562,7 @@ msgid "unsavedChanges"
 msgstr "未儲存的變更"
 
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:49
+#: src/features/profile/EventsTab.tsx:38
 msgid "upcomingHeader"
 msgstr "即將舉行"
 
@@ -2782,8 +2793,8 @@ msgid "emailAndPasswordMismatchCheck"
 msgstr "您可以檢查您輸入的內容並重試。"
 
 #: src/features/home/HomePage.tsx:80
-msgid "You don't belong to any communities"
-msgstr "你不屬於任何社群"
+#~ msgid "You don't belong to any communities"
+#~ msgstr "你不屬於任何社群"
 
 #. js-lingui-explicit-id
 #: src/app/layouts/RootLayout.tsx:125
@@ -2799,6 +2810,16 @@ msgstr "這些設定有未儲存的變更。要捨棄嗎？"
 #: src/features/events/EditEventDrawer.tsx:117
 msgid "discardEventChanges"
 msgstr "此活動有未儲存的變更。要捨棄嗎？"
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:90
+msgid "youHaventJoinedAnyCommunities"
+msgstr "你還沒有加入任何社群。"
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:125
+msgid "noUpcomingEventsMessage"
+msgstr "你還沒有報名任何近期活動。"
 
 #: src/api/firebase/api/shared.ts:113
 msgid "You must be signed in to continue."

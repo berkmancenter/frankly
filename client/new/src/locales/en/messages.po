@@ -49,7 +49,7 @@ msgstr "{0, plural, one {# Comment} other {# Comments}}"
 #~ msgstr "{0}"
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:26
+#: src/features/home/HomePage.tsx:30
 msgid "appNameHome"
 msgstr "{appName} - Home"
 
@@ -68,7 +68,7 @@ msgstr "{appName} Terms of Service"
 msgid "participantCount"
 msgstr "{count} participants"
 
-#: src/api/firebase/api/shared.ts:457
+#: src/api/firebase/api/shared.ts:460
 msgid "{entity} not found"
 msgstr "{entity} not found"
 
@@ -560,7 +560,7 @@ msgstr "Community Name"
 
 #: src/api/firebase/api/communities.ts:108
 #: src/api/firebase/api/communities.ts:184
-#: src/api/firebase/api/shared.ts:286
+#: src/api/firebase/api/shared.ts:289
 msgid "Community not found"
 msgstr "Community not found"
 
@@ -938,7 +938,7 @@ msgstr "Enter Word Cloud prompt"
 msgid "forgotPasswordEnterEmail"
 msgstr "Enter your email"
 
-#: src/api/firebase/api/shared.ts:447
+#: src/api/firebase/api/shared.ts:450
 msgid "Error in updating agenda ordering. Please refresh."
 msgstr "Error in updating agenda ordering. Please refresh."
 
@@ -1140,7 +1140,7 @@ msgid "hideNotice"
 msgstr "Hide this notice"
 
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:53
+#: src/features/profile/EventsTab.tsx:42
 msgid "historyHeader"
 msgstr "HISTORY"
 
@@ -1472,7 +1472,7 @@ msgid "mustBeLoggedInToAccessThisSection"
 msgstr "Must be logged in to access this section"
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:51
+#: src/features/home/HomePage.tsx:73
 msgid "myCommunities"
 msgstr "My Communities"
 
@@ -1494,6 +1494,11 @@ msgstr "My Events"
 #: src/components/layout/ProfileMenu.tsx:73
 msgid "profileMenu.myProfile"
 msgstr "My Profile"
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:117
+msgid "myUpcomingEvents"
+msgstr "My Upcoming Events"
 
 #. js-lingui-explicit-id
 #: src/features/profile/ProfileTab.tsx:152
@@ -1556,17 +1561,17 @@ msgstr "No Comments"
 msgid "noDescriptionForEvent"
 msgstr "No description for this event"
 
-#: src/components/EmptyPageContent.tsx:77
-msgid "No events"
-msgstr "No events"
-
 #. js-lingui-explicit-id
 #: src/features/templates/TemplatePage.tsx:398
 msgid "noEvents"
 msgstr "No events"
 
+#: src/components/EmptyPageContent.tsx:77
+msgid "No events"
+msgstr "No events"
+
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:83
+#: src/features/profile/EventsTab.tsx:72
 msgid "noEventsFound"
 msgstr "No events found"
 
@@ -1706,8 +1711,8 @@ msgid "Paste or enter URL"
 msgstr "Paste or enter URL"
 
 #: src/features/home/HomePage.tsx:57
-msgid "Placeholder: the home page is not built yet. This is a plain list of your communities."
-msgstr "Placeholder: the home page is not built yet. This is a plain list of your communities."
+#~ msgid "Placeholder: the home page is not built yet. This is a plain list of your communities."
+#~ msgstr "Placeholder: the home page is not built yet. This is a plain list of your communities."
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/AgendaStepCard.tsx:82
@@ -2199,7 +2204,7 @@ msgid "Something went wrong creating the event. Please try again."
 msgstr "Something went wrong creating the event. Please try again."
 
 #. js-lingui-explicit-id
-#: src/features/home/HomePage.tsx:66
+#: src/features/home/HomePage.tsx:82
 msgid "errorLoadingCommunitiesMessage"
 msgstr "Something went wrong loading communities. Please refresh."
 
@@ -2235,7 +2240,8 @@ msgstr "Something went wrong loading resources."
 msgid "Something went wrong loading the community."
 msgstr "Something went wrong loading the community."
 
-#: src/features/profile/EventsTab.tsx:42
+#: src/features/home/HomePage.tsx:122
+#: src/features/profile/EventsTab.tsx:31
 msgid "Something went wrong loading your events."
 msgstr "Something went wrong loading your events."
 
@@ -2540,6 +2546,11 @@ msgid "Unknown VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\". Use \"cloudinary\" or
 msgstr "Unknown VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\". Use \"cloudinary\" or \"firebase\"."
 
 #. js-lingui-explicit-id
+#: src/components/CommunitiesCarousel.tsx:100
+msgid "unnamedCommunity"
+msgstr "Unnamed Community"
+
+#. js-lingui-explicit-id
 #: src/components/layout/SideBar.tsx:104
 msgid "sidebar.unnamedCommunity"
 msgstr "Unnamed Community"
@@ -2551,7 +2562,7 @@ msgid "unsavedChanges"
 msgstr "Unsaved changes"
 
 #. js-lingui-explicit-id
-#: src/features/profile/EventsTab.tsx:49
+#: src/features/profile/EventsTab.tsx:38
 msgid "upcomingHeader"
 msgstr "UPCOMING"
 
@@ -2782,8 +2793,8 @@ msgid "emailAndPasswordMismatchCheck"
 msgstr "You can check what you entered and try again."
 
 #: src/features/home/HomePage.tsx:80
-msgid "You don't belong to any communities"
-msgstr "You don't belong to any communities"
+#~ msgid "You don't belong to any communities"
+#~ msgstr "You don't belong to any communities"
 
 #. js-lingui-explicit-id
 #: src/app/layouts/RootLayout.tsx:125
@@ -2799,6 +2810,16 @@ msgstr "You have unsaved changes to these settings. Discard them?"
 #: src/features/events/EditEventDrawer.tsx:117
 msgid "discardEventChanges"
 msgstr "You have unsaved changes to this event. Discard them?"
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:90
+msgid "youHaventJoinedAnyCommunities"
+msgstr "You haven't joined any communities."
+
+#. js-lingui-explicit-id
+#: src/features/home/HomePage.tsx:125
+msgid "noUpcomingEventsMessage"
+msgstr "You haven't registered for any upcoming events."
 
 #: src/api/firebase/api/shared.ts:113
 msgid "You must be signed in to continue."
