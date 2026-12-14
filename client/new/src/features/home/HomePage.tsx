@@ -13,7 +13,7 @@ import { useMyCommunities } from "@/queries/communities";
 import { useMyEvents } from "@/queries/profile";
 import { fontSizes } from "@/theme/tokens";
 import { appName } from "@/utils/appInfo";
-import { useClock } from "@/utils/clock";
+import { useNow } from "@/utils/useNow";
 import { splitMyEvents } from "@/utils/events/myEvents";
 import { useDocumentTitle } from "@/utils/useDocumentTitle";
 import { useIsMobile } from "@/utils/useResponsive";
@@ -101,11 +101,11 @@ function CommunitiesSection() {
 // The next events the user is registered for, soonest first, or a note that there are none.
 function UpcomingEventsSection() {
   const { t } = useLingui();
-  const clock = useClock();
+  const now = useNow(60_000);
   const events = useMyEvents();
   const upcoming = useMemo(
-    () => splitMyEvents(events.data ?? [], clock.now()).upcoming,
-    [events.data, clock],
+    () => splitMyEvents(events.data ?? [], now).upcoming,
+    [events.data, now],
   );
 
   return (
