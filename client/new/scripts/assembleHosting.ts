@@ -20,7 +20,14 @@
  *
  * Run from client/new with: npm run build:hosting, then `firebase deploy --only hosting:react`.
  */
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compilePattern, loadConfig } from "../../../proxy/src/rules.mts";
@@ -36,7 +43,12 @@ const OUT_DIR = join(CLIENT_DIR, "hosting");
 const ROUTES_JSON = join(CLIENT_DIR, "migrated-routes.json");
 
 type Json = Record<string, unknown>;
-type Rewrite = { source?: string; regex?: string; function?: string; destination?: string };
+type Rewrite = {
+  source?: string;
+  regex?: string;
+  function?: string;
+  destination?: string;
+};
 
 function fail(message: string): never {
   console.error(`assembleHosting: ${message}`);
@@ -44,7 +56,8 @@ function fail(message: string): never {
 }
 
 function requireFile(path: string, hint: string): void {
-  if (!existsSync(path)) fail(`${relative(REPO_ROOT, path)} not found. ${hint}`);
+  if (!existsSync(path))
+    fail(`${relative(REPO_ROOT, path)} not found. ${hint}`);
 }
 
 // RegExp#source escapes "/", which hosting's RE2 patterns don't need.
@@ -52,12 +65,17 @@ function routeRegex(pattern: string): string {
   return compilePattern(pattern).source.replaceAll("\\/", "/");
 }
 
-function assemble(assetBase: string, staticPrefixes: string[]): void {
-  requireFile(join(FLUTTER_DIR, "index.html"), "Build Flutter first (./build-all.sh or flutter build web).");
+function assemble(assetBase: string): void {
+  requireFile(
+    join(FLUTTER_DIR, "index.html"),
+    "Build Flutter first (./build-all.sh or flutter build web).",
+  );
   const reactIndex = join(REACT_DIR, "index.html");
   requireFile(reactIndex, "Run `npm run build:proxied` first.");
   if (!readFileSync(reactIndex, "utf8").includes(`"${assetBase}assets/`)) {
-    fail(`${relative(REPO_ROOT, REACT_DIR)} wasn't built for ${assetBase}. Use \`npm run build:proxied\`, not \`npm run build\`.`);
+    fail(
+      `${relative(REPO_ROOT, REACT_DIR)} wasn't built for ${assetBase}. Use \`npm run build:proxied\`, not \`npm run build\`.`,
+    );
   }
 
   rmSync(OUT_DIR, { recursive: true, force: true });
@@ -68,14 +86,6 @@ function assemble(assetBase: string, staticPrefixes: string[]): void {
   if (existsSync(reactOut)) fail(`Flutter's build already has ${assetBase}.`);
   mkdirSync(dirname(reactOut), { recursive: true });
   cpSync(REACT_DIR, reactOut, { recursive: true });
-
-  for (const prefix of staticPrefixes) {
-    const from = join(reactOut, prefix);
-    const to = join(OUT_DIR, prefix);
-    if (!existsSync(from)) fail(`React's build has no ${prefix} to serve.`);
-    if (existsSync(to)) fail(`Flutter's build already has ${prefix}.`);
-    cpSync(from, to, { recursive: true });
-  }
 }
 
 // Replaces the `react` hosting entry in place, so the rest of the file keeps its formatting.
@@ -99,16 +109,20 @@ function main(): void {
   const hosting = (JSON.parse(source) as { hosting: Json[] }).hosting;
   const web = hosting.find((site) => site.target === "web");
   const react = hosting.find((site) => site.target === "react");
-  if (!web || !react) fail(`firebase.json needs both a "web" and a "react" hosting target.`);
+  if (!web || !react)
+    fail(`firebase.json needs both a "web" and a "react" hosting target.`);
 
   const webRewrites = web.rewrites as Rewrite[];
   const catchAll = webRewrites.at(-1);
-  if (catchAll?.source !== "**") fail(`the "web" rewrites must end with the "**" catch-all.`);
+  if (catchAll?.source !== "**")
+    fail(`the "web" rewrites must end with the "**" catch-all.`);
 
   if (!isDartCurrent()) {
-    fail("client/lib/core/routing/react_routes.g.dart is out of date. Run `npm run routes:flutter`, then rebuild Flutter.");
+    fail(
+      "client/lib/core/routing/react_routes.g.dart is out of date. Run `npm run routes:flutter`, then rebuild Flutter.",
+    );
   }
-  assemble(config.assetBase, config.staticPrefixes);
+  assemble(config.assetBase);
 
   const pages: Rewrite[] = config.routes.map((route) => ({
     regex: routeRegex(route),
@@ -123,7 +137,12 @@ function main(): void {
       ...(web.headers as Json[]),
       {
         source: `${config.assetBase}assets/**`,
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
       },
     ],
     rewrites: [...webRewrites.slice(0, -1), ...pages, catchAll],
