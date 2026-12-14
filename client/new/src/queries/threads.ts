@@ -29,7 +29,7 @@ export function useThreadComments(threadId: string, communityId: string) {
   const api = useApi();
   return useQuery({
     queryKey: qk.threadComments(threadId),
-    queryFn: () => api.threads.listComments(threadId, communityId),
+    queryFn: () => api.threads.listComments(communityId, threadId),
   });
 }
 
@@ -141,15 +141,15 @@ export function useVoteThread(communityId: string, userId: string | undefined) {
   return useMutation({
     mutationFn: ({ threadId, vote }: { threadId: string; vote: Vote }) =>
       api.threads.vote(communityId, threadId, vote),
-    onMutate: ({ threadId, vote }) =>
-      opt.apply(threadId, (t) => {
-        const likedBy = t.likedBy.filter((u) => u !== userId);
-        const dislikedBy = t.dislikedBy.filter((u) => u !== userId);
-        if (userId && vote === "like") likedBy.push(userId);
-        if (userId && vote === "dislike") dislikedBy.push(userId);
-        return { ...t, likedBy, dislikedBy };
-      }),
-    onError: (_e, { threadId }, ctx) => opt.rollback(threadId, ctx),
+    onMutate: async ({ threadId, vote }) => {
+      const before = await opt.apply(threadId, (t) =>
+        withVote(t, userId, vote),
+      );
+      return { threadId, previousVote: voteOf(before, userId) };
+    },
+    onError: (_e, _v, ctx) =>
+      ctx &&
+      opt.rollback(ctx.threadId, (t) => withVote(t, userId, ctx.previousVote)),
     onSettled: (_d, _e, { threadId }) => opt.settle(threadId),
   });
 }
@@ -201,7 +201,7 @@ export function useAddComment(threadId: string, communityId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: { comment: string; replyToCommentId?: string }) =>
-      api.threads.addComment(threadId, communityId, input),
+      api.threads.addComment(communityId, threadId, input),
     onSuccess: (comment) => {
       qc.setQueryData<DiscussionThreadComment[]>(
         qk.threadComments(threadId),

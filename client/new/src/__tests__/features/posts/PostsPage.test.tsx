@@ -340,7 +340,7 @@ describe("PostsPage", () => {
       await user.click(screen.getByRole("button", { name: "Add comment" }));
 
       await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-      expect(api.threads.addComment).toHaveBeenCalledWith("th2", "c1", {
+      expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th2", {
         comment: "Buses are late",
         replyToCommentId: undefined,
       });
@@ -354,11 +354,11 @@ describe("PostsPage", () => {
         api: {
           threads: {
             list: async () => list,
-            listComments: async (threadId: string) =>
+            listComments: async (_communityId: string, threadId: string) =>
               threadId === "th1" ? comments : [],
             addComment: async (
-              _threadId: string,
               _communityId: string,
+              _threadId: string,
               input: { comment: string },
             ) => {
               const added = comment({

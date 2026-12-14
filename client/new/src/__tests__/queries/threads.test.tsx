@@ -99,7 +99,7 @@ describe("useThreadComments", () => {
     });
 
     await waitFor(() => expect(result.current.data).toEqual(comments));
-    expect(api.threads.listComments).toHaveBeenCalledWith("th9", COMMUNITY);
+    expect(api.threads.listComments).toHaveBeenCalledWith(COMMUNITY, "th9");
   });
 });
 
@@ -641,7 +641,7 @@ describe("useAddComment", () => {
       }),
     );
 
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", COMMUNITY, {
+    expect(api.threads.addComment).toHaveBeenCalledWith(COMMUNITY, "th1", {
       comment: "Agreed",
       replyToCommentId: "cm0",
     });

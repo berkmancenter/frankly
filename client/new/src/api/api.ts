@@ -289,7 +289,7 @@ export interface Api {
       which: "pre" | "post",
       card: PrePostCard | null,
     ): Promise<void>;
-    updateSettings(event: Event, settings: EventSettings): Promise<Event>;
+    updateSettings(event: Event, settings: EventSettingsUpdate): Promise<Event>;
     hasAttendedTemplate(templateId: string): Promise<boolean>;
     /** Who signed up, with member details; for admins only. */
     registrants(event: Event): Promise<RegistrantRecord[]>;

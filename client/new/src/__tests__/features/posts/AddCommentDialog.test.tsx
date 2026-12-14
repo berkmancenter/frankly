@@ -51,7 +51,7 @@ describe("AddCommentDialog", () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(api.threads.addComment).toHaveBeenCalledTimes(1);
-    expect(api.threads.addComment).toHaveBeenCalledWith("th7", "c1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th7", {
       comment: "Great idea!",
       replyToCommentId: undefined,
     });
@@ -64,7 +64,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(api.threads.addComment).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", {
       comment: "First line\nSecond line",
       replyToCommentId: undefined,
     });
@@ -77,7 +77,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", {
       comment: "I disagree",
       replyToCommentId: "cm42",
     });
@@ -203,7 +203,7 @@ describe("AddCommentDialog", () => {
     await user.click(submitButton());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.addComment).toHaveBeenCalledWith("th1", "c1", {
+    expect(api.threads.addComment).toHaveBeenCalledWith("c1", "th1", {
       comment: "From my phone",
       replyToCommentId: undefined,
     });
