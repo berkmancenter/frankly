@@ -43,8 +43,8 @@ export function CreateTemplateDialog({
   const queryClient = useQueryClient();
   const toast = useToast();
   const isMobile = useIsMobile();
-  const allTemplateTags = useTemplateTags(community.id).data ?? [];
-  const initialTags = allTemplateTags
+  const allTemplateTags = useTemplateTags(community.id).data;
+  const initialTags = (allTemplateTags ?? [])
     .filter(({ templateId }) => templateId === template?.id)
     .map(({ tag }) => tag);
   const [title, setTitle] = useState(
@@ -61,7 +61,7 @@ export function CreateTemplateDialog({
   const createdRef = useRef<Template | null>(null);
   const editing = action === "edit" && !!template;
   const availableTags = [
-    ...allTemplateTags.map(({ tag }) => tag),
+    ...(allTemplateTags ?? []).map(({ tag }) => tag),
     ...tags,
   ].filter(
     (tag, index, items) =>
@@ -147,6 +147,9 @@ export function CreateTemplateDialog({
         }}
       >
         <Box
+          component="button"
+          type="button"
+          aria-label={t`Upload image`}
           onClick={() => setUploadOpen(true)}
           sx={{
             width: isMobile ? "100%" : 160,

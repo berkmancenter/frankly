@@ -159,7 +159,8 @@ function CreateEventDialog({
             canCreateTemplate={permissions.canCreateTemplate}
             onCreateTemplate={() => {
               onClose();
-              onCreateTemplate?.();
+              if (onCreateTemplate) onCreateTemplate();
+              else navigate(paths.community(community.displayId).templates);
             }}
           />
         )}

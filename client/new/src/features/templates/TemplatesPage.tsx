@@ -91,7 +91,6 @@ export function TemplatesPage() {
                     : undefined
                 }
               />
-              {createTemplate.dialog}
             </Box>
           ) : (
             <>

@@ -145,7 +145,7 @@ export function DiscussionThreadPage() {
       // eslint-disable-next-line lingui/no-unlocalized-strings
       commentsRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [comments.data, searchParams]);
+  }, [comments.data, searchParams, thread.isPending]);
 
   if (thread.isPending || comments.isPending)
     return <LoadingState height={400} />;
