@@ -207,7 +207,7 @@ describe("useUpdateThread", () => {
       }),
     );
 
-    expect(api.threads.update).toHaveBeenCalledWith("th1", {
+    expect(api.threads.update).toHaveBeenCalledWith(COMMUNITY, "th1", {
       content: "Edited",
       imageUrl: undefined,
     });

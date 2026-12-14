@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
 import { describe, expect, it, vi } from "vitest";
-import { comment, thread, user } from "@/__tests__/support/fixtures";
+import { comment, me, thread, user } from "@/__tests__/support/fixtures";
 import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
 import { PostPreviewCard, VoteCluster } from "@/features/posts/PostCards";
 
@@ -14,6 +14,7 @@ function LocationProbe() {
 }
 
 const baseApi = {
+  me: { get: async () => me({ user: user({ id: ME }) }) },
   users: { get: async (id: string) => user({ id, displayName: id === "u2" ? "Grace Hopper" : "Ada Lovelace" }) },
   threads: { listComments: async () => [] },
 };
@@ -38,7 +39,11 @@ describe("VoteCluster", () => {
   function renderVotes(t = thread({ id: "th1" }), options: CommunityRenderOptions = {}) {
     return renderInCommunity(<VoteCluster thread={t} />, {
       ...options,
-      api: { threads: { vote: async () => t }, ...options.api } as CommunityRenderOptions["api"],
+      api: {
+        me: baseApi.me,
+        threads: { vote: async () => t },
+        ...options.api,
+      } as CommunityRenderOptions["api"],
     });
   }
 

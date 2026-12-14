@@ -7,6 +7,7 @@ import type { Vote } from "@/api/api";
 import { EMOTION_EMOJIS, type DiscussionThread } from "@/api/types";
 import {
   comment,
+  me,
   thread,
   user as userFixture,
 } from "@/__tests__/support/fixtures";
@@ -49,6 +50,7 @@ const posts = () => [
 ];
 
 const defaultApi = (list: DiscussionThread[] = posts()) => ({
+  me: { get: async () => me({ user: userFixture({ id: ME }) }) },
   threads: { list: async () => list, listComments: async () => [] },
   users: {
     get: async (id: string) =>
