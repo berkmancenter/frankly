@@ -8,7 +8,7 @@ import { EventCard } from "@/components/events/EventCards";
 import { ErrorState, LoadingState } from "@/components/States";
 import { useUpcomingEvents } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
-import { useCreateEventDialog } from "./CreateEventDialog";
+import { useCreateEventFlow } from "./useCreateEventFlow";
 import { colors } from "@/theme/tokens";
 
 /** `/space/:displayId/discuss/upcoming`: search, a date filter, and the flat list of upcoming events. */
@@ -17,7 +17,7 @@ export function EventsPage() {
   const { community, permissions } = useCommunityScope();
 
   const events = useUpcomingEvents(community.id);
-  const createEvent = useCreateEventDialog();
+  const createEvent = useCreateEventFlow();
   const [search, setSearch] = useState("");
 
   const filtered = (events.data ?? [])

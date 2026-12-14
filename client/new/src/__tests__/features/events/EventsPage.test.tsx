@@ -273,6 +273,26 @@ describe("EventsPage", () => {
       ).toBeInTheDocument();
     });
 
+    it("hands off to the create-template dialog from the event dialog", async () => {
+      const user = userEvent.setup();
+      renderPage({ events: [], status: "moderator" });
+      await user.click(
+        await screen.findByRole("button", { name: "Create an event" }),
+      );
+      await screen.findByRole("heading", { name: "Choose Template" });
+
+      await user.click(
+        screen.getByRole("button", { name: "Create a new template" }),
+      );
+
+      expect(
+        await screen.findByRole("heading", { name: "Create a template" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Choose Template" }),
+      ).not.toBeInTheDocument();
+    });
+
     it("shows no button to someone who cannot create events", async () => {
       renderPage({ events: [], status: "banned" });
       await screen.findByRole("heading", { name: "No events" });
