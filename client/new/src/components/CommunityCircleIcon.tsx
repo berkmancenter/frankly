@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import type { Community } from "@/api/types";
 import { initials } from "@/utils/format";
-import { realImageUrl as resolvedImageUrl } from "@/utils/imageUrl";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 import { colors } from "@/theme/tokens";
 import { Img } from "./Img";
 import { PlaceholderKind } from "./PlaceholderIcon";
