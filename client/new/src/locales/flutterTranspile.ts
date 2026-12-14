@@ -86,7 +86,7 @@ const sourceKeys = messageKeys(sourceArb).sort();
 for (const [locale, arb] of arbs) {
   // Special case zh_Hant_TW to zh-Hant-TW
   const localeKey = locale === "zh_Hant_TW" ? "zh-Hant-TW" : locale;
-  const outDir = join(here, locale);
+  const outDir = join(here, localeKey);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(
     join(outDir, "messages.po"),
