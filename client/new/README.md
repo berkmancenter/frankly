@@ -35,8 +35,10 @@ admin…) are real page loads, so the proxy / hosting rewrites serve them from F
 | CMD                 | Descripton                                                       |
 | ------------------- | ---------------------------------------------------------------- |
 | `build:proxied`     | Make a build in proxy mode.                                      |
+| `build:hosting`     | Full production build with Flutter fallback: see below.          |
 | `dev:proxied`       | Run dev build in proxy mode.                                     |
 | `locales:transpile` | Transpile Flutter ARB catalog files to PO format. (Temp)         |
+| `routes:flutter`    | Regenerate the Dart route list Flutter uses to hand a migrated URL to React. |
 | `skill:translate`   | Use Claude CLI to run the `lingui:find-unwrapped-strings` skill. |
 
 ## Run it
@@ -55,10 +57,13 @@ npm run build        # tsc + vite build
 else is handed back to Flutter. Run it through [`proxy`](../../proxy/README.md) (one origin,
 path-based routing). Standalone there is no Flutter, so a page that is not migrated just says so.
 
-**Deploying with Flutter fallback:** build Flutter (`client/build/web`), then `npm run build:hosting`,
-then `firebase deploy --only hosting:react` from the repo root. The script assembles `hosting/` (Flutter
-at the root, React under `/_new/`) and regenerates the `react` entry in `firebase.json` from the `web`
-entry and `migrated-routes.json`, so rerun it after adding a route.
+**Deploying with Flutter fallback:** `npm run build:hosting` runs the whole production build —
+regenerates Flutter's route list (`routes:flutter`), builds Flutter (`flutter build web`), builds
+React proxied (`build:proxied`), then assembles `client/new/hosting/` (Flutter's build at the root,
+React's under `/_new/`, its static assets alongside) and rewrites the `react` entry in
+`firebase.json` from the `web` entry and `migrated-routes.json`. Then deploy with
+`firebase deploy --only hosting:react` from the repo root. Rerun `build:hosting` (it refuses to run
+if Flutter's generated route list is stale) after adding a route to `migrated-routes.json`.
 
 Needs Node ≥ 26.13. Tooling is pinned to majors that run there (Vite 6, React Router 7,
 TypeScript 5.9, Vitest 3); the newest majors need a newer Node (Vite 8 ≥ 20.19, Vitest 5 ≥ 22.12,
