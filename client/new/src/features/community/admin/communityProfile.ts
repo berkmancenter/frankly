@@ -101,13 +101,3 @@ export function linkProblem(
 
 export const isEmailValid = (value: string) => !value || EMAIL.test(value);
 export const isDisplayIdValid = (value: string) => DISPLAY_ID.test(value);
-
-/** A stable number for a seed string, for picsum.photos placeholders. */
-export function seedOf(text: string): number {
-  let hash = 0;
-  for (const char of text) hash = (hash * 31 + char.charCodeAt(0)) | 0;
-  return Math.abs(hash);
-}
-
-export const placeholderLogo = (communityId: string) =>
-  `https://picsum.photos/seed/${seedOf(communityId)}/160`;

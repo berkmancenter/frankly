@@ -35,7 +35,6 @@ import {
   isDisplayIdValid,
   isEmailValid,
   linkProblem,
-  placeholderLogo,
   type ProfileDraft,
 } from "./communityProfile";
 
@@ -235,7 +234,6 @@ function ProfileForm({ community }: { community: Community }) {
   };
 
   const saveLogo = async (url: string | undefined) => {
-    if (!url || url === logo) return;
     const before = logo;
     setLogo(url);
     try {
@@ -350,7 +348,7 @@ function ProfileForm({ community }: { community: Community }) {
           <LogoField
             image={logo}
             onUpload={saveLogo}
-            onRemove={() => saveLogo(placeholderLogo(community.id))}
+            onRemove={() => saveLogo(undefined)}
           />
           <ThemeColorSection
             value={{ light: draft.light, dark: draft.dark }}

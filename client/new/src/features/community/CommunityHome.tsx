@@ -16,12 +16,14 @@ import { ShareSection } from "@/components/ShareSection";
 import { LoadingState, ErrorState } from "@/components/States";
 import { ThickOutlineButton } from "@/components/ThickOutlineButton";
 import { useCreateEventDialog } from "@/features/events/CreateEventDialog";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 import { useIsMobile } from "@/utils/useResponsive";
 import { useAllEvents, useUpcomingEvents } from "@/queries/events";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { appSize, colors, fontSizes } from "@/theme/tokens";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useDonationsEnabled } from "@/queries/communities";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 
 const ABOUT_LIMIT = 160;
 
@@ -175,11 +177,15 @@ function CommunityDetail({ community }: { community: Community }) {
     >
       {community.profileImageUrl && (
         <Img
-          src={community.profileImageUrl}
+          src={resolvedImageUrl(community.profileImageUrl)}
           radius="200px"
           width={200}
           height={200}
           sx={{ maxWidth: "45%", height: "auto", aspectRatio: "1" }}
+          placeholder={PlaceholderIcon({
+            kind: PlaceholderKind.Community,
+            size: 200,
+          })}
         />
       )}
       <Typography
@@ -233,11 +239,7 @@ function AboutSection({ description }: { description: string }) {
           <Typography
             sx={{ textDecoration: "underline", color: "primary.main" }}
           >
-            {expanded ? (
-              <Trans>Less</Trans>
-            ) : (
-              <Trans>Read More</Trans>
-            )}
+            {expanded ? <Trans>Less</Trans> : <Trans>Read More</Trans>}
           </Typography>
         </ButtonBase>
       )}
