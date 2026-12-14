@@ -4,7 +4,7 @@ import Divider from "@mui/material/Divider";
 import Switch from "@mui/material/Switch";
 import Typography from "@mui/material/Typography";
 import { useLingui } from "@lingui/react/macro";
-import { Fragment, useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useRef, useState, type ReactNode } from "react";
 import {
   ALL_EVENT_SETTING_FLAGS,
   type CommunitySettings,
@@ -45,11 +45,16 @@ export function SettingsTab() {
   const update = useUpdateCommunity();
   const [saving, setSaving] = useState<Set<string>>(new Set());
 
-  // One change at a time per switch, so a double click cannot save the same flip twice.
+  // Tracks whether a settings write is currently in flight to prevent concurrent updates.
+  const writeInFlight = useRef(false);
+
+  // These patches replace whole settings maps, so serialize all settings writes.
   const run =
     (id: string, patch: Parameters<typeof update.mutateAsync>[0]["patch"]) =>
     async () => {
-      if (saving.has(id)) return;
+      // State updates are asynchronous; this also guards rapid clicks across switches.
+      if (writeInFlight.current) return;
+      writeInFlight.current = true;
       setSaving((current) => new Set(current).add(id));
       try {
         await update.mutateAsync({ community, patch });
@@ -61,6 +66,7 @@ export function SettingsTab() {
           }),
         );
       } finally {
+        writeInFlight.current = false;
         setSaving((current) => {
           const next = new Set(current);
           next.delete(id);
