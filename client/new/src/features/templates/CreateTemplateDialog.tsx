@@ -8,7 +8,7 @@ import Select from "@mui/material/Select";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useLingui } from "@lingui/react/macro";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Tag, Template } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
@@ -56,6 +56,9 @@ export function CreateTemplateDialog({
   const [tagInput, setTagInput] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // A template created by an earlier, partially failed submit. Retrying updates it instead of
+  // creating a duplicate.
+  const createdRef = useRef<Template | null>(null);
   const editing = action === "edit" && !!template;
   const availableTags = [
     ...allTemplateTags.map(({ tag }) => tag),
@@ -100,17 +103,12 @@ export function CreateTemplateDialog({
     if (!title.trim()) return;
     setSubmitting(true);
     try {
-      const saved = editing
-        ? await api.templates.update(template!, {
-            title,
-            description,
-            image,
-          })
-        : await api.templates.create(community.id, {
-            title,
-            description,
-            image,
-          });
+      const fields = { title, description, image };
+      const existing = editing ? template : createdRef.current;
+      const saved = existing
+        ? await api.templates.update(existing, fields)
+        : await api.templates.create(community.id, fields);
+      if (!editing) createdRef.current = saved;
       await api.tags.setForTemplate(community.id, saved.id, tags);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: qk.templates(community.id) }),

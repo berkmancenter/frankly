@@ -71,6 +71,26 @@ describe("CreateTemplateDialog", () => {
     expect(afterSubmit).toHaveBeenCalled();
   });
 
+  it("retries a failed tag save without creating the template again", async () => {
+    const user = userEvent.setup();
+    const { api, onClose } = setup();
+    vi.mocked(api.tags.setForTemplate).mockRejectedValueOnce(new Error("offline"));
+    await user.type(await screen.findByRole("textbox", { name: "Template name" }), "Community circle");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+    await waitFor(() => expect(api.tags.setForTemplate).toHaveBeenCalledTimes(1));
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(await screen.findByRole("button", { name: "Create" }));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.templates.create).toHaveBeenCalledTimes(1);
+    expect(api.templates.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "new-template" }),
+      { title: "Community circle", description: "", image: undefined },
+    );
+    expect(api.tags.setForTemplate).toHaveBeenCalledTimes(2);
+  });
+
   it("updates an existing template instead of creating it", async () => {
     const user = userEvent.setup();
     const { api } = setup("edit");
