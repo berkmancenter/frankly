@@ -58,7 +58,7 @@ describe("DataTab", () => {
       { a: 3 },
     );
     const open = (await screen.findByText("Open house")).closest("a")!;
-    expect(within(open).getByText("3 Registered")).toBeInTheDocument();
+    expect(await within(open).findByText("3 Registered")).toBeInTheDocument();
     expect(within(open).getByText("Public")).toBeInTheDocument();
     expect(within(open).getByText("Hosted")).toBeInTheDocument();
     expect(within(open).getByText(/Jan 1 2099, \d+:00(AM|PM)/)).toBeInTheDocument();

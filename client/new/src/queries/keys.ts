@@ -36,6 +36,8 @@ export const qk = {
     ["community", communityId, "pre-post-enabled"] as const,
   donationsEnabled: (communityId: string) =>
     ["community", communityId, "donations-enabled"] as const,
+  externalIntegrations: (communityId: string) =>
+    ["community", communityId, "external-integrations"] as const,
   template: (communityId: string, templateId: string) =>
     ["community", communityId, "templates", templateId] as const,
   templateEvents: (communityId: string, templateId: string) =>

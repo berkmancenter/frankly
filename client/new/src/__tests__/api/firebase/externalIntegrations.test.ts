@@ -2,8 +2,8 @@ import { deleteApp, initializeApp } from "firebase/app";
 import type { Auth } from "firebase/auth";
 import { getDoc, getDocs, getFirestore } from "firebase/firestore";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { CloudFunctions } from "@/api/cloudFunctions";
-import { createFirebaseApi } from "@/api/firebaseApi";
+import { CloudFunctions } from "@/api/firebase/cloudFunctions";
+import { createFirebaseApi } from "@/api/firebase/api";
 import type { ExternalIntegrationInput } from "@/api/types";
 
 vi.mock("firebase/firestore", async (importOriginal) => ({

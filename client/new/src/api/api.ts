@@ -13,6 +13,7 @@ import type {
   CalendarLinks,
   Event,
   EventMessage,
+  EventSettings,
   EventSettingsUpdate,
   EventUpdate,
   ExternalIntegration,
