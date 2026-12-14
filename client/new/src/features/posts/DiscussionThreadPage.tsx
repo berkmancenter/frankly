@@ -26,6 +26,65 @@ import { AddCommentDialog } from "./AddCommentDialog";
 import { EmotionSection } from "./EmotionSection";
 import { VoteCluster } from "./PostCards";
 
+export type CommentGroup = {
+  /** Parent comment, or null when it was deleted or is missing from the list. */
+  parent: DiscussionThreadComment | null;
+  parentId: string;
+  replies: DiscussionThreadComment[];
+};
+
+/**
+ * Groups a newest-first comment list into top-level comments with their replies beneath them.
+ * Top-level comments keep the incoming order. A deleted or missing parent that still has visible
+ * replies is kept as a null parent so the replies retain context.
+ */
+export function groupComments(
+  comments: DiscussionThreadComment[],
+): CommentGroup[] {
+  const groups = new Map<string, CommentGroup>();
+  for (const comment of comments) {
+    if (!comment.replyToCommentId) {
+      groups.set(comment.id, {
+        parent: comment.deleted ? null : comment,
+        parentId: comment.id,
+        replies: [],
+      });
+    }
+  }
+  for (const comment of comments) {
+    const parentId = comment.replyToCommentId;
+    if (!parentId || comment.deleted) continue;
+    let group = groups.get(parentId);
+    if (!group) {
+      group = { parent: null, parentId, replies: [] };
+      groups.set(parentId, group);
+    }
+    group.replies.push(comment);
+  }
+  return [...groups.values()].filter(
+    (group) => group.parent || group.replies.length > 0,
+  );
+}
+
+function DeletedCommentCard() {
+  return (
+    <Box
+      component="article"
+      sx={{ p: "20px", bgcolor: colors.surfaceContainerLowest }}
+    >
+      <Typography
+        sx={{
+          color: colors.onSurfaceVariant,
+          fontStyle: "italic",
+          fontSize: fontSizes.md,
+        }}
+      >
+        <Trans>This comment was deleted.</Trans>
+      </Typography>
+    </Box>
+  );
+}
+
 function CommentCard({
   comment,
   onReply,
@@ -98,6 +157,7 @@ export function DiscussionThreadPage() {
   }
 
   const visibleComments = comments.data.filter((comment) => !comment.deleted);
+  const groups = groupComments(comments.data);
   return (
     <Box component="main" sx={{ pb: "100px" }}>
       <Box sx={{ mx: "auto", width: "100%", maxWidth: 712 }}>
@@ -188,15 +248,30 @@ export function DiscussionThreadPage() {
             )}
           </Box>
           <Box sx={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-            {visibleComments.map((comment) => (
-              <CommentCard
-                key={comment.id}
-                comment={comment}
-                onReply={() => {
-                  setReplyToCommentId(comment.id);
-                  setCommentOpen(true);
-                }}
-              />
+            {groups.map((group) => (
+              <Box
+                key={group.parentId}
+                sx={{ display: "flex", flexDirection: "column", gap: "20px" }}
+              >
+                {group.parent ? (
+                  <CommentCard
+                    comment={group.parent}
+                    onReply={() => {
+                      setReplyToCommentId(group.parentId);
+                      setCommentOpen(true);
+                    }}
+                  />
+                ) : (
+                  <DeletedCommentCard />
+                )}
+                {group.replies.map((reply) => (
+                  <CommentCard
+                    key={reply.id}
+                    comment={reply}
+                    onReply={() => {}}
+                  />
+                ))}
+              </Box>
             ))}
           </Box>
         </Box>
