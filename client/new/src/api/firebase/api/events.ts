@@ -379,6 +379,7 @@ function surveyAnswerTexts(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((entry) => {
     const question = asRecord(entry);
+    if (question.type === "freeText") return stringValue(question.freeTextAnswer) ?? "";
     const chosen = stringValue(question.answerOptionId);
     if (!chosen || !Array.isArray(question.answers)) return "";
     for (const group of question.answers) {

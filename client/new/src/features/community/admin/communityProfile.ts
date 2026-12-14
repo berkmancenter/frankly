@@ -67,7 +67,7 @@ export const draftOf = (community: Community): ProfileDraft => ({
 });
 
 const WEBSITE = /^https?:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/;
-const EMAIL = /^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DISPLAY_ID = /^[a-zA-Z0-9-]*$/;
 
 /** What a social link has to contain, so a pasted profile URL is for the right site. */

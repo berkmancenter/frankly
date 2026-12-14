@@ -143,7 +143,7 @@ export function useJoinRequests(communityId: string) {
 
 export function useSetMemberRole(communityId: string) {
   const api = useApi();
-  const qc = useQueryClient();
+  const invalidate = useInvalidateMembership(communityId);
   return useMutation({
     mutationFn: ({
       userId,
@@ -152,7 +152,7 @@ export function useSetMemberRole(communityId: string) {
       userId: string;
       status: MembershipStatus;
     }) => api.communities.setRole(communityId, userId, status),
-    onSuccess: () => qc.invalidateQueries({ queryKey: qk.members(communityId) }),
+    onSuccess: invalidate,
   });
 }
 

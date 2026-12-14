@@ -100,7 +100,7 @@ export function useEventRecordings(event: Event, enabled: boolean): EventRecordi
 
   useEffect(() => {
     if (enabled) run(false);
-  }, [enabled, run]);
+  }, [enabled, run, sessions.dataUpdatedAt]);
   useEffect(
     () => () => {
       for (const timer of timers.current) clearTimeout(timer);

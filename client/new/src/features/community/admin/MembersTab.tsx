@@ -143,7 +143,16 @@ export function MembersTab() {
     }
     downloadText(
       memberFileName(community.id),
-      toCsv([MEMBER_COLUMNS, ...rows]),
+      toCsv(
+        [MEMBER_COLUMNS, ...rows].map((row) =>
+          row.map((cell) =>
+            typeof cell === "string" &&
+            (/^[\t\r]/.test(cell) || /^[=+\-@]/.test(cell.trim()))
+              ? `'${cell}`
+              : cell,
+          ),
+        ),
+      ),
     );
   };
 
