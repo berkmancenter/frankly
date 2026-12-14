@@ -29,6 +29,7 @@ import { MessageParticipantsDialog } from "./MessageParticipantsDialog";
 import { ParticipantsDialog } from "./ParticipantsDialog";
 import { EventPageParticipantsList } from "@/components/events/EventPageParticipantsList";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import { absoluteUrl, ShareSection } from "@/components/ShareSection";
 import { useToast } from "@/components/Toast";
 import { useGuardSignedIn } from "@/features/auth/SignInDialog";
@@ -152,6 +153,9 @@ export function EventInfoCard({ event }: { event: Event }) {
             height={isMobile ? 100 : 120}
             radius={20}
             alt=""
+            placeholder={
+              <PlaceholderIcon kind={PlaceholderKind.Event} size={48} />
+            }
           />
           {allowed.canEdit && !canceled && <EventActions event={event} />}
         </Box>

@@ -109,9 +109,7 @@ export function createTemplatesApi(client: FirebaseClient): Api["templates"] {
         createdDate: serverTimestamp(),
         title: input.title.trim(),
         url: null,
-        image:
-          input.image ??
-          `https://picsum.photos/seed/${reference.id}/300`,
+        image: input.image ?? null,
         description: input.description?.trim() ?? "",
         category: null,
         eventSettings: null,
@@ -146,13 +144,16 @@ export function createTemplatesApi(client: FirebaseClient): Api["templates"] {
 
     async updatePrePost(template, which, card) {
       await requireUser(client);
-      await updateDoc(templateDocument(client, template.communityId, template.id), {
-        // Firestore field names, not UI text.
+      await updateDoc(
+        templateDocument(client, template.communityId, template.id),
+        {
+          // Firestore field names, not UI text.
 
-        [which === "pre" ? "preEventCardData" : "postEventCardData"]: card
-          ? storedCard(card, which === "pre" ? "preEvent" : "postEvent")
-          : deleteField(),
-      });
+          [which === "pre" ? "preEventCardData" : "postEventCardData"]: card
+            ? storedCard(card, which === "pre" ? "preEvent" : "postEvent")
+            : deleteField(),
+        },
+      );
     },
 
     async upsertAgendaItem(template, item) {
@@ -196,7 +197,9 @@ export function createTemplatesApi(client: FirebaseClient): Api["templates"] {
         collection(client.firestore, "community", communityId, "templates"),
       );
       return snapshots.docs
-        .map((snapshot) => mapTemplate(snapshot.id, communityId, snapshot.data()))
+        .map((snapshot) =>
+          mapTemplate(snapshot.id, communityId, snapshot.data()),
+        )
         .filter((template) => template.status !== "removed")
         .sort((left, right) => left.orderingPriority - right.orderingPriority);
     },

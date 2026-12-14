@@ -16,6 +16,7 @@ import type { EventType, Template } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import {
   combineDateAndTime,
   MonthCalendar,
@@ -409,6 +410,9 @@ function TemplateStep({
                 width="100%"
                 height="100%"
                 sx={{ position: "absolute", inset: 0 }}
+                placeholder={
+                  <PlaceholderIcon kind={PlaceholderKind.Template} size={48} />
+                }
               />
               <Box
                 className="tile-overlay"

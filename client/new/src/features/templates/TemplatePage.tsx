@@ -14,6 +14,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { EventCard } from "@/components/events/EventCards";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import { ErrorState, LoadingState } from "@/components/States";
 import { TemplateCard } from "@/components/TemplateCard";
 import { AgendaTab } from "@/features/content/AgendaTab";
@@ -205,6 +206,9 @@ export function TemplatePage() {
               height={isMobile ? 80 : 120}
               radius={20}
               alt=""
+              placeholder={
+                <PlaceholderIcon kind={PlaceholderKind.Template} size={48} />
+              }
             />
             <Box sx={{ minWidth: 0 }}>
               <Typography
@@ -407,11 +411,9 @@ export function TemplatePage() {
                   </>
                 ) : (
                   <>
-                    {upcoming
-                      .slice(0, eventsShown)
-                      .map((event) => (
-                        <EventCard key={event.id} event={event} />
-                      ))}
+                    {upcoming.slice(0, eventsShown).map((event) => (
+                      <EventCard key={event.id} event={event} />
+                    ))}
                     {eventsShown < upcoming.length && (
                       <Box
                         sx={{
@@ -421,7 +423,9 @@ export function TemplatePage() {
                         }}
                       >
                         <ActionButton
-                          onPress={() => setEventsShown((n) => n + EVENTS_SHOWN)}
+                          onPress={() =>
+                            setEventsShown((n) => n + EVENTS_SHOWN)
+                          }
                         >
                           {t({
                             id: "viewMoreEvents",

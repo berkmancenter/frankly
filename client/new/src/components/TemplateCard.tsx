@@ -5,9 +5,16 @@ import { Link } from "react-router";
 import type { Template } from "@/api/types";
 import { colors } from "@/theme/tokens";
 import { Img } from "./Img";
+import { PlaceholderIcon, PlaceholderKind } from "./PlaceholderIcon";
 
 // A 160px square: the template's picture under a primary-color tint, with its title bottom left.
-export function TemplateCard({ template, to }: { template: Template; to: string }) {
+export function TemplateCard({
+  template,
+  to,
+}: {
+  template: Template;
+  to: string;
+}) {
   return (
     <ButtonBase
       component={Link}
@@ -24,10 +31,23 @@ export function TemplateCard({ template, to }: { template: Template; to: string 
         textAlign: "left",
       }}
     >
-      <Img src={template.image} width="100%" height="100%" sx={{ position: "absolute", inset: 0 }} />
+      <Img
+        src={template.image}
+        width="100%"
+        height="100%"
+        sx={{ position: "absolute", inset: 0 }}
+        placeholder={
+          <PlaceholderIcon kind={PlaceholderKind.Template} size={48} />
+        }
+      />
       <Box
         aria-hidden
-        sx={{ position: "absolute", inset: 0, bgcolor: "primary.main", mixBlendMode: "multiply" }}
+        sx={{
+          position: "absolute",
+          inset: 0,
+          bgcolor: "primary.main",
+          mixBlendMode: "multiply",
+        }}
       />
       <Typography
         sx={{

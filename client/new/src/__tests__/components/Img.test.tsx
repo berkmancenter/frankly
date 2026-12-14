@@ -22,6 +22,15 @@ describe("Img", () => {
     expect(container.firstElementChild).toHaveStyle({ width: "80px", height: "60px" });
   });
 
+  it("shows the placeholder only when there is no src", () => {
+    const { rerender } = renderWithProviders(<Img src={null} placeholder={<span>Nothing here</span>} />);
+    expect(screen.getByText("Nothing here")).toBeInTheDocument();
+
+    rerender(<Img src="https://img.test/a.png" alt="Pic" placeholder={<span>Nothing here</span>} />);
+    expect(screen.queryByText("Nothing here")).not.toBeInTheDocument();
+    expect(screen.getByAltText("Pic")).toBeInTheDocument();
+  });
+
   it("swaps in a broken-image icon when the image fails to load", () => {
     renderWithProviders(<Img src="https://img.test/missing.png" alt="Gone" />);
 

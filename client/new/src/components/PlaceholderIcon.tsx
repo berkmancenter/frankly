@@ -1,0 +1,39 @@
+import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
+import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import type { SxProps, Theme } from "@mui/material/styles";
+import { colors } from "@/theme/tokens";
+
+/** What an image placeholder stands in for. */
+export enum PlaceholderKind {
+  Event = "event",
+  Template = "template",
+}
+
+const ICONS = {
+  [PlaceholderKind.Event]: EventOutlinedIcon,
+  [PlaceholderKind.Template]: DashboardOutlinedIcon,
+} as const;
+
+/** Decorative icon shown where an event or template has no image. Hidden from assistive tech. */
+export function PlaceholderIcon({
+  kind,
+  size = 30,
+  sx,
+}: {
+  kind: PlaceholderKind;
+  /** Icon font size in px. */
+  size?: number;
+  sx?: SxProps<Theme>;
+}) {
+  const Icon = ICONS[kind];
+  return (
+    <Icon
+      aria-hidden
+      data-placeholder={kind}
+      sx={[
+        { fontSize: size, color: colors.surfaceContainerLowest },
+        ...(Array.isArray(sx) ? sx : [sx]),
+      ]}
+    />
+  );
+}
