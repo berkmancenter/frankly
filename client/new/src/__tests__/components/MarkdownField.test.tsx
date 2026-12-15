@@ -8,7 +8,13 @@ import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { MarkdownBody } from "@/components/markdown/MarkdownBody";
 import { MarkdownField } from "@/components/markdown/MarkdownField";
 
-function Harness({ initial = "", onChange }: { initial?: string; onChange?: (markdown: string) => void }) {
+function Harness({
+  initial = "",
+  onChange,
+}: {
+  initial?: string;
+  onChange?: (markdown: string) => void;
+}) {
   const [value, setValue] = useState(initial);
   return (
     <MarkdownField
@@ -24,7 +30,6 @@ function Harness({ initial = "", onChange }: { initial?: string; onChange?: (mar
 }
 
 const toolbarNames = [
-  "Show/Hide markdown preview",
   "Make text bold",
   "Make text italic",
   "Unordered list",
@@ -37,7 +42,9 @@ describe("MarkdownField", () => {
   it("shows the toolbar in the same order as the other client's editor", async () => {
     renderWithProviders(<Harness />);
     const toolbar = await screen.findByRole("toolbar");
-    const buttons = Array.from(toolbar.querySelectorAll("button")).map((button) => button.getAttribute("aria-label"));
+    const buttons = Array.from(toolbar.querySelectorAll("button")).map(
+      (button) => button.getAttribute("aria-label"),
+    );
     expect(buttons).toEqual(toolbarNames);
     expect(screen.getByText("Content")).toBeInTheDocument();
     expect(screen.getByText("Keep it short")).toBeInTheDocument();
@@ -45,17 +52,26 @@ describe("MarkdownField", () => {
 
   it("renders stored markdown as rich text and reports edits as markdown", async () => {
     const onChange = vi.fn();
-    renderWithProviders(<Harness initial={"Hello **there**\n\n- one\n- two"} onChange={onChange} />);
+    renderWithProviders(
+      <Harness
+        initial={"Hello **there**\n\n- one\n- two"}
+        onChange={onChange}
+      />,
+    );
     const box = await screen.findByRole("textbox");
     expect(box.querySelector("strong")?.textContent).toBe("there");
     expect(box.querySelectorAll("li")).toHaveLength(2);
 
     await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: "Insert heading" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "Insert heading" }),
+      );
     });
     await waitFor(() => expect(onChange).toHaveBeenCalled());
     expect(onChange.mock.lastCall?.[0]).toMatch(/^### /);
-    expect(screen.getByRole("button", { name: "Insert heading" })).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("button", { name: "Insert heading" }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
   it("marks the buttons of the formatting at the caret", async () => {
@@ -69,36 +85,25 @@ describe("MarkdownField", () => {
     expect(bold()).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("hides the formatting buttons in preview mode and makes the text read-only", async () => {
-    renderWithProviders(<Harness initial="Hi" />);
-    const box = await screen.findByRole("textbox");
-    expect(box).toHaveAttribute("contenteditable", "true");
-
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: "Show/Hide markdown preview" }));
-    });
-    expect(screen.getByText("Preview mode.")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Make text bold" })).not.toBeInTheDocument();
-    expect(box).toHaveAttribute("contenteditable", "false");
-
-    await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: "Show/Hide markdown preview" }));
-    });
-    expect(box).toHaveAttribute("contenteditable", "true");
-  });
-
   it("inserts a link from the dialog", async () => {
     const onChange = vi.fn();
     renderWithProviders(<Harness initial="Frankly" onChange={onChange} />);
     await screen.findByRole("textbox");
     await act(async () => {
-      await userEvent.click(screen.getByRole("button", { name: "Add hyperlink" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "Add hyperlink" }),
+      );
     });
-    await userEvent.type(screen.getByLabelText("Link URL"), "https://example.com");
+    await userEvent.type(
+      screen.getByLabelText("Link URL"),
+      "https://example.com",
+    );
     await act(async () => {
       await userEvent.click(screen.getByRole("button", { name: "Insert" }));
     });
-    await waitFor(() => expect(onChange.mock.lastCall?.[0]).toContain("https://example.com"));
+    await waitFor(() =>
+      expect(onChange.mock.lastCall?.[0]).toContain("https://example.com"),
+    );
   });
 });
 
@@ -117,9 +122,18 @@ describe("MarkdownField typing", () => {
 
 describe("MarkdownBody", () => {
   it("renders markdown to elements", () => {
-    renderWithProviders(<MarkdownBody markdown={"### Title\n\nSome *text* and [a link](https://example.com)"} />);
-    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("Title");
-    expect(screen.getByRole("link", { name: "a link" })).toHaveAttribute("href", "https://example.com");
+    renderWithProviders(
+      <MarkdownBody
+        markdown={"### Title\n\nSome *text* and [a link](https://example.com)"}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+      "Title",
+    );
+    expect(screen.getByRole("link", { name: "a link" })).toHaveAttribute(
+      "href",
+      "https://example.com",
+    );
     expect(screen.getByText("text").tagName).toBe("EM");
   });
 });
