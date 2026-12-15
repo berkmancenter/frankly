@@ -35,14 +35,71 @@ function useLocaleReady() {
   return ready;
 }
 
+type SparkleSpec = {
+  id: number;
+  left: number;
+  top: number;
+  size: number;
+  delay: number;
+  duration: number;
+};
+
+function makeSparkles(count: number): SparkleSpec[] {
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    left: 5 + Math.random() * 90,
+    top: Math.random() * 100,
+    size: 8 + Math.random() * 8,
+    delay: Math.random() * 2,
+    duration: 1.2 + Math.random() * 1,
+  }));
+}
+
+function Sparkle({ spec }: { spec: SparkleSpec }) {
+  return (
+    <Box
+      component="svg"
+      viewBox="0 0 24 24"
+      aria-hidden
+      sx={{
+        position: "absolute",
+        left: `${spec.left}%`,
+        top: `${spec.top}%`,
+        width: spec.size,
+        height: spec.size,
+        pointerEvents: "none",
+        transform: "translate(-50%, -50%) scale(0)",
+        animation: `ribbonSparkle ${spec.duration}s ease-in-out ${spec.delay}s infinite`,
+        "@keyframes ribbonSparkle": {
+          "0%, 100%": {
+            transform: "translate(-50%, -50%) scale(0) rotate(0deg)",
+            opacity: 0,
+          },
+          "50%": {
+            transform: "translate(-50%, -50%) scale(1) rotate(90deg)",
+            opacity: 1,
+          },
+        },
+      }}
+    >
+      <path
+        d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z"
+        fill="#FFF8C4"
+      />
+    </Box>
+  );
+}
+
 /** Corner ribbon that marks this page as the React app rather than the Flutter one. */
 function ReactAppRibbon() {
+  const [sparkles] = useState(() => makeSparkles(7));
   return (
     <Box
       sx={{
+        overflow: "visible",
         position: "fixed",
-        top: "3rem",
-        right: "-8rem",
+        bottom: "3rem",
+        left: "-8rem",
         zIndex: 1300,
         transition: "transform 0.3s ease-in-out",
         transform: "rotate(45deg)",
@@ -62,6 +119,9 @@ function ReactAppRibbon() {
           "rotate(45deg) scale(1)";
       }}
     >
+      {sparkles.map((s) => (
+        <Sparkle key={s.id} spec={s} />
+      ))}
       <Trans>React App</Trans>
     </Box>
   );
@@ -104,7 +164,6 @@ function SessionGate() {
 
   const { redirectError } = session;
   useEffect(() => {
-    console.error("redirectError:", redirectError);
     if (redirectError && toastedError.current !== redirectError) {
       toastedError.current = redirectError;
       toast.error(
