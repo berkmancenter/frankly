@@ -208,6 +208,7 @@ export function TemplatesPage() {
                     <TemplateCard
                       key={template.id}
                       template={template}
+                      iconColor={community.themeLightColor || colors.surface}
                       to={paths
                         .community(community.displayId)
                         .template(template.id)}

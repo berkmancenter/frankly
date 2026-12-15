@@ -1,3 +1,4 @@
+import { useState } from "react";
 import EditIcon from "@mui/icons-material/Edit";
 import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
@@ -5,7 +6,6 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Chip from "@mui/material/Chip";
 import TextField from "@mui/material/TextField";
 import { useLingui } from "@lingui/react/macro";
-import { useState } from "react";
 import {
   SOCIAL_PLATFORMS,
   type PublicUser,
@@ -19,12 +19,13 @@ import { useToast } from "@/components/Toast";
 import { Upload } from "@/components/Upload";
 import { useMe } from "@/queries/me";
 import { useUpdateProfile } from "@/queries/profile";
+import { resolvedImageUrl } from "@/utils/imageUrl";
+import { colors } from "@/theme/tokens";
 import {
   useProfileTagMutations,
   useTagSuggestions,
   useUserTags,
 } from "@/queries/tags";
-import { colors } from "@/theme/tokens";
 import { ProfileDrawer } from "./ProfileDrawer";
 
 const AVATAR_SIZE = 160;
@@ -124,7 +125,7 @@ function ProfileForm({ user }: { user: PublicUser }) {
         >
           <Avatar
             name={user.displayName}
-            imageUrl={user.imageUrl}
+            imageUrl={resolvedImageUrl(user.imageUrl)}
             size={AVATAR_SIZE}
             ring={false}
           />

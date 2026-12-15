@@ -27,9 +27,11 @@ const ICONS = {
 export function PlaceholderIcon({
   kind,
   size = 30,
+  color = colors.surfaceContainerLowest,
   sx,
 }: {
   kind: PlaceholderKind;
+  color?: string;
   /** Icon font size in px. */
   size?: number;
   sx?: SxProps<Theme>;
@@ -40,7 +42,7 @@ export function PlaceholderIcon({
       aria-hidden
       data-placeholder={kind}
       sx={[
-        { fontSize: size, color: colors.surfaceContainerLowest },
+        { fontSize: size, color: color },
         ...(Array.isArray(sx) ? sx : [sx]),
       ]}
     />

@@ -21,6 +21,7 @@ import { useResourceTags } from "@/queries/tags";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { ResourceDialog } from "./ResourceDialog";
 import { colors } from "@/theme/tokens";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 
 /**
  * `/space/:displayId/resources`: link cards (60px picture, title and tags) with a tag filter
@@ -141,7 +142,18 @@ export function ResourcesPage() {
                       borderRadius: "10px",
                     }}
                   >
-                    <Img src={r.image} width={60} height={60} radius="10px" />
+                    <Img
+                      src={r.image}
+                      width={60}
+                      height={60}
+                      radius="10px"
+                      placeholder={
+                        <PlaceholderIcon
+                          kind={PlaceholderKind.Resource}
+                          size={48}
+                        />
+                      }
+                    />
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                       <Typography>{r.title}</Typography>
                       {(tagsByResource.get(r.id)?.length ?? 0) > 0 && (

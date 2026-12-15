@@ -11,9 +11,11 @@ import { PlaceholderIcon, PlaceholderKind } from "./PlaceholderIcon";
 export function TemplateCard({
   template,
   to,
+  iconColor,
 }: {
   template: Template;
   to: string;
+  iconColor: string;
 }) {
   return (
     <ButtonBase
@@ -29,6 +31,7 @@ export function TemplateCard({
         alignItems: "flex-end",
         justifyContent: "flex-start",
         textAlign: "left",
+        "&:hover .tint-overlay": { opacity: 0.9 },
       }}
     >
       <Img
@@ -37,18 +40,27 @@ export function TemplateCard({
         height="100%"
         sx={{ position: "absolute", inset: 0 }}
         placeholder={
-          <PlaceholderIcon kind={PlaceholderKind.Template} size={48} />
+          <PlaceholderIcon
+            kind={PlaceholderKind.Template}
+            color={iconColor}
+            size={48}
+          />
         }
       />
-      <Box
-        aria-hidden
-        sx={{
-          position: "absolute",
-          inset: 0,
-          bgcolor: "primary.main",
-          mixBlendMode: "multiply",
-        }}
-      />
+      {template.image && (
+        <Box
+          aria-hidden
+          className="tint-overlay"
+          sx={{
+            position: "absolute",
+            inset: 0,
+            bgcolor: "primary.main",
+            opacity: 0.8,
+            mixBlendMode: "multiply",
+            transition: "opacity .15s",
+          }}
+        />
+      )}
       <Typography
         sx={{
           position: "relative",
@@ -62,6 +74,7 @@ export function TemplateCard({
           WebkitLineClamp: 4,
           WebkitBoxOrient: "vertical",
           overflow: "hidden",
+          wordBreak: "break-word",
         }}
       >
         {template.title}
