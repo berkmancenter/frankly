@@ -26,4 +26,12 @@ if (typeof window !== "undefined") {
     }));
   }
   window.scrollTo = vi.fn();
+
+  // jsdom does no layout; the markdown editor (ProseMirror) asks for rects when it scrolls the
+  // caret into view.
+  const rects = () => [] as unknown as DOMRectList;
+  Range.prototype.getClientRects = rects;
+  Range.prototype.getBoundingClientRect = () => new DOMRect();
+  Element.prototype.getClientRects = rects;
+  document.elementFromPoint = () => null;
 }

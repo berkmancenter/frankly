@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { AgendaActions } from "@/features/content/AgendaTab";
 import { AgendaTab } from "@/features/content/AgendaTab";
+import { typeMarkdown } from "@/__tests__/support/markdownField";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 
 function noopActions(over: Partial<AgendaActions> = {}): AgendaActions {
@@ -75,7 +76,7 @@ describe("AgendaTab", () => {
 
     await user.click(screen.getByRole("button", { name: "Add agenda item" }));
     await user.type(screen.getByLabelText("Title"), "New step");
-    await user.type(screen.getByLabelText("Content"), "Some content");
+    await typeMarkdown(user, screen.getByLabelText("Content"), "Some content");
     await user.click(screen.getByRole("button", { name: "Save Agenda Item" }));
 
     expect(actions.save).toHaveBeenCalledWith(expect.objectContaining({ title: "New step", content: "Some content" }));

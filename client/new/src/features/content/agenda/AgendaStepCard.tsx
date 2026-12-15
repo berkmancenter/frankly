@@ -16,8 +16,9 @@ import { useState } from "react";
 import type { AgendaItem } from "@/api/types";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Img } from "@/components/Img";
+import { MarkdownBody } from "@/components/markdown/MarkdownBody";
 import { useToast } from "@/components/Toast";
-import { freeText, wrapAnywhere } from "@/theme/freeText";
+import { wrapAnywhere } from "@/theme/freeText";
 import { colors } from "@/theme/tokens";
 import {
   agendaProblem,
@@ -255,7 +256,7 @@ function StepPreview({ item, typeName }: { item: AgendaItem; typeName: string })
         {typeName}
       </Typography>
       {item.type === "text" && item.content && (
-        <Typography sx={{ color: colors.onSurfaceVariant, ...freeText }}>{item.content}</Typography>
+        <MarkdownBody markdown={item.content} sx={{ color: colors.onSurfaceVariant }} />
       )}
       {item.type === "image" && item.imageUrl && (
         <Img src={item.imageUrl} width="100%" height={200} radius={8} fit="contain" alt={item.title ?? ""} />

@@ -13,6 +13,7 @@ import { AddMoreButton } from "@/components/AddMoreButton";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { Img } from "@/components/Img";
+import { MarkdownField } from "@/components/markdown/MarkdownField";
 import { Upload } from "@/components/Upload";
 import { colors } from "@/theme/tokens";
 import { AGENDA_ITEM_TYPES, type AgendaDraft, type AgendaProblem } from "@/utils/agenda";
@@ -97,16 +98,15 @@ export function AgendaStepFields({ draft, onChange, problem }: Props) {
       return (
         <Box sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           {titleField(t({ id: "enterTextTitle", message: "Title" }))}
-          <TextField
+          <MarkdownField
             label={t({ id: "content", message: "Content" })}
             helperText={t({
               id: "keepItShortHint",
               message: "Keep it short! You don’t want people to spend time reading.",
             })}
             value={draft.content}
-            onChange={(change) => set({ content: change.target.value })}
+            onChange={(content) => set({ content })}
             error={problem === "message"}
-            multiline
             minRows={3}
           />
         </Box>
