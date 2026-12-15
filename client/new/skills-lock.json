@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "tiptap": {
+      "commit": "635839b6942dcbedf902c48ad3d574f46d8d3211",
+      "computedHash": "75e80435dd1ff884dc0c7d20f06d593da95b10f836638631e7dc77b926905da3",
+      "skillPath": ".agents/skills/tiptap/SKILL.md",
+      "source": "ueberdosis/tiptap",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
