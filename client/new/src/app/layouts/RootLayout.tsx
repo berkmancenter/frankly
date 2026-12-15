@@ -67,8 +67,10 @@ function Sparkle({ spec }: { spec: SparkleSpec }) {
         top: `${spec.top}%`,
         width: spec.size,
         height: spec.size,
+        // eslint-disable-next-line lingui/no-unlocalized-strings
         pointerEvents: "none",
         transform: "translate(-50%, -50%) scale(0)",
+        // eslint-disable-next-line lingui/no-unlocalized-strings
         animation: `ribbonSparkle ${spec.duration}s ease-in-out ${spec.delay}s infinite`,
         "@keyframes ribbonSparkle": {
           "0%, 100%": {
