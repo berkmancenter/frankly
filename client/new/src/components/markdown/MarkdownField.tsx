@@ -6,7 +6,6 @@ import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import LinkIcon from "@mui/icons-material/Link";
 import TitleIcon from "@mui/icons-material/Title";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import Box from "@mui/material/Box";
 import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
@@ -49,7 +48,7 @@ export function MarkdownField({
 }: Props) {
   const { t } = useLingui();
   const id = useId();
-  const [previewed, setPreviewed] = useState(false);
+
   const [focused, setFocused] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
 
@@ -80,10 +79,6 @@ export function MarkdownField({
       });
     }
   }, [editor, value]);
-
-  useEffect(() => {
-    editor?.setEditable(!previewed);
-  }, [editor, previewed]);
 
   const active = useEditorState({
     editor,
@@ -144,81 +139,55 @@ export function MarkdownField({
           }}
         >
           <ToolButton
-            label={t({
-              id: "markdownPreview",
-              message: "Show/Hide markdown preview",
-            })}
-            active={previewed}
-            onClick={() => setPreviewed((shown) => !shown)}
+            label={t({ id: "markdownBold", message: "Make text bold" })}
+            active={active.bold}
+            onClick={() => editor?.chain().focus().toggleBold().run()}
           >
-            <VisibilityOutlinedIcon />
+            <FormatBoldIcon />
           </ToolButton>
-          {previewed ? (
-            <Typography
-              sx={{
-                color: colors.onSurfaceVariant,
-                fontStyle: "italic",
-                ml: "6px",
-              }}
-            >
-              {t({ id: "markdownPreviewMode", message: "Preview mode." })}
-            </Typography>
-          ) : (
-            <>
-              <ToolButton
-                label={t({ id: "markdownBold", message: "Make text bold" })}
-                active={active.bold}
-                onClick={() => editor?.chain().focus().toggleBold().run()}
-              >
-                <FormatBoldIcon />
-              </ToolButton>
-              <ToolButton
-                label={t({ id: "markdownItalic", message: "Make text italic" })}
-                active={active.italic}
-                onClick={() => editor?.chain().focus().toggleItalic().run()}
-              >
-                <FormatItalicIcon />
-              </ToolButton>
-              <ToolButton
-                label={t({
-                  id: "markdownUnorderedList",
-                  message: "Unordered list",
-                })}
-                active={active.bulletList}
-                onClick={() => editor?.chain().focus().toggleBulletList().run()}
-              >
-                <FormatListBulletedIcon />
-              </ToolButton>
-              <ToolButton
-                label={t({
-                  id: "markdownOrderedList",
-                  message: "Ordered list",
-                })}
-                active={active.orderedList}
-                onClick={() =>
-                  editor?.chain().focus().toggleOrderedList().run()
-                }
-              >
-                <FormatListNumberedIcon />
-              </ToolButton>
-              <ToolButton
-                label={t({ id: "markdownLink", message: "Add hyperlink" })}
-                active={active.link}
-                onClick={() => setLinkOpen(true)}
-              >
-                <LinkIcon />
-              </ToolButton>
-              <ToolButton
-                label={t({ id: "markdownHeading", message: "Insert heading" })}
-                active={active.heading}
-                onClick={() =>
-                  editor?.chain().focus().toggleHeading({ level: 3 }).run()
-                }
-              >
-                <TitleIcon />
-              </ToolButton>
-            </>
-          )}
+          <ToolButton
+            label={t({ id: "markdownItalic", message: "Make text italic" })}
+            active={active.italic}
+            onClick={() => editor?.chain().focus().toggleItalic().run()}
+          >
+            <FormatItalicIcon />
+          </ToolButton>
+          <ToolButton
+            label={t({
+              id: "markdownUnorderedList",
+              message: "Unordered list",
+            })}
+            active={active.bulletList}
+            onClick={() => editor?.chain().focus().toggleBulletList().run()}
+          >
+            <FormatListBulletedIcon />
+          </ToolButton>
+          <ToolButton
+            label={t({
+              id: "markdownOrderedList",
+              message: "Ordered list",
+            })}
+            active={active.orderedList}
+            onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+          >
+            <FormatListNumberedIcon />
+          </ToolButton>
+          <ToolButton
+            label={t({ id: "markdownLink", message: "Add hyperlink" })}
+            active={active.link}
+            onClick={() => setLinkOpen(true)}
+          >
+            <LinkIcon />
+          </ToolButton>
+          <ToolButton
+            label={t({ id: "markdownHeading", message: "Insert heading" })}
+            active={active.heading}
+            onClick={() =>
+              editor?.chain().focus().toggleHeading({ level: 3 }).run()
+            }
+          >
+            <TitleIcon />
+          </ToolButton>
         </Box>
         <Box
           sx={{
@@ -234,7 +203,7 @@ export function MarkdownField({
             },
           }}
         >
-          {placeholder && active.empty && !previewed && (
+          {placeholder && active.empty && (
             <Typography
               aria-hidden
               sx={{
