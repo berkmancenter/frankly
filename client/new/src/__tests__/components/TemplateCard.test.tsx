@@ -17,7 +17,11 @@ describe("TemplateCard", () => {
     const user = userEvent.setup();
     renderWithProviders(
       <>
-        <TemplateCard template={template()} to="/space/civic-lab/discuss/t1" />
+        <TemplateCard
+          template={template()}
+          to="/space/civic-lab/discuss/t1"
+          iconColor="#000000"
+        />
         <Location />
       </>,
     );
@@ -29,14 +33,24 @@ describe("TemplateCard", () => {
   });
 
   it("shows the template's title", () => {
-    renderWithProviders(<TemplateCard template={template({ title: "Weekly check-in" })} to="/t" />);
+    renderWithProviders(
+      <TemplateCard
+        template={template({ title: "Weekly check-in" })}
+        to="/t"
+        iconColor="#000000"
+      />,
+    );
 
     expect(screen.getByText("Weekly check-in")).toBeInTheDocument();
   });
 
   it("shows the template's picture when it has one", () => {
     const { container } = renderWithProviders(
-      <TemplateCard template={template({ image: "https://img.test/t.png" })} to="/t" />,
+      <TemplateCard
+        template={template({ image: "https://img.test/t.png" })}
+        to="/t"
+        iconColor="#000000"
+      />,
     );
 
     expect(container.querySelector("img")).toHaveAttribute("src", "https://img.test/t.png");
@@ -44,7 +58,11 @@ describe("TemplateCard", () => {
 
   it("shows no image when the template has none", () => {
     const { container } = renderWithProviders(
-      <TemplateCard template={template({ image: undefined })} to="/t" />,
+      <TemplateCard
+        template={template({ image: undefined })}
+        to="/t"
+        iconColor="#000000"
+      />,
     );
 
     expect(container.querySelector("img")).not.toBeInTheDocument();
