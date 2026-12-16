@@ -10,7 +10,7 @@ export const markdownExtensions = [
     link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
     // The toolbar makes h3 only; other levels still parse.
     heading: { levels: [1, 2, 3, 4, 5, 6] },
-    codeBlock: false,
+    codeBlock: {},
     horizontalRule: false,
   }),
   Markdown,

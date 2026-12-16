@@ -61,6 +61,7 @@ export function MarkdownField({
         "aria-labelledby": label ? `${id}-label` : "",
         "aria-describedby": helperText ? `${id}-helper` : "",
         "aria-multiline": "true",
+        "aria-invalid": error ? "true" : "false",
         role: "textbox",
       },
     },

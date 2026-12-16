@@ -9,6 +9,7 @@ import { markdownExtensions } from "./extensions";
 // Rendered text, for both this component and the editor's own content area.
 export const markdownBodyStyles = {
   ...wrapAnywhere,
+  whiteSpace: "pre-wrap",
   "& p, & ul, & ol, & h1, & h2, & h3, & h4, & h5, & h6, & blockquote": { my: 0 },
   "& p + p, & ul + p, & ol + p, & p + ul, & p + ol": { mt: "8px" },
   "& ul, & ol": { pl: "24px" },
