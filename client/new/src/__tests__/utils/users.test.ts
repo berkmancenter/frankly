@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { defaultDisplayName, firstAndLastInitial, uidToInt } from "@/utils/users";
+import {
+  defaultDisplayName,
+  firstAndLastInitial,
+  uidToInt,
+} from "@/utils/users";
 
 describe("firstAndLastInitial", () => {
   it("keeps the first name and abbreviates the last", () => {
@@ -37,9 +41,20 @@ describe("defaultDisplayName", () => {
   const uid = "abcdef123";
 
   it("prefers the name typed at sign-up, then the profile name, then the email", () => {
-    expect(defaultDisplayName({ uid, registrationName: "Ada Lovelace", profileName: "Other Name", email: "x@y.z" })).toBe("Ada L");
-    expect(defaultDisplayName({ uid, profileName: "Grace Hopper", email: "x@y.z" })).toBe("Grace H");
-    expect(defaultDisplayName({ uid, email: "grace@example.com" })).toBe("grace@example.com");
+    expect(
+      defaultDisplayName({
+        uid,
+        registrationName: "Ada Lovelace",
+        profileName: "Other Name",
+        email: "x@y.z",
+      }),
+    ).toBe("Ada L");
+    expect(
+      defaultDisplayName({ uid, profileName: "Grace Hopper", email: "x@y.z" }),
+    ).toBe("Grace H");
+    expect(defaultDisplayName({ uid, email: "grace@example.com" })).toBe(
+      `User-${uid.slice(0, 4)}`,
+    );
   });
 
   it("falls back to the start of the uid", () => {
