@@ -65,7 +65,7 @@ log(`Flutter is ready at ${flutterUrl}; starting proxy on port ${port}`);
 server.listen(port, () => {
   log(`http://localhost:${port}`);
   log(
-    `  React   ${reactUrl}   ← ${config.routes.length} page routes + ${config.assetBase} + ${config.staticPrefixes.join(" ")}`,
+    `  React   ${reactUrl}   ← ${config.routes.length} page routes + ${config.assetBase}`,
   );
   for (const r of config.routes) log(`            ${r}`);
   log(`  Flutter ${flutterUrl}   ← everything else`);
