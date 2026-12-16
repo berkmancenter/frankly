@@ -1,3 +1,4 @@
+/* eslint-disable lingui/no-unlocalized-strings */
 import { FirebaseError, getApp, type FirebaseApp } from "firebase/app";
 import {
   connectFunctionsEmulator,
