@@ -313,28 +313,33 @@ export const mediaMachine = setup({
       audioTrack: null,
       videoTrack: null,
     }),
-    toggleAudio: assign(({ context, self }) => {
+    toggleAudio: assign(({ context }) => {
       const audioEnabled = !context.audioEnabled;
-      const track = context.audioTrack;
-      if (track) {
-        Promise.resolve(track.setEnabled(audioEnabled)).catch(() => {
-          // Notify machine of failed audio track enablement
-          self.send({ type: "AUDIO_SET_FAILED", attempted: audioEnabled });
-        });
-      }
       return { audioEnabled, level: audioEnabled ? context.level : 0 };
     }),
-    toggleVideo: assign(({ context, self }) => {
-      const videoEnabled = !context.videoEnabled;
+    toggleVideo: assign(({ context }) => ({
+      videoEnabled: !context.videoEnabled,
+    })),
+    // Push the (already updated) enabled flag down to the hardware track. Runs after the
+    // toggle assign in the same transition, so context holds the new value.
+    applyAudioEnabled: ({ context, self }) => {
+      const track = context.audioTrack;
+      if (!track) return;
+      const attempted = context.audioEnabled;
+      Promise.resolve(track.setEnabled(attempted)).catch(() => {
+        // Notify machine of failed audio track enablement
+        self.send({ type: "AUDIO_SET_FAILED", attempted });
+      });
+    },
+    applyVideoEnabled: ({ context, self }) => {
       const track = context.videoTrack;
-      if (track) {
-        Promise.resolve(track.setEnabled(videoEnabled)).catch(() => {
-          // Notify machine of failed video track enablement
-          self.send({ type: "VIDEO_SET_FAILED", attempted: videoEnabled });
-        });
-      }
-      return { videoEnabled };
-    }),
+      if (!track) return;
+      const attempted = context.videoEnabled;
+      Promise.resolve(track.setEnabled(attempted)).catch(() => {
+        // Notify machine of failed video track enablement
+        self.send({ type: "VIDEO_SET_FAILED", attempted });
+      });
+    },
     // The hardware call lost; put the flag back the way it was, unless a later toggle already
     // moved past it (that toggle's own outcome, not this stale one, should decide the state).
     revertAudioEnabled: assign(({ context, event }) => {
@@ -466,8 +471,8 @@ export const mediaMachine = setup({
         },
       ],
       on: {
-        TOGGLE_AUDIO: { actions: "toggleAudio" },
-        TOGGLE_VIDEO: { actions: "toggleVideo" },
+        TOGGLE_AUDIO: { actions: ["toggleAudio", "applyAudioEnabled"] },
+        TOGGLE_VIDEO: { actions: ["toggleVideo", "applyVideoEnabled"] },
         AUDIO_SET_FAILED: { actions: "revertAudioEnabled" },
         VIDEO_SET_FAILED: { actions: "revertVideoEnabled" },
         LEVEL: { actions: "storeLevel" },
