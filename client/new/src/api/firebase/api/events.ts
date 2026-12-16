@@ -869,6 +869,19 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
       );
     },
 
+    async getMyParticipant(eventId): Promise<Participant | undefined> {
+      const user = await requireUser(client);
+      const eventRef = await findCollectionGroupDocument(
+        client,
+        "events",
+        eventId,
+      );
+      const snapshot = await getDoc(
+        doc(client.firestore, eventRef.path, "event-participants", user.uid),
+      );
+      return snapshot.exists() ? mapParticipant(snapshot, eventId) : undefined;
+    },
+
     async hasAttendedTemplate(templateId) {
       const user = await requireUser(client);
       const participants = await getDocs(

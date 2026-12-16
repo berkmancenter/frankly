@@ -92,6 +92,19 @@ export interface Api {
     getByDisplayId(displayId: string): Promise<Community>;
     follow(communityId: string): Promise<Membership>;
     unfollow(communityId: string): Promise<void>;
+    /**
+     * The current user's membership in this community, including a pending (or denied) join
+     * request: a community that requires approval leaves no `memberships` doc until the
+     * request is resolved, so that status lives only in the request itself.
+     */
+    getMembership(communityId: string): Promise<Membership>;
+    /**
+     * Another user's membership in this community, from the one membership doc any signed-in
+     * user may read (unlike the member directory, which only admins may ask for). A user with
+     * no membership doc is a nonmember; their join request, if any, is not visible here.
+     */
+    getUserMembership(userId: string, communityId: string): Promise<Membership>;
+    /** The full member directory: only community admins may list it. */
     listMembers(communityId: string): Promise<MemberDetails[]>;
     donationsEnabled(communityId: string): Promise<boolean>;
     /** Whether this community shows pre- and post-event cards. */
@@ -126,6 +139,12 @@ export interface Api {
     create(input: NewEventInput): Promise<Event>;
     get(communityId: string, templateId: string, eventId: string): Promise<Event>;
     listParticipants(eventId: string): Promise<ParticipantWithUser[]>;
+    /**
+     * The signed-in user's own registration, or `undefined` if they never RSVP'd. Readable even
+     * where `listParticipants` is not: hostless and livestream events only let hosts and
+     * moderators list everyone, but anyone may read their own doc.
+     */
+    getMyParticipant(eventId: string): Promise<Participant | undefined>;
     /** RSVPs the signed-in user; with `joinCommunity` they also follow the community. */
     join(event: Event, options?: { joinCommunity?: boolean; survey?: SurveyAnswer[] }): Promise<void>;
     /** Withdraws an RSVP: the signed-in user's, or `participantId`'s when the host or a moderator removes them. */

@@ -20,7 +20,10 @@ export const qk = {
   communityByDisplayId: (displayId: string) => ['communities', 'by-display-id', displayId] as const,
   /** Prefix for everything that belongs to one community. */
   community: (communityId: string) => ['community', communityId] as const,
+  membership: (communityId: string) => ['community', communityId, 'membership'] as const,
   members: (communityId: string) => ['community', communityId, 'members'] as const,
+  /** Under `members`, so a change to the directory refreshes one person's role too. */
+  userMembership: (communityId: string, userId: string) => ['community', communityId, 'members', userId] as const,
   prePostEnabled: (communityId: string) => ['community', communityId, 'pre-post-enabled'] as const,
   donationsEnabled: (communityId: string) => ['community', communityId, 'donations-enabled'] as const,
   template: (communityId: string, templateId: string) => ['community', communityId, 'templates', templateId] as const,
@@ -39,6 +42,8 @@ export const qk = {
   eventMessages: (eventId: string) => ['events', eventId, 'messages'] as const,
   calendarLinks: (eventId: string) => ['events', eventId, 'calendar-links'] as const,
   eventParticipants: (eventId: string) => ['events', eventId, 'participants'] as const,
+  /** Under `eventParticipants`, so an RSVP change refreshes both. */
+  myParticipant: (eventId: string) => ['events', eventId, 'participants', 'me'] as const,
 
   thread: (threadId: string) => ['threads', threadId] as const,
   threadComments: (threadId: string) => ['threads', threadId, 'comments'] as const,

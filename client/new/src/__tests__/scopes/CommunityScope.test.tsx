@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import type { Community, CommunitySettings, MembershipStatus } from "@/api/types";
-import { community, me, membership, template } from "@/__tests__/support/fixtures";
+import { community, membership, template } from "@/__tests__/support/fixtures";
 import { qk } from "@/queries/keys";
 import { renderInCommunity, renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { CommunityScope, useCommunityScope, useCommunityScopeOrNull } from "@/scopes/CommunityScope";
@@ -43,9 +43,9 @@ const apiFor = ({
   status?: MembershipStatus;
   templates?: ReturnType<typeof template>[];
 } = {}) => ({
-  communities: { getByDisplayId: vi.fn<(displayId: string) => Promise<Community>>(async () => c) },
-  me: {
-    get: vi.fn(async () => me({ memberships: status ? [membership({ communityId: c.id, status })] : [] })),
+  communities: {
+    getByDisplayId: vi.fn<(displayId: string) => Promise<Community>>(async () => c),
+    getMembership: vi.fn(async () => membership({ communityId: c.id, status: status ?? "nonmember" })),
   },
   templates: { list: vi.fn(async () => templates) },
 });
@@ -158,12 +158,11 @@ describe("CommunityScope", () => {
       await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("moderator"));
     });
 
-    it("ignores memberships in other communities", async () => {
+    it("asks for membership scoped to this community, not some other one", async () => {
       const api = apiFor();
-      api.me.get.mockResolvedValue(me({ memberships: [membership({ communityId: "other", status: "owner" })] }));
       renderScope(api);
       await screen.findByRole("heading", { name: "Civic Lab" });
-      await waitFor(() => expect(api.me.get).toHaveBeenCalled());
+      await waitFor(() => expect(api.communities.getMembership).toHaveBeenCalledWith("c1"));
       expect(screen.getByTestId("status")).toHaveTextContent("nonmember");
     });
 
@@ -173,26 +172,26 @@ describe("CommunityScope", () => {
       expect(screen.getByTestId("status")).toHaveTextContent("nonmember");
     });
 
-    it("falls back to nonmember when the signed-in user cannot be loaded", async () => {
+    it("falls back to nonmember when the membership cannot be loaded", async () => {
       const api = apiFor();
-      api.me.get.mockRejectedValue(new Error("offline"));
+      api.communities.getMembership.mockRejectedValue(new Error("offline"));
       renderScope(api);
       await screen.findByRole("heading", { name: "Civic Lab" });
-      await waitFor(() => expect(api.me.get).toHaveBeenCalled());
+      await waitFor(() => expect(api.communities.getMembership).toHaveBeenCalled());
       expect(screen.getByTestId("status")).toHaveTextContent("nonmember");
     });
 
-    it("updates when me resolves after the community", async () => {
-      let resolveMe!: (v: ReturnType<typeof me>) => void;
+    it("updates when membership resolves after the community", async () => {
+      let resolveMembership!: (v: ReturnType<typeof membership>) => void;
       const api = apiFor();
-      api.me.get.mockReturnValue(new Promise((r) => (resolveMe = r)));
+      api.communities.getMembership.mockReturnValue(new Promise((r) => (resolveMembership = r)));
       renderScope(api);
 
       await screen.findByRole("heading", { name: "Civic Lab" });
       expect(screen.getByTestId("status")).toHaveTextContent("nonmember");
       expect(permissionsShown().canViewCommunityLinks).toBe(false);
 
-      await act(async () => resolveMe(me({ memberships: [membership({ status: "admin" })] })));
+      await act(async () => resolveMembership(membership({ status: "admin" })));
       await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("admin"));
       expect(permissionsShown().canEditCommunity).toBe(true);
     });
@@ -320,7 +319,9 @@ describe("CommunityScope", () => {
   it("works with the shared renderInCommunity helper", async () => {
     renderInCommunity(<Probe />, { status: "owner", community: community({ name: "Helper Space" }) });
     expect(await screen.findByRole("heading", { name: "Helper Space" })).toBeInTheDocument();
-    expect(screen.getByTestId("status")).toHaveTextContent("owner");
+    // Membership isn't known until the community resolves (it's keyed by the community's id),
+    // so it can lag one tick behind the heading.
+    await waitFor(() => expect(screen.getByTestId("status")).toHaveTextContent("owner"));
   });
 });
 

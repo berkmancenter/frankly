@@ -13,6 +13,7 @@ import {
   useMembers,
   useMyCommunities,
   useUnfollowCommunity,
+  useUserMembership,
 } from "@/queries/communities";
 import { qk } from "@/queries/keys";
 import { useMe } from "@/queries/me";
@@ -275,6 +276,41 @@ describe("useMembers", () => {
       },
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
+  });
+});
+
+describe("useUserMembership", () => {
+  const grace = membership({ userId: "u2", communityId: "c1", status: "facilitator" });
+
+  it("reads one user's membership without asking for the member directory", async () => {
+    const getUserMembership = vi.fn(async () => grace);
+    const listMembers = vi.fn(async () => []);
+    const { result, queryClient } = renderQueryHook(() => useUserMembership("c1", "u2"), {
+      api: { communities: { getUserMembership, listMembers } },
+    });
+    await waitFor(() => expect(result.current.data).toEqual(grace));
+    expect(getUserMembership).toHaveBeenCalledWith("u2", "c1");
+    expect(listMembers).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(qk.userMembership("c1", "u2"))).toEqual(grace);
+  });
+
+  it("stays idle until both the community and the user are known", () => {
+    const getUserMembership = vi.fn(async () => grace);
+    const api = { communities: { getUserMembership } };
+    expect(renderQueryHook(() => useUserMembership(undefined, "u2"), { api }).result.current.fetchStatus).toBe("idle");
+    expect(renderQueryHook(() => useUserMembership("c1", undefined), { api }).result.current.fetchStatus).toBe("idle");
+    expect(getUserMembership).not.toHaveBeenCalled();
+  });
+
+  it("is refreshed along with the member directory", async () => {
+    const getUserMembership = vi.fn(async () => grace);
+    const { result, queryClient } = renderQueryHook(() => useUserMembership("c1", "u2"), {
+      api: { communities: { getUserMembership } },
+    });
+    await waitFor(() => expect(result.current.data).toEqual(grace));
+
+    await act(() => queryClient.invalidateQueries({ queryKey: qk.members("c1") }));
+    await waitFor(() => expect(getUserMembership).toHaveBeenCalledTimes(2));
   });
 });
 
