@@ -30,7 +30,7 @@ import { backoffDelay, withRetryDefaults, type RetryPolicy } from "./retry";
  *    different actor, which is why scopes key their provider by channel.
  *
  * Example usage:
- *   const connection = interpret(connectionMachine, { input: { transport, channel } });
+ *   const connection = createActor(connectionMachine, { input: { transport, channel } });
  *   connection.on('message', (event) => { ... });
  *   connection.send({ type: 'CONNECT' });
  */
