@@ -1,0 +1,20 @@
+{
+  "name": "seed-emulator",
+  "private": true,
+  "description": "Seeds the Firebase emulators with a community full of users and events for local development.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/seed.mjs"
+  },
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.5.4"
+  }
+}
