@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Event, MembershipStatus, Participant } from "@/api/types";
+import type { ChatListener } from "@/api/api";
+import type { Community, Event, EventChatMessage, MembershipStatus, Participant } from "@/api/types";
 import { community, event, me, template, user } from "@/__tests__/support/fixtures";
 import { renderInCommunity } from "@/__tests__/support/renderWithProviders";
 import { EventPage } from "@/features/events/EventPage";
@@ -23,6 +24,7 @@ function setup(
   {
     participants = [] as ReturnType<typeof going>[],
     status = "member" as MembershipStatus,
+    space = undefined as Community | undefined,
     events = {} as Record<string, unknown>,
     api = {} as Record<string, unknown>,
   } = {},
@@ -30,6 +32,7 @@ function setup(
   const current = event({ id: "e1", title: "Weekly chat", creatorId: "host", ...over });
   return renderInCommunity(<EventPage />, {
     status,
+    community: space,
     route: "/space/civic-lab/discuss/t1/e1",
     path: "/space/:displayId/discuss/:templateId/:eventId",
     api: {
@@ -40,6 +43,7 @@ function setup(
         getMyParticipant: async () => participants.find(({ user }) => user.id === "u1")?.participant,
         listUpcoming: async () => [],
         listMessages: async () => [],
+        subscribeChat: vi.fn(() => () => {}),
         join: vi.fn(async () => {}),
         leave: vi.fn(async () => {}),
         cancel: vi.fn(async () => {}),
@@ -258,6 +262,188 @@ describe("announcements", () => {
     );
     expect(await screen.findByText("Room changed")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Delete announcement" })).not.toBeInTheDocument();
+  });
+
+  const several = [
+    messages[0]!,
+    { id: "m2", creatorId: "u1", message: "Bring snacks", createdAt: "2030-01-01T09:00:00.000Z" },
+  ];
+
+  it("shows only the latest on the About tab, and See all opens the Announcements tab", async () => {
+    setup({ creatorId: "host" }, { participants: [going("u1")], events: { listMessages: async () => several } });
+    expect(await screen.findByText("Room changed")).toBeInTheDocument();
+    expect(screen.queryByText("Bring snacks")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "See all" }));
+    expect(await screen.findByText("Bring snacks")).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Announcements", selected: true })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "See all" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the Announcements tab from people who are neither going nor moderating", async () => {
+    setup({ creatorId: "host" });
+    await screen.findByRole("button", { name: "RSVP" });
+    expect(screen.queryByRole("tab", { name: "Announcements" })).not.toBeInTheDocument();
+  });
+
+  it("lets a moderator add one from the tab", async () => {
+    const sendMessage = vi.fn(async () => {});
+    setup({ creatorId: "host" }, { status: "moderator", events: { listMessages: async () => several, sendMessage } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Announcements" }));
+    await userEvent.click(await screen.findByRole("button", { name: "+ Add New" }));
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.type(within(dialog).getByLabelText("Message"), "Doors open at 5");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(sendMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), "Doors open at 5"));
+  });
+
+  it("invites a host to write the first one, and tells a participant to wait for one", async () => {
+    const { unmount } = setup({ creatorId: "host" }, { status: "moderator" });
+    await userEvent.click(await screen.findByRole("tab", { name: "Announcements" }));
+    expect(await screen.findByText("Send a message to all the participants in the group")).toBeInTheDocument();
+    // The info card offers the same button to editors; the tab's is the later one.
+    const buttons = screen.getAllByRole("button", { name: "Message Participants" });
+    expect(buttons).toHaveLength(2);
+    await userEvent.click(buttons[1]!);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    unmount();
+
+    setup({ creatorId: "host" }, { participants: [going("u1")] });
+    await userEvent.click(await screen.findByRole("tab", { name: "Announcements" }));
+    expect(await screen.findByText("If the host sends a message, you'll see it here.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Message Participants" })).not.toBeInTheDocument();
+  });
+});
+
+describe("chat", () => {
+  const withChat = community({ eventSettings: { chat: true } });
+  const line = (over: Partial<EventChatMessage> = {}): EventChatMessage => ({
+    id: "c1",
+    creatorId: "u2",
+    message: "Hello everyone",
+    createdAt: "2030-01-01T10:00:00.000Z",
+    pending: false,
+    removed: false,
+    ...over,
+  });
+  // A fake subscription the test feeds by hand.
+  function chatFeed(initial?: EventChatMessage[]) {
+    let listener: ChatListener | undefined;
+    const stop = vi.fn();
+    const subscribeChat = vi.fn((_event: unknown, next: ChatListener) => {
+      listener = next;
+      if (initial) next.onChange(initial);
+      return stop;
+    });
+    return { subscribeChat, stop, push: (messages: EventChatMessage[]) => listener?.onChange(messages), fail: (error: Error) => listener?.onError(error) };
+  }
+
+  it("offers chat to a participant when the community has it on", async () => {
+    const feed = chatFeed([]);
+    setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    expect(await screen.findByText("Welcome!")).toBeInTheDocument();
+    expect(feed.subscribeChat).toHaveBeenCalledWith(
+      expect.objectContaining({ communityId: "c1", templateId: "t1", id: "e1" }),
+      expect.anything(),
+    );
+  });
+
+  it("has no Chat tab for someone not going, or when chat is off", async () => {
+    const { unmount } = setup({}, { space: withChat });
+    await screen.findByRole("button", { name: "RSVP" });
+    expect(screen.queryByRole("tab", { name: "Chat" })).not.toBeInTheDocument();
+    unmount();
+
+    setup({}, { participants: [going("u1")] });
+    await screen.findByRole("tab", { name: "About" });
+    expect(screen.queryByRole("tab", { name: "Chat" })).not.toBeInTheDocument();
+  });
+
+  it("shows lines as they arrive, with the sender's role, and sends a line on Enter", async () => {
+    const feed = chatFeed([line({ senderStatus: "admin" })]);
+    const sendChatMessage = vi.fn(async () => {});
+    setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat, sendChatMessage } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    expect(await screen.findByText("Hello everyone")).toBeInTheDocument();
+    expect(screen.getByText("ADMIN")).toBeInTheDocument();
+    expect(await screen.findByText("Person u2")).toBeInTheDocument();
+
+    await userEvent.type(screen.getByLabelText("Enter message"), "Hi!{Enter}");
+    await waitFor(() => expect(sendChatMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), "Hi!"));
+    expect(screen.getByLabelText("Enter message")).toHaveValue("");
+
+    act(() => feed.push([line({ id: "c2", creatorId: "u1", message: "Hi!", pending: true }), line({ senderStatus: "admin" })]));
+    expect(await screen.findByText("Hi!")).toBeInTheDocument();
+    expect(screen.getByLabelText("Sending")).toBeInTheDocument();
+  });
+
+  it("does not send a blank line", async () => {
+    const feed = chatFeed([]);
+    const sendChatMessage = vi.fn(async () => {});
+    setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat, sendChatMessage } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    const button = await screen.findByRole("button", { name: "Submit Message Button" });
+    expect(button).toBeDisabled();
+    await userEvent.type(screen.getByLabelText("Enter message"), "   {Enter}");
+    expect(sendChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("lets a moderator take down anyone's line, and others only their own", async () => {
+    const feed = chatFeed([line(), line({ id: "c2", creatorId: "u1", message: "Mine" })]);
+    const removeChatMessage = vi.fn(async () => {});
+    const { unmount } = setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat, removeChatMessage } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    await screen.findByText("Mine");
+    expect(screen.getAllByRole("button", { name: "Remove message" })).toHaveLength(1);
+    await userEvent.click(screen.getByRole("button", { name: "Remove message" }));
+    await waitFor(() => expect(removeChatMessage).toHaveBeenCalledWith(expect.objectContaining({ id: "e1" }), "c2"));
+    unmount();
+
+    const modFeed = chatFeed([line(), line({ id: "c2", creatorId: "u1", message: "Mine" })]);
+    setup({}, { status: "moderator", participants: [going("u1")], space: withChat, events: { subscribeChat: modFeed.subscribeChat } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    await screen.findByText("Mine");
+    expect(screen.getAllByRole("button", { name: "Remove message" })).toHaveLength(2);
+  });
+
+  it("says when a line was removed instead of showing it", async () => {
+    const feed = chatFeed([line({ removed: true })]);
+    setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    expect(await screen.findByText("This message was removed.")).toBeInTheDocument();
+    expect(screen.queryByText("Hello everyone")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove message" })).not.toBeInTheDocument();
+  });
+
+  it("counts others' new lines on the tab until the chat is opened", async () => {
+    const feed = chatFeed([line()]);
+    setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat } });
+    const tab = await screen.findByRole("tab", { name: "Chat" });
+    // What was there on arrival is not news.
+    expect(within(tab).queryByText("1")).not.toBeInTheDocument();
+    act(() =>
+      feed.push([
+        line({ id: "c3", creatorId: "u3", message: "Third" }),
+        line({ id: "c2", creatorId: "u1", message: "Mine" }),
+        line(),
+      ]),
+    );
+    expect(await within(tab).findByText("1")).toBeInTheDocument();
+    await userEvent.click(tab);
+    await waitFor(() => expect(within(tab).queryByText("1")).not.toBeInTheDocument());
+    act(() => feed.push([line({ id: "c4", creatorId: "u3", message: "Fourth" }), line({ id: "c3", creatorId: "u3", message: "Third" })]));
+    await screen.findByText("Fourth");
+    expect(within(tab).queryByText("1")).not.toBeInTheDocument();
+  });
+
+  it("reports when the chat cannot be read, and stops following on leaving", async () => {
+    const feed = chatFeed();
+    const { unmount } = setup({}, { participants: [going("u1")], space: withChat, events: { subscribeChat: feed.subscribeChat } });
+    await userEvent.click(await screen.findByRole("tab", { name: "Chat" }));
+    act(() => feed.fail(new Error("denied")));
+    expect(await screen.findByText("There was an error loading chat messages.")).toBeInTheDocument();
+    unmount();
+    expect(feed.stop).toHaveBeenCalled();
   });
 });
 
