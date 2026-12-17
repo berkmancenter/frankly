@@ -10,6 +10,7 @@
     "/space/:displayId/resources",
     "/space/:displayId/discuss",
     "/space/:displayId/discuss/upcoming",
+    "/space/:displayId/discuss/:templateId",
     "/space/:displayId/admin/:tab"
   ]
 }

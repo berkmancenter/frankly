@@ -351,7 +351,12 @@ export function SideBar({ onClose }: { onClose: () => void }) {
           <DialogTitle id="sidebar-language-dialog-title">
             <Trans id="sidebar.selectLanguage">Select Language</Trans>
           </DialogTitle>
-          <DialogContent sx={{ display: "flex", flexDirection: "column" }}>
+          <DialogContent
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
             {Object.keys(locales).map((locale) => (
               <ActionButton
                 key={locale}
