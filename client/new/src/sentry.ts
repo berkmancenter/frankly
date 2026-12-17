@@ -1,11 +1,13 @@
 import * as Sentry from "@sentry/react";
 
-if (!process.env.VITE_SENTRY_DSN) {
+const env = import.meta.env;
+
+if (!env.VITE_SENTRY_DSN) {
   console.warn("VITE_SENTRY_DSN is not set");
 }
 
 Sentry.init({
-  dsn: process.env.VITE_SENTRY_DSN ?? "",
+  dsn: env.VITE_SENTRY_DSN ?? "",
   integrations: [
     // enables automatic instrumentation
     Sentry.browserTracingIntegration(),
@@ -20,7 +22,7 @@ Sentry.init({
   // Enables Tracing.
   // Set to 1.0 to capture 100% of spans for tracing.
   // We recommend reducing this value in production.
-  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+  tracesSampleRate: env.PROD ? 0.1 : 1.0,
   // Set trace propagation targets for your API requests
   tracePropagationTargets: [/^\//, /^https:\/\/yourserver\.io\/api/],
   // Capture replays for 10% of all sessions,
