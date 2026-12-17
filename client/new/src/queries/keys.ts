@@ -69,6 +69,9 @@ export const qk = {
   recordingSessions: (eventId: string) =>
     ["events", eventId, "recording-sessions"] as const,
   eventChat: (eventId: string) => ["events", eventId, "chat-data"] as const,
+  /** The live chat on the event page; filled by a subscription, never fetched. */
+  eventChatMessages: (eventId: string) =>
+    ["events", eventId, "chat"] as const,
   eventSuggestionsPolls: (eventId: string) =>
     ["events", eventId, "suggestions-polls"] as const,
   /** Under `eventParticipants`, so an RSVP change refreshes both. */

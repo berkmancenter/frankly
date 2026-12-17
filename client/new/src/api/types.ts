@@ -376,6 +376,21 @@ export interface EventMessage {
   message: string;
 }
 
+/** One line of the live chat on an event's page. */
+export interface EventChatMessage {
+  id: string;
+  creatorId: string;
+  message: string;
+  /** ISO time; the server's once it has stamped the write, an estimate while `pending`. */
+  createdAt: string;
+  /** Still on its way to the server (shown with a spinner). */
+  pending: boolean;
+  /** Taken down by its author or a moderator; the line stays, the text is replaced. */
+  removed: boolean;
+  /** The sender's role in the community when they wrote it: moderators get a badge. */
+  senderStatus?: MembershipStatus;
+}
+
 /** What the edit drawer changes; absent fields are left alone. */
 export interface EventUpdate {
   eventType?: EventType;

@@ -6,13 +6,21 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 
-export type EmptyPageType = "posts" | "events" | "resources" | "templates";
+export type EmptyPageType =
+  | "posts"
+  | "events"
+  | "resources"
+  | "templates"
+  | "chats"
+  | "announcements";
 
 const ICONS: Record<EmptyPageType, string> = {
   posts: "💬",
   events: "🗓",
   resources: "📋",
   templates: "📒",
+  chats: "🗨️",
+  announcements: "📣",
 };
 
 function buttonLabel(type: EmptyPageType): MessageDescriptor {
@@ -25,6 +33,10 @@ function buttonLabel(type: EmptyPageType): MessageDescriptor {
       return msg`Create a resource`;
     case "templates":
       return msg`Create a template`;
+    case "chats":
+      return msg`Say something`;
+    case "announcements":
+      return msg`Message Participants`;
   }
 }
 
@@ -77,6 +89,8 @@ export function EmptyPageContent({
             events: t`No events`,
             resources: t`No resources`,
             templates: t`No templates`,
+            chats: t`No messages`,
+            announcements: t`No announcements`,
           }[type]}
       </Typography>
       <Typography
@@ -89,6 +103,8 @@ export function EmptyPageContent({
             events: t`When new events are added, you'll see them here.`,
             resources: t`When new resources are added, you'll see them here.`,
             templates: t`When new templates are added, you'll see them here.`,
+            chats: t`When someone writes in the chat, you'll see it here.`,
+            announcements: t`If the host sends a message, you'll see it here.`,
           }[type]}
       </Typography>
       {onButtonPress && (

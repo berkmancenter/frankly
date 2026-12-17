@@ -12,6 +12,7 @@ import type {
   EmotionType,
   CalendarLinks,
   Event,
+  EventChatMessage,
   EventMessage,
   EventSettings,
   EventSettingsUpdate,
@@ -42,6 +43,14 @@ import type {
 } from "./types";
 
 export type ApiErrorCode = "notFound" | "invalid";
+
+/** Where an event lives: enough to address its documents. */
+export type EventRef = Pick<Event, "communityId" | "templateId" | "id">;
+
+export interface ChatListener {
+  onChange(messages: EventChatMessage[]): void;
+  onError(error: Error): void;
+}
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
@@ -261,6 +270,16 @@ export interface Api {
     /** Posts an announcement to the event's participants (the server also emails them). */
     sendMessage(event: Event, message: string): Promise<void>;
     removeMessage(event: Event, messageId: string): Promise<void>;
+    /**
+     * Follows the event's chat: `onChange` gets the latest messages, newest first, as soon as
+     * they are known and again on every change (the sender's own appear at once, `pending`).
+     * Returns the function that stops following.
+     */
+    subscribeChat(event: EventRef, listener: ChatListener): () => void;
+    /** Writes a line to the event's chat; `subscribeChat` reports it, so nothing is returned. */
+    sendChatMessage(event: EventRef, message: string): Promise<void>;
+    /** Takes a chat line down; allowed for its author and moderators. */
+    removeChatMessage(event: EventRef, messageId: string): Promise<void>;
     update(event: Event, patch: EventUpdate): Promise<Event>;
     /** Resets the event's agenda to the template's current one; who is going is untouched. */
     refreshFromTemplate(event: Event): Promise<void>;

@@ -46,6 +46,19 @@ export const formatMonthShortUpper = (d: Date, locale?: string) =>
 export const formatWeekdayShort = (d: Date, locale?: string) =>
   weekdayShort(resolveLocale(locale)).format(d);
 
+const monthDayTime = cachedFormatter({
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: true,
+});
+
+/** Chat line stamp, no year: `Nov 4, 06:15 PM`. */
+export function formatChatStamp(date: Date, locale?: string): string {
+  return monthDayTime(resolveLocale(locale)).format(date);
+}
+
 /** Community announcement stamp: `Nov 4, 2026, 6:15 PM`. */
 export function formatLongStamp(date: Date, locale?: string): string {
   return monthDayYearTime(resolveLocale(locale)).format(date);

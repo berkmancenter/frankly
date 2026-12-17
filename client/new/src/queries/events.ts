@@ -1,10 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { useApi } from "@/api/ApiProvider";
-import type { Api } from "@/api/api";
+import type { Api, EventRef } from "@/api/api";
 import type {
   AgendaItem,
   BreakoutAssignmentMethod,
   Event,
+  EventChatMessage,
   EventSettingsUpdate,
   EventUpdate,
   NewEventInput,
@@ -104,6 +111,56 @@ export function useEventMessages(event: Event | undefined) {
     queryKey: qk.eventMessages(event?.id ?? ""),
     queryFn: () => api.events.listMessages(event!),
     enabled: !!event,
+  });
+}
+
+/**
+ * The event's live chat, newest first. The subscription writes into the query cache, so the
+ * list is shared with anything else reading the same key; `isPending` until the first batch.
+ */
+export function useEventChat(event: EventRef | undefined) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const [error, setError] = useState<Error>();
+  // The ids, not the object: a refetched event is a new object but the same chat.
+  const communityId = event?.communityId;
+  const templateId = event?.templateId;
+  const eventId = event?.id;
+  useEffect(() => {
+    if (!communityId || !templateId || !eventId) return;
+    setError(undefined);
+    return api.events.subscribeChat(
+      { communityId, templateId, id: eventId },
+      {
+        onChange: (messages) =>
+          qc.setQueryData(qk.eventChatMessages(eventId), messages),
+        onError: setError,
+      },
+    );
+  }, [api, qc, communityId, templateId, eventId]);
+  const query = useQuery<EventChatMessage[]>({
+    queryKey: qk.eventChatMessages(eventId ?? ""),
+    queryFn: skipToken,
+    // The subscription keeps it current; nothing to refetch.
+    staleTime: Infinity,
+  });
+  const messages = query.data;
+  return { messages, error, isPending: !messages && !error };
+}
+
+export function useSendChatMessage() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: ({ event, message }: { event: EventRef; message: string }) =>
+      api.events.sendChatMessage(event, message),
+  });
+}
+
+export function useRemoveChatMessage() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: ({ event, messageId }: { event: EventRef; messageId: string }) =>
+      api.events.removeChatMessage(event, messageId),
   });
 }
 

@@ -1,8 +1,9 @@
+import Badge from "@mui/material/Badge";
 import Box from "@mui/material/Box";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import { useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { ErrorState, LoadingState } from "@/components/States";
@@ -12,6 +13,7 @@ import {
   useClearAgenda,
   useDeleteAgendaItem,
   useEvent,
+  useEventChat,
   useMyParticipant,
   useReorderAgenda,
   useUpdatePrePost,
@@ -20,16 +22,22 @@ import {
 import { useCurrentUserId } from "@/queries/me";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { eventPermissions } from "@/utils/events/eventPermissions";
+import { unreadChatCount } from "@/utils/events/chatUnread";
 import { eventSettingValue } from "@/utils/events/eventSettings";
 import { cardHasData } from "@/utils/prePost";
 import { useIsMobile } from "@/utils/useResponsive";
-import { isFacilitator } from "@/utils/membership";
+import { isFacilitator, isMod } from "@/utils/membership";
 import { BreakoutsSection } from "./BreakoutsSection";
 import { EditTemplateNotice } from "./EditTemplateNotice";
 import { EventAbout } from "./EventAbout";
+import { EventAnnouncementsTab } from "./EventAnnouncements";
+import { EventChatTab } from "./EventChatTab";
 import { EventInfoCard } from "./EventInfoCard";
 
-type TabId = "about" | "agenda" | "ctas";
+type TabId = "about" | "agenda" | "chat" | "messages" | "ctas";
+
+// A CSS selector, not UI text.
+const BADGE_SELECTOR = "& .MuiBadge-badge";
 
 // `/space/:displayId/discuss/:templateId/:eventId`: the event's card (when, who, RSVP) beside what it is about.
 export function EventPage() {
@@ -50,6 +58,46 @@ export function EventPage() {
   const reorderSteps = useReorderAgenda();
   const updatePrePost = useUpdatePrePost();
 
+  const settingLayers = [
+    event.data?.eventSettings,
+    templates.find((candidate) => candidate.id === event.data?.templateId)
+      ?.eventSettings,
+    community.eventSettings,
+  ];
+  const permissions = event.data
+    ? eventPermissions({
+        event: event.data,
+        userId: meId,
+        status,
+        settings: community.settings,
+        isParticipant,
+      })
+    : undefined;
+  const canEdit = permissions?.canEdit ?? false;
+  const isHost = permissions?.isHost ?? false;
+  // Chat is for people in the event, when the host has it on.
+  const showChat =
+    !!event.data &&
+    (isParticipant || canEdit) &&
+    eventSettingValue("chat", settingLayers);
+  // Followed while the page is open, whichever tab shows, so the badge can count new lines.
+  const chat = useEventChat(showChat ? event.data : undefined);
+  const [lastReadId, setLastReadId] = useState<string | null>();
+  const newestFromOthers = chat.messages?.find(
+    (message) => message.creatorId !== meId,
+  )?.id;
+  const chatOpen = tab === "chat" && showChat;
+  useEffect(() => {
+    // Everything so far counts as read on arrival, and whatever arrives while the chat is open.
+    if (chat.messages && (chatOpen || lastReadId === undefined)) {
+      setLastReadId(newestFromOthers ?? null);
+    }
+  }, [chat.messages, chatOpen, lastReadId, newestFromOthers]);
+  const unread =
+    chatOpen || !chat.messages || lastReadId === undefined
+      ? 0
+      : unreadChatCount(chat.messages, meId, lastReadId);
+
   if (event.isPending) return <LoadingState height={400} />;
   // Not `isError`: a failed background refetch keeps the cached event, and unmounting the page
   // for it would discard open drawers and unsaved edits.
@@ -65,30 +113,24 @@ export function EventPage() {
     );
   }
 
-  const { canEdit, isHost } = eventPermissions({
-    event: event.data,
-    userId: meId,
-    status,
-    settings: community.settings,
-    isParticipant,
-  });
   const hasPrePost =
     cardHasData(event.data.preEventCard) ||
     cardHasData(event.data.postEventCard);
   // Hosts set the cards up; participants only see them once there is something to see.
   // The agenda is public unless the host turned previews off; hosts and facilitators always see it.
-  const agendaPreview = eventSettingValue("agendaPreview", [
-    event.data.eventSettings,
-    templates.find((candidate) => candidate.id === event.data.templateId)
-      ?.eventSettings,
-    community.eventSettings,
-  ]);
+  const agendaPreview = eventSettingValue("agendaPreview", settingLayers);
   const showAgenda = agendaPreview || isHost || isFacilitator(status);
+  // Announcements go to participants; moderators may read them too.
+  const showMessages = isParticipant || isMod(status);
   const showCtas = canEdit || (isParticipant && hasPrePost);
-  const current: TabId =
-    (tab === "ctas" && !showCtas) || (tab === "agenda" && !showAgenda)
-      ? "about"
-      : tab;
+  const available: Record<TabId, boolean> = {
+    about: true,
+    agenda: showAgenda,
+    chat: showChat,
+    messages: showMessages,
+    ctas: showCtas,
+  };
+  const current: TabId = available[tab] ? tab : "about";
 
   return (
     <>
@@ -126,6 +168,28 @@ export function EventPage() {
                     sx={{ textTransform: "uppercase" }}
                   />
                 )}
+                {showChat && (
+                  <Tab
+                    value="chat"
+                    label={
+                      <Badge
+                        badgeContent={unread}
+                        color="error"
+                        sx={{ [BADGE_SELECTOR]: { right: -14, top: 8 } }}
+                      >
+                        {t({ id: "chat", message: "Chat" })}
+                      </Badge>
+                    }
+                    sx={{ textTransform: "uppercase", overflow: "visible" }}
+                  />
+                )}
+                {showMessages && (
+                  <Tab
+                    value="messages"
+                    label={t({ id: "announcements", message: "Announcements" })}
+                    sx={{ textTransform: "uppercase" }}
+                  />
+                )}
                 {showCtas && (
                   <Tab
                     value="ctas"
@@ -134,7 +198,25 @@ export function EventPage() {
                   />
                 )}
               </Tabs>
-              {current === "about" && <EventAbout event={event.data} />}
+              {current === "about" && (
+                <EventAbout
+                  event={event.data}
+                  canSeeAnnouncements={showMessages}
+                  // Tab id, not UI text.
+                  // eslint-disable-next-line lingui/no-unlocalized-strings
+                  onSeeAllAnnouncements={() => setTab("messages")}
+                />
+              )}
+              {current === "chat" && (
+                <EventChatTab
+                  event={event.data}
+                  chat={chat}
+                  canModerate={isMod(status)}
+                />
+              )}
+              {current === "messages" && (
+                <EventAnnouncementsTab event={event.data} canEdit={canEdit} />
+              )}
               {current === "agenda" && (
                 <AgendaTab
                   items={event.data.agendaItems}
