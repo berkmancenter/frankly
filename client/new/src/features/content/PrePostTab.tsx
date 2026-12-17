@@ -129,6 +129,21 @@ function CardPanel({
     which === "pre"
       ? t({ id: "preEvent", message: "Pre-event" })
       : t({ id: "postEvent", message: "Post-event" });
+  // Leaving edit mode with unsaved changes asks before discarding them.
+  const toggleEditing = async () => {
+    if (editing && dirty) {
+      const discard = await confirm({
+        mainText: t({
+          id: "confirmDiscardChanges",
+          message: "Are you sure you want to discard changes?",
+        }),
+        cancelText: t({ id: "cancel", message: "Cancel" }),
+      });
+      if (!discard) return;
+      setDirty(false);
+    }
+    setEditing(!editing);
+  };
   const onDelete = async () => {
     const yes = await confirm({
       title:
@@ -191,10 +206,9 @@ function CardPanel({
                   ? t({ id: "viewCard", message: "View card" })
                   : t({ id: "editCard", message: "Edit card" })
               }
-              disabled={dirty}
               onClick={() => {
                 setExpanded(true);
-                setEditing(!editing);
+                void toggleEditing();
               }}
             >
               {editing ? <CloseIcon /> : <EditIcon />}

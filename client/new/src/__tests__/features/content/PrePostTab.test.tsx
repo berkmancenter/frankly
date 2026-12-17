@@ -88,6 +88,24 @@ describe("PrePostTab (editor)", () => {
     expect(screen.queryByLabelText("Enter Headline")).not.toBeInTheDocument();
   });
 
+  it("asks before discarding unsaved edits when leaving the editor", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<PrePostTab pre={filledCard()} post={undefined} canEdit onSave={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Edit card" }));
+    await user.type(screen.getByLabelText("Enter Headline"), "!");
+    await user.click(screen.getByRole("button", { name: "View card" }));
+    expect(screen.getByText("Are you sure you want to discard changes?")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByLabelText("Enter Headline")).toHaveValue("Welcome!!");
+
+    await user.click(screen.getByRole("button", { name: "View card" }));
+    await user.click(screen.getByRole("button", { name: "Yes" }));
+    expect(screen.queryByLabelText("Enter Headline")).not.toBeInTheDocument();
+    expect(screen.getByText("Welcome!")).toBeInTheDocument();
+  });
+
   it("edits and saves a card's headline, message and a link", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn().mockResolvedValue(undefined);
