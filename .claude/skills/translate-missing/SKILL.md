@@ -5,6 +5,9 @@ description: Fill in missing translations (empty msgstr) in the Lingui PO catalo
 
 Translate every untranslated message in `client/new/src/locales/{es,zh,zh-Hant-TW}/messages.po`. English (`en`) is the source locale.
 
+## Extract first
+Messages added to source since the last extraction have no catalog entry at all, so an empty-`msgstr` search alone misses them. Before searching, run `npm run locales:extract` from `client/new`. It adds new entries to every catalog (with `msgstr ""` in the non-`en` ones), refreshes source-line references, and marks removed strings obsolete (`#~`). Its summary table shows the missing count per locale; if every locale shows 0, report that and stop. Note in the final report that extraction changed the catalogs.
+
 ## Find what is missing
 A message is missing when its `msgstr` is `""` with no continuation line, in a non-`en` catalog. Skip:
 - the header entry (empty `msgid`) and obsolete entries (lines starting `#~`)
