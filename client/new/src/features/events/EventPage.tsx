@@ -82,7 +82,12 @@ export function EventPage() {
     eventSettingValue("chat", settingLayers);
   // Followed while the page is open, whichever tab shows, so the badge can count new lines.
   const chat = useEventChat(showChat ? event.data : undefined);
-  const [lastReadId, setLastReadId] = useState<string | null>();
+  const [readCursor, setReadCursor] = useState<{
+    eventId: string;
+    lastReadId: string | null;
+  }>();
+  const lastReadId =
+    readCursor?.eventId === eventId ? readCursor.lastReadId : undefined;
   const newestFromOthers = chat.messages?.find(
     (message) => message.creatorId !== meId,
   )?.id;
@@ -90,9 +95,9 @@ export function EventPage() {
   useEffect(() => {
     // Everything so far counts as read on arrival, and whatever arrives while the chat is open.
     if (chat.messages && (chatOpen || lastReadId === undefined)) {
-      setLastReadId(newestFromOthers ?? null);
+      setReadCursor({ eventId, lastReadId: newestFromOthers ?? null });
     }
-  }, [chat.messages, chatOpen, lastReadId, newestFromOthers]);
+  }, [eventId, chat.messages, chatOpen, lastReadId, newestFromOthers]);
   const unread =
     chatOpen || !chat.messages || lastReadId === undefined
       ? 0

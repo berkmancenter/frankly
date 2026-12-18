@@ -2,8 +2,7 @@ import Link from "@mui/material/Link";
 import { Fragment } from "react";
 
 // A web address, with or without its scheme; trailing punctuation belongs to the sentence.
-const URL_PATTERN =
-  /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)\]]/gi;
+const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
 
 /** Splits text into plain runs and web addresses. Exported for tests. */
 export function splitLinks(
@@ -14,7 +13,15 @@ export function splitLinks(
   for (const match of text.matchAll(URL_PATTERN)) {
     const start = match.index;
     if (start > last) parts.push({ text: text.slice(last, start) });
-    const url = match[0];
+    let url = match[0];
+    while (url) {
+      const trailing = url.slice(-1);
+      const opening = trailing === ")" ? "(" : trailing === "]" ? "[" : undefined;
+      const unmatched = opening !== undefined &&
+        url.split(trailing).length > url.split(opening).length;
+      if (!/[.,;:!?]/.test(trailing) && !unmatched) break;
+      url = url.slice(0, -1);
+    }
     parts.push({
       text: url,
       href: /^https?:\/\//i.test(url) ? url : `https://${url}`,
