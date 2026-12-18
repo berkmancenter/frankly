@@ -5,7 +5,7 @@ import type {
   AgendaItem,
   BreakoutAssignmentMethod,
   Event,
-  EventSettings,
+  EventSettingsUpdate,
   EventUpdate,
   NewEventInput,
   PrePostCard,
@@ -49,12 +49,17 @@ export function useEventParticipants(
 }
 
 /** The signed-in user's own RSVP: the one participant doc anyone may read, whatever the event type. */
-export function useMyParticipant(eventId: string | undefined, enabled = true) {
+export function useMyParticipant(
+  eventId: string | undefined,
+  enabled = true,
+  refetchInterval?: number,
+) {
   const api = useApi();
   return useQuery({
     queryKey: qk.myParticipant(eventId ?? ""),
     queryFn: () => api.events.getMyParticipant(eventId!),
     enabled: !!eventId && enabled,
+    refetchInterval,
   });
 }
 
@@ -205,8 +210,8 @@ export const useClearAgenda = () =>
 export const useRefreshEventFromTemplate = () =>
   useEventChange<object>((api, event) => api.events.refreshFromTemplate(event));
 export const useUpdateEventSettings = () =>
-  useEventChange<{ settings: EventSettings }>((api, event, { settings }) =>
-    api.events.updateSettings(event, settings),
+  useEventChange<{ settings: EventSettingsUpdate }>(
+    (api, event, { settings }) => api.events.updateSettings(event, settings),
   );
 
 export const useJoinEvent = () =>

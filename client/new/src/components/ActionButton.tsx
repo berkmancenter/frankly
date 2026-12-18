@@ -35,6 +35,8 @@ export interface ActionButtonProps {
   tooltip?: string;
   /** Label for tests / assistive tech when the content is not text. */
   ariaLabel?: string;
+  /** For a toggle: whether it is currently selected. */
+  ariaPressed?: boolean;
   hideLoadingIndicator?: boolean;
   sx?: SxProps<Theme>;
   borderColor?: string;
@@ -63,6 +65,7 @@ export function ActionButton({
   contentAlign = "center",
   tooltip,
   ariaLabel,
+  ariaPressed,
   hideLoadingIndicator,
   sx,
   borderColor,
@@ -113,6 +116,7 @@ export function ActionButton({
       disabled={isDisabled || waiting}
       onClick={handleClick}
       aria-label={ariaLabel ?? text}
+      aria-pressed={ariaPressed}
       sx={[
         {
           minHeight: height,
