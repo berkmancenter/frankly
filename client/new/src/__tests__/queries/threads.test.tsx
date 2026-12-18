@@ -13,6 +13,7 @@ import {
   useAddComment,
   useCreateThread,
   useSetThreadEmotion,
+  useLatestComment,
   useThreadComments,
   useThreads,
   useUpdateThread,
@@ -90,6 +91,17 @@ describe("useThreadComments", () => {
 
     await waitFor(() => expect(result.current.data).toEqual(comments));
     expect(api.threads.listComments).toHaveBeenCalledWith(COMMUNITY, "th9");
+  });
+});
+
+describe("useLatestComment", () => {
+  it("asks for just the newest comment of one thread", async () => {
+    const latest = comment({ id: "newest" });
+    const { api, wrapper } = setup({ threads: { latestComment: async () => latest } });
+    const { result } = renderHook(() => useLatestComment(COMMUNITY, "th9"), { wrapper });
+
+    await waitFor(() => expect(result.current.data).toEqual(latest));
+    expect(api.threads.latestComment).toHaveBeenCalledWith(COMMUNITY, "th9");
   });
 });
 
