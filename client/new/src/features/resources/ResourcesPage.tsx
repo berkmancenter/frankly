@@ -60,9 +60,12 @@ export function ResourcesPage() {
       if (!next.delete(tag.id)) next.add(tag.id);
       return next;
     });
+  const activeTagIds = new Set(
+    filterTags.filter((tag) => selectedTagIds.has(tag.id)).map((tag) => tag.id),
+  );
   const matchesFilter = (r: CommunityResource) =>
-    selectedTagIds.size === 0 ||
-    (tagsByResource.get(r.id) ?? []).some((tag) => selectedTagIds.has(tag.id));
+    activeTagIds.size === 0 ||
+    (tagsByResource.get(r.id) ?? []).some((tag) => activeTagIds.has(tag.id));
 
   return (
     <Box component="main">

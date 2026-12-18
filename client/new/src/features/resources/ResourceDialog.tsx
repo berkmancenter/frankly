@@ -129,14 +129,17 @@ export function ResourceDialog({
     }
   };
 
+  const [savedResourceId, setSavedResourceId] = useState(resource?.id);
+
   const post = async () => {
     try {
-      const saved = resource
+      const saved = savedResourceId
         ? await update.mutateAsync({
-            resourceId: resource.id,
+            resourceId: savedResourceId,
             patch: { url: loadedUrl, title, image },
           })
         : await create.mutateAsync({ url: loadedUrl, title, image });
+      setSavedResourceId(saved.id);
       const add = [...addedTags.keys()].filter(
         (id) => !tagsOnResource.some((on) => on.id === id),
       );
