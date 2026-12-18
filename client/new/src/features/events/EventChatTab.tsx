@@ -54,9 +54,9 @@ export function EventChatTab({
 
   const submit = async () => {
     if (!text) return;
-    setDraft("");
     try {
       await send.mutateAsync({ event, message: text });
+      setDraft("");
     } catch {
       toast.error(t`Something went wrong. Please try again.`);
     }
