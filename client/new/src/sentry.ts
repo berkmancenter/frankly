@@ -15,6 +15,7 @@ if (!env.VITE_SENTRY_DSN) {
 
 Sentry.init({
   dsn: env.VITE_SENTRY_DSN ?? "",
+  environment: env.VITE_NODE_ENV || env.MODE,
   integrations: [
     Sentry.reactRouterBrowserTracingIntegration({
       useEffect,
