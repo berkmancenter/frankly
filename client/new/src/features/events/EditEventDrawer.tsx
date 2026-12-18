@@ -19,6 +19,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import { useToast } from "@/components/Toast";
 import { Upload } from "@/components/Upload";
 import { useUpdateEvent } from "@/queries/events";
@@ -213,7 +214,16 @@ function Editor({ event, onClose, onCancelEvent }: Props) {
             onClick={() => setUploading(true)}
             sx={{ position: "relative", borderRadius: "6px" }}
           >
-            <Img src={image} width={40} height={40} radius={6} alt="" />
+            <Img
+              src={image}
+              width={40}
+              height={40}
+              radius={6}
+              alt=""
+              placeholder={
+                <PlaceholderIcon kind={PlaceholderKind.Event} size={20} />
+              }
+            />
             <EditIcon
               aria-hidden
               sx={{

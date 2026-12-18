@@ -12,6 +12,7 @@ import { SignInButtons } from "@/features/auth/SignInButtons";
 import { useIsRegistered } from "@/features/auth/useAuthSession";
 import { useCurrentUser } from "@/queries/me";
 import { colors } from "@/theme/tokens";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 
 /**
  * `ProfileOrLogin`: for a signed-in user the avatar, opening a menu with "My Profile", "My Events"
@@ -38,7 +39,11 @@ export function ProfileMenu({ menuAbove = false }: { menuAbove?: boolean }) {
         onClick={(e) => setAnchor(e.currentTarget)}
         sx={{ p: "4px" }}
       >
-        <Avatar name={user.displayName} imageUrl={user.imageUrl} size={42} />
+        <Avatar
+          name={user.displayName}
+          imageUrl={resolvedImageUrl(user.imageUrl)}
+          size={42}
+        />
       </IconButton>
       <Menu
         anchorEl={anchor}

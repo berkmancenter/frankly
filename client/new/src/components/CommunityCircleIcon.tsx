@@ -1,8 +1,12 @@
+import { useLingui } from "@lingui/react/macro";
 import Box from "@mui/material/Box";
 import Tooltip from "@mui/material/Tooltip";
 import type { Community } from "@/api/types";
 import { initials } from "@/utils/format";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 import { colors } from "@/theme/tokens";
+import { Img } from "./Img";
+import { PlaceholderKind } from "./PlaceholderIcon";
 
 /** `CommunityCircleIcon`: the community's picture in a circle (tooltip = its name). */
 export function CommunityCircleIcon({
@@ -14,6 +18,8 @@ export function CommunityCircleIcon({
   size?: number;
   bordered?: boolean;
 }) {
+  const { t } = useLingui();
+  const profileImageUrl = resolvedImageUrl(community.profileImageUrl);
   return (
     <Tooltip title={community.name}>
       <Box
@@ -34,11 +40,13 @@ export function CommunityCircleIcon({
           fontWeight: 600,
         }}
       >
-        {community.profileImageUrl ? (
-          <img
-            src={community.profileImageUrl}
-            alt=""
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        {profileImageUrl ? (
+          <Img
+            src={profileImageUrl}
+            alt={t`Logo of ${community.name}`}
+            width={size}
+            height={size}
+            placeholder={PlaceholderKind.Community}
           />
         ) : (
           initials(community.name)

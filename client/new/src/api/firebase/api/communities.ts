@@ -314,7 +314,14 @@ export function createCommunitiesApi(
     async update(community, patch) {
       await requireUser(client);
       const { displayId, settings, eventSettings, ...fields } = patch;
-      const json: Record<string, unknown> = { id: community.id, ...fields };
+      // A field set to undefined (e.g. a removed logo) is cleared: send an explicit null so it
+      // survives JSON serialization instead of being dropped from the payload.
+      const json: Record<string, unknown> = {
+        id: community.id,
+        ...Object.fromEntries(
+          Object.entries(fields).map(([key, value]) => [key, value ?? null]),
+        ),
+      };
       const keys = Object.keys(fields);
       if (displayId !== undefined) {
         // The new slug goes first and the old ones keep working.

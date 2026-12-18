@@ -5,6 +5,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "react-router";
 import type { Event } from "@/api/types";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import { PrerequisiteBadge } from "@/components/misc";
 import { paths } from "@/app/paths";
 import { isAdmin } from "@/utils/membership";
@@ -58,7 +59,9 @@ export function EventCard({ event }: { event: Event }) {
           border: "1px solid",
           borderColor: colors.outlineVariant,
           borderRadius: "12px",
-          bgcolor: locked ? colors.surfaceContainer : colors.surfaceContainerLowest,
+          bgcolor: locked
+            ? colors.surfaceContainer
+            : colors.surfaceContainerLowest,
           overflow: "hidden",
           p: "8px",
           display: "flex",
@@ -75,7 +78,15 @@ export function EventCard({ event }: { event: Event }) {
         ) : (
           <Box sx={{ width: 100 }} />
         )}
-        <Img src={event.image} width={90} height={90} radius="10px" />
+        <Img
+          src={event.image}
+          width={90}
+          height={90}
+          radius="10px"
+          placeholder={
+            <PlaceholderIcon kind={PlaceholderKind.Event} size={36} />
+          }
+        />
         <Box
           sx={{
             flex: 1,
@@ -89,7 +100,9 @@ export function EventCard({ event }: { event: Event }) {
           <Typography
             component="div"
             sx={{
-              fontSize: fontSizes.md, fontWeight: 500, color: locked ? "rgba(28,27,27,0.75)" : colors.onSurface,
+              fontSize: fontSizes.md,
+              fontWeight: 500,
+              color: locked ? "rgba(28,27,27,0.75)" : colors.onSurface,
               display: "-webkit-box",
               WebkitLineClamp: 2,
               WebkitBoxOrient: "vertical",

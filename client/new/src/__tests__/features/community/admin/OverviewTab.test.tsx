@@ -155,14 +155,13 @@ describe("OverviewTab", () => {
     expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
   });
 
-  it("replaces a removed logo with a placeholder at once", async () => {
+  it("clears a removed logo and shows the placeholder at once", async () => {
     const { update } = setup({ profileImageUrl: "https://img.test/logo.png" });
     await userEvent.click(await screen.findByRole("button", { name: "Remove" }));
     await waitFor(() =>
-      expect(update).toHaveBeenCalledWith(
-        expect.anything(),
-        { profileImageUrl: expect.stringMatching(/^https:\/\/picsum\.photos\/seed\/\d+\/160$/) },
-      ),
+      expect(update).toHaveBeenCalledWith(expect.anything(), { profileImageUrl: undefined }),
     );
+    expect(screen.getByRole("button", { name: "Upload" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
   });
 });

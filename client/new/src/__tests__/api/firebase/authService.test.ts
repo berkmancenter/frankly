@@ -2,7 +2,15 @@
 import { FirebaseError } from "firebase/app";
 import type { Auth, User } from "firebase/auth";
 import type { Firestore } from "firebase/firestore";
-import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from "vitest";
 import { AuthError, type AuthService } from "@/api/auth";
 import { createFirebaseAuthService } from "@/api/firebase/authService";
 
@@ -68,7 +76,9 @@ let storage: MemoryStorage;
 let reload: Mock<() => void>;
 const auth = { currentUser: null } as unknown as Auth;
 
-function create(options: Parameters<typeof createFirebaseAuthService>[1] = {}): AuthService {
+function create(
+  options: Parameters<typeof createFirebaseAuthService>[1] = {},
+): AuthService {
   return createFirebaseAuthService(
     { auth, firestore: {} as Firestore },
     { storage, reload, origin: "https://app.test", ...options },
@@ -76,7 +86,9 @@ function create(options: Parameters<typeof createFirebaseAuthService>[1] = {}): 
 }
 
 /** Subscribes (which starts the service) and lets the start-up promises settle. */
-async function started(options?: Parameters<typeof createFirebaseAuthService>[1]) {
+async function started(
+  options?: Parameters<typeof createFirebaseAuthService>[1],
+) {
   const service = create(options);
   const listener = vi.fn();
   service.subscribe(listener);
@@ -91,20 +103,27 @@ describe("createFirebaseAuthService", () => {
     vi.useFakeTimers();
     vi.spyOn(console, "error").mockImplementation(() => {});
     Object.values(fb).forEach((mock) => mock.mockReset());
-    fb.onAuthStateChanged.mockImplementation((_auth: Auth, callback: (user: User | null) => void) => {
-      // Real Firebase updates `auth.currentUser` before notifying listeners; match that here
-      // so the service's `auth.currentUser` staleness guard sees the user it just got.
-      emitAuthState = (user) => {
-        (auth as { currentUser: User | null }).currentUser = user;
-        callback(user);
-      };
-      return () => {};
-    });
+    fb.onAuthStateChanged.mockImplementation(
+      (_auth: Auth, callback: (user: User | null) => void) => {
+        // Real Firebase updates `auth.currentUser` before notifying listeners; match that here
+        // so the service's `auth.currentUser` staleness guard sees the user it just got.
+        emitAuthState = (user) => {
+          (auth as { currentUser: User | null }).currentUser = user;
+          callback(user);
+        };
+        return () => {};
+      },
+    );
     fb.getRedirectResult.mockResolvedValue(null);
     fb.signInAnonymously.mockResolvedValue({});
     fb.setPersistence.mockResolvedValue(undefined);
-    tx = { get: vi.fn(async () => ({ exists: () => false, data: () => ({}) })), set: vi.fn() };
-    fb.runTransaction.mockImplementation(async (_db: unknown, run: (t: typeof tx) => unknown) => run(tx));
+    tx = {
+      get: vi.fn(async () => ({ exists: () => false, data: () => ({}) })),
+      set: vi.fn(),
+    };
+    fb.runTransaction.mockImplementation(
+      async (_db: unknown, run: (t: typeof tx) => unknown) => run(tx),
+    );
     storage = new MemoryStorage();
     reload = vi.fn();
     (auth as { currentUser: User | null }).currentUser = null;
@@ -118,7 +137,11 @@ describe("createFirebaseAuthService", () => {
   describe("session", () => {
     it("is loading and does nothing until someone subscribes", () => {
       const service = create();
-      expect(service.getSession()).toEqual({ status: "loading", user: null, redirectError: null });
+      expect(service.getSession()).toEqual({
+        status: "loading",
+        user: null,
+        redirectError: null,
+      });
       expect(fb.onAuthStateChanged).not.toHaveBeenCalled();
     });
 
@@ -135,7 +158,12 @@ describe("createFirebaseAuthService", () => {
       await settle();
       expect(service.getSession()).toMatchObject({
         status: "signedIn",
-        user: { id: "abcdef123", email: "ada@example.com", isAnonymous: false, emailVerified: true },
+        user: {
+          id: "abcdef123",
+          email: "ada@example.com",
+          isAnonymous: false,
+          emailVerified: true,
+        },
       });
       expect(listener).toHaveBeenCalled();
       expect(storage.getItem(KEY)).toBe("true");
@@ -158,7 +186,10 @@ describe("createFirebaseAuthService", () => {
       storage.setItem(KEY, "true");
       emitAuthState(null);
       await settle();
-      expect(service.getSession()).toMatchObject({ status: "signedOut", user: null });
+      expect(service.getSession()).toMatchObject({
+        status: "signedOut",
+        user: null,
+      });
     });
 
     it("reloads an unverified user so a verification done elsewhere is noticed", async () => {
@@ -187,20 +218,28 @@ describe("createFirebaseAuthService", () => {
 
   describe("when the backend cannot be used", () => {
     it("reports why a new visitor could not be signed in, instead of staying on loading", async () => {
-      fb.signInAnonymously.mockRejectedValue(new FirebaseError("auth/network-request-failed", "offline"));
+      fb.signInAnonymously.mockRejectedValue(
+        new FirebaseError("auth/network-request-failed", "offline"),
+      );
       const { service, listener } = await started();
       emitAuthState(null);
       await settle();
       expect(service.getSession()).toMatchObject({
         status: "error",
         user: null,
-        failure: { kind: "network", code: "network-request-failed", message: "offline" },
+        failure: {
+          kind: "network",
+          code: "network-request-failed",
+          message: "offline",
+        },
       });
       expect(listener).toHaveBeenCalled();
     });
 
     it("tells a wrong API key from a network problem", async () => {
-      fb.signInAnonymously.mockRejectedValue(new FirebaseError("auth/invalid-api-key", "bad key"));
+      fb.signInAnonymously.mockRejectedValue(
+        new FirebaseError("auth/invalid-api-key", "bad key"),
+      );
       const { service } = await started();
       emitAuthState(null);
       await settle();
@@ -212,12 +251,17 @@ describe("createFirebaseAuthService", () => {
       const { service } = await started();
       emitAuthState(null);
       await settle();
-      expect(service.getSession()).toMatchObject({ status: "error", failure: { kind: "unknown" } });
+      expect(service.getSession()).toMatchObject({
+        status: "error",
+        failure: { kind: "unknown" },
+      });
     });
 
     it("reports a returning visitor whose anonymous fallback fails", async () => {
       storage.setItem(KEY, "true");
-      fb.signInAnonymously.mockRejectedValue(new FirebaseError("auth/network-request-failed", "offline"));
+      fb.signInAnonymously.mockRejectedValue(
+        new FirebaseError("auth/network-request-failed", "offline"),
+      );
       const { service } = await started({ returningUserTimeoutMs: 8000 });
       emitAuthState(null);
       await vi.advanceTimersByTimeAsync(8000);
@@ -231,7 +275,10 @@ describe("createFirebaseAuthService", () => {
       await vi.advanceTimersByTimeAsync(14_999);
       expect(service.getSession().status).toBe("loading");
       await vi.advanceTimersByTimeAsync(1);
-      expect(service.getSession()).toMatchObject({ status: "error", failure: { kind: "network", code: "timeout" } });
+      expect(service.getSession()).toMatchObject({
+        status: "error",
+        failure: { kind: "network", code: "timeout" },
+      });
     });
 
     it("does not time out a session that arrived in time", async () => {
@@ -242,7 +289,9 @@ describe("createFirebaseAuthService", () => {
     });
 
     it("recovers when a user turns up after the failure", async () => {
-      fb.signInAnonymously.mockRejectedValue(new FirebaseError("auth/network-request-failed", "offline"));
+      fb.signInAnonymously.mockRejectedValue(
+        new FirebaseError("auth/network-request-failed", "offline"),
+      );
       const { service } = await started();
       emitAuthState(null);
       await settle();
@@ -304,7 +353,11 @@ describe("createFirebaseAuthService", () => {
         return { user };
       });
       const { service } = await started();
-      await service.registerWithEmail({ displayName: "Ada Lovelace", email: "ada@example.com", password: "pw" });
+      await service.registerWithEmail({
+        displayName: "Ada Lovelace",
+        email: "ada@example.com",
+        password: "pw",
+      });
       await settle();
       expect(tx.set).toHaveBeenCalledWith(
         { path: "publicUser/abcdef123" },
@@ -312,25 +365,36 @@ describe("createFirebaseAuthService", () => {
           id: "abcdef123",
           agoraId: expect.any(Number),
           displayName: "Ada L",
-          imageUrl: "https://picsum.photos/seed/abcdef123/80",
+          imageUrl: null,
         },
       );
     });
 
     it("uses the account photo and name from the provider when there is no form (Google)", async () => {
       const { service } = await started();
-      emitAuthState(firebaseUser({ displayName: "Grace Hopper", photoURL: "https://img/g.png" }));
+      emitAuthState(
+        firebaseUser({
+          displayName: "Grace Hopper",
+          photoURL: "https://img/g.png",
+        }),
+      );
       await settle();
       expect(service.getSession().user?.id).toBe("abcdef123");
       expect(tx.set).toHaveBeenCalledWith(
         { path: "publicUser/abcdef123" },
-        expect.objectContaining({ displayName: "Grace H", imageUrl: "https://img/g.png" }),
+        expect.objectContaining({
+          displayName: "Grace H",
+          imageUrl: "https://img/g.png",
+        }),
       );
     });
 
     it("leaves an existing profile alone", async () => {
       const { uidToInt } = await import("@/utils/users");
-      tx.get.mockResolvedValue({ exists: () => true, data: () => ({ agoraId: uidToInt("abcdef123") }) });
+      tx.get.mockResolvedValue({
+        exists: () => true,
+        data: () => ({ agoraId: uidToInt("abcdef123") }),
+      });
       await started();
       emitAuthState(firebaseUser());
       await settle();
@@ -338,7 +402,10 @@ describe("createFirebaseAuthService", () => {
     });
 
     it("backfills agoraId on an older profile", async () => {
-      tx.get.mockResolvedValue({ exists: () => true, data: () => ({ displayName: "Old" }) });
+      tx.get.mockResolvedValue({
+        exists: () => true,
+        data: () => ({ displayName: "Old" }),
+      });
       await started();
       emitAuthState(firebaseUser());
       await settle();
@@ -367,7 +434,11 @@ describe("createFirebaseAuthService", () => {
       });
       const { service } = await started();
       await service.signInWithEmail("ada@example.com", "pw");
-      expect(fb.signInWithEmailAndPassword).toHaveBeenCalledWith(auth, "ada@example.com", "pw");
+      expect(fb.signInWithEmailAndPassword).toHaveBeenCalledWith(
+        auth,
+        "ada@example.com",
+        "pw",
+      );
       expect(service.getSession().user?.id).toBe("abcdef123");
       expect(fb.sendEmailVerification).not.toHaveBeenCalled();
     });
@@ -394,14 +465,21 @@ describe("createFirebaseAuthService", () => {
         return { user };
       });
       const { service } = await started();
-      await expect(service.signInWithEmail("ada@example.com", "pw")).resolves.toBeUndefined();
+      await expect(
+        service.signInWithEmail("ada@example.com", "pw"),
+      ).resolves.toBeUndefined();
     });
 
     it("turns Firebase failures into AuthErrors without the auth/ prefix", async () => {
-      fb.signInWithEmailAndPassword.mockRejectedValue(new FirebaseError("auth/invalid-credential", "bad"));
+      fb.signInWithEmailAndPassword.mockRejectedValue(
+        new FirebaseError("auth/invalid-credential", "bad"),
+      );
       const { service } = await started();
       await expect(service.signInWithEmail("a@b.co", "x")).rejects.toEqual(
-        expect.objectContaining({ name: "AuthError", code: "invalid-credential" }),
+        expect.objectContaining({
+          name: "AuthError",
+          code: "invalid-credential",
+        }),
       );
     });
 
@@ -417,16 +495,28 @@ describe("createFirebaseAuthService", () => {
     it("needs a name", async () => {
       const { service } = await started();
       await expect(
-        service.registerWithEmail({ displayName: "  ", email: "a@b.co", password: "pw" }),
-      ).rejects.toEqual(expect.objectContaining({ code: "display-name-required" }));
+        service.registerWithEmail({
+          displayName: "  ",
+          email: "a@b.co",
+          password: "pw",
+        }),
+      ).rejects.toEqual(
+        expect.objectContaining({ code: "display-name-required" }),
+      );
       expect(fb.createUserWithEmailAndPassword).not.toHaveBeenCalled();
     });
 
     it("does not leak a failed attempt's name into the next account", async () => {
-      fb.createUserWithEmailAndPassword.mockRejectedValueOnce(new FirebaseError("auth/email-already-in-use", "x"));
+      fb.createUserWithEmailAndPassword.mockRejectedValueOnce(
+        new FirebaseError("auth/email-already-in-use", "x"),
+      );
       const { service } = await started();
       await expect(
-        service.registerWithEmail({ displayName: "Wrong Name", email: "a@b.co", password: "pw" }),
+        service.registerWithEmail({
+          displayName: "Wrong Name",
+          email: "a@b.co",
+          password: "pw",
+        }),
       ).rejects.toBeInstanceOf(AuthError);
       emitAuthState(firebaseUser({ email: "grace@example.com" }));
       await settle();
@@ -441,14 +531,22 @@ describe("createFirebaseAuthService", () => {
     it("redirects to Google, asking which account", async () => {
       const { service } = await started();
       await service.signInWithGoogle();
-      expect(fb.setCustomParameters).toHaveBeenCalledWith({ prompt: "select_account" });
-      expect(fb.signInWithRedirect).toHaveBeenCalledWith(auth, expect.anything());
+      expect(fb.setCustomParameters).toHaveBeenCalledWith({
+        prompt: "select_account",
+      });
+      expect(fb.signInWithRedirect).toHaveBeenCalledWith(
+        auth,
+        expect.anything(),
+      );
     });
 
     it("sends a password reset, but not without an email", async () => {
       const { service } = await started();
       await service.sendPasswordReset("ada@example.com");
-      expect(fb.sendPasswordResetEmail).toHaveBeenCalledWith(auth, "ada@example.com");
+      expect(fb.sendPasswordResetEmail).toHaveBeenCalledWith(
+        auth,
+        "ada@example.com",
+      );
       await expect(service.sendPasswordReset("  ")).rejects.toEqual(
         expect.objectContaining({ code: "email-missing-pw" }),
       );
@@ -459,7 +557,10 @@ describe("createFirebaseAuthService", () => {
       (auth as { currentUser: User | null }).currentUser = user;
       const { service } = await started();
       await service.sendEmailVerification();
-      expect(fb.sendEmailVerification).toHaveBeenCalledWith(user, expect.objectContaining({ handleCodeInApp: true }));
+      expect(fb.sendEmailVerification).toHaveBeenCalledWith(
+        user,
+        expect.objectContaining({ handleCodeInApp: true }),
+      );
     });
 
     it("signs out, forgets the returning visitor, and reloads", async () => {

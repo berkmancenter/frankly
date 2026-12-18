@@ -5,9 +5,18 @@ import { Link } from "react-router";
 import type { Template } from "@/api/types";
 import { colors } from "@/theme/tokens";
 import { Img } from "./Img";
+import { PlaceholderIcon, PlaceholderKind } from "./PlaceholderIcon";
 
 // A 160px square: the template's picture under a primary-color tint, with its title bottom left.
-export function TemplateCard({ template, to }: { template: Template; to: string }) {
+export function TemplateCard({
+  template,
+  to,
+  iconColor,
+}: {
+  template: Template;
+  to: string;
+  iconColor: string;
+}) {
   return (
     <ButtonBase
       component={Link}
@@ -22,13 +31,36 @@ export function TemplateCard({ template, to }: { template: Template; to: string 
         alignItems: "flex-end",
         justifyContent: "flex-start",
         textAlign: "left",
+        "&:hover .tint-overlay": { opacity: 0.9 },
       }}
     >
-      <Img src={template.image} width="100%" height="100%" sx={{ position: "absolute", inset: 0 }} />
-      <Box
-        aria-hidden
-        sx={{ position: "absolute", inset: 0, bgcolor: "primary.main", mixBlendMode: "multiply" }}
+      <Img
+        src={template.image}
+        width="100%"
+        height="100%"
+        sx={{ position: "absolute", inset: 0 }}
+        placeholder={
+          <PlaceholderIcon
+            kind={PlaceholderKind.Template}
+            color={iconColor}
+            size={48}
+          />
+        }
       />
+      {template.image && (
+        <Box
+          aria-hidden
+          className="tint-overlay"
+          sx={{
+            position: "absolute",
+            inset: 0,
+            bgcolor: "primary.main",
+            opacity: 0.8,
+            mixBlendMode: "multiply",
+            transition: "opacity .15s",
+          }}
+        />
+      )}
       <Typography
         sx={{
           position: "relative",
@@ -42,6 +74,7 @@ export function TemplateCard({ template, to }: { template: Template; to: string 
           WebkitLineClamp: 4,
           WebkitBoxOrient: "vertical",
           overflow: "hidden",
+          wordBreak: "break-word",
         }}
       >
         {template.title}

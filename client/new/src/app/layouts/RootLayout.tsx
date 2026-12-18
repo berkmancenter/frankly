@@ -104,6 +104,7 @@ function SessionGate() {
 
   const { redirectError } = session;
   useEffect(() => {
+    console.error("redirectError:", redirectError);
     if (redirectError && toastedError.current !== redirectError) {
       toastedError.current = redirectError;
       toast.error(

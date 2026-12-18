@@ -20,6 +20,7 @@ import { paths } from "@/app/paths";
 import { ActionButton } from "@/components/ActionButton";
 import { EmptyPageContent } from "@/components/EmptyPageContent";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import { ErrorState, LoadingState } from "@/components/States";
 import { useEventRecordings } from "@/queries/eventData";
 import { useAllEvents, useEventParticipants } from "@/queries/events";
@@ -220,7 +221,12 @@ function EventRow({ event }: { event: Event }) {
             color: "inherit",
           }}
         >
-          <Img src={event.image} width={80} height={80} />
+          <Img
+            src={event.image}
+            width={80}
+            height={80}
+            placeholder={<PlaceholderIcon kind={PlaceholderKind.Event} />}
+          />
           <Box>
             <Typography sx={{ fontSize: fontSizes.xl }}>
               {event.title ?? t({ id: "noTitle", message: "NO TITLE" })}

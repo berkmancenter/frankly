@@ -16,6 +16,7 @@ import type { EventType, Template } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
 import { Img } from "@/components/Img";
+import { PlaceholderIcon, PlaceholderKind } from "@/components/PlaceholderIcon";
 import {
   combineDateAndTime,
   MonthCalendar,
@@ -24,6 +25,7 @@ import {
 } from "@/components/pickers";
 import { useToast } from "@/components/Toast";
 import { useClock } from "@/utils/clock";
+import { DEFAULT_TEMPLATE_ID } from "@/utils/events/eventTiming";
 import { timeZoneAbbreviation } from "@/utils/format";
 import { useIsMobile } from "@/utils/useResponsive";
 import { useCreateEvent } from "@/queries/events";
@@ -119,6 +121,21 @@ function CreateEventDialog({
   };
 
   const next = () => (isLast ? submit() : setStepIndex((i) => i + 1));
+
+  // Bypasses template selection with the community's catch-all template, straight to visibility.
+  const skipTemplate = () => {
+    setTemplate({
+      id: DEFAULT_TEMPLATE_ID,
+      communityId: community.id,
+      title: t`Miscellaneous`,
+      status: "active",
+      creatorId: "",
+      orderingPriority: 0,
+      agendaItems: [],
+    });
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    setStepIndex(STEPS.indexOf("visibility"));
+  };
 
   return (
     <AppDialog
@@ -222,6 +239,8 @@ function CreateEventDialog({
                 <Trans>Back</Trans>
               </Typography>
             </ButtonBase>
+          ) : step === "template" && permissions.canCreateTemplate ? (
+            <ActionButton onPress={skipTemplate} text={t`Skip`} />
           ) : (
             <span />
           )}
@@ -409,6 +428,9 @@ function TemplateStep({
                 width="100%"
                 height="100%"
                 sx={{ position: "absolute", inset: 0 }}
+                placeholder={
+                  <PlaceholderIcon kind={PlaceholderKind.Template} size={48} />
+                }
               />
               <Box
                 className="tile-overlay"

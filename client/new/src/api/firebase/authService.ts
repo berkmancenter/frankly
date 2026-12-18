@@ -156,7 +156,7 @@ export function createFirebaseAuthService(
             profileName: user.displayName,
             email: user.email,
           }),
-          imageUrl: user.photoURL || `https://picsum.photos/seed/${user.uid}/80`,
+          imageUrl: user.photoURL,
         });
       } else if (snapshot.data().agoraId !== agoraId) {
         tx.set(ref, { agoraId }, { merge: true });
@@ -201,7 +201,11 @@ export function createFirebaseAuthService(
     } catch (error) {
       // Without a user there is no session, so the app cannot start: say why, rather than spin.
       console.error("Anonymous sign-in failed", error);
-      publish({ status: "error", user: null, failure: describeBackendFailure(error) });
+      publish({
+        status: "error",
+        user: null,
+        failure: describeBackendFailure(error),
+      });
     } finally {
       signingInAnonymously = false;
     }
