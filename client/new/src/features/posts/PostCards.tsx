@@ -40,9 +40,7 @@ export function VoteCluster({
   const count = thread.likedBy.length - thread.dislikedBy.length;
   return (
     <Box sx={{ display: "flex", alignItems: "center" }}>
-      <Typography
-        sx={{ color: colors.onSurfaceVariant, mr: gap }}
-      >
+      <Typography sx={{ color: colors.onSurfaceVariant, mr: gap }}>
         {compactNumber(count)}
       </Typography>
       <ButtonBase
@@ -118,8 +116,6 @@ export function PostPreviewCard({
       sx={{
         bgcolor: colors.surfaceContainerLowest,
         cursor: "pointer",
-        breakInside: "avoid",
-        mb: isMobile ? 0 : "40px",
         display: "flex",
         flexDirection: "column",
         gap: "20px",
@@ -251,9 +247,7 @@ export function PostPreviewCard({
           }}
         >
           <Avatar name={me?.displayName} imageUrl={me?.imageUrl} size={42} />
-          <Typography
-            sx={{ color: colors.onSurfaceVariant }}
-          >
+          <Typography sx={{ color: colors.onSurfaceVariant }}>
             <Trans>Reply</Trans>
           </Typography>
         </ButtonBase>

@@ -58,9 +58,19 @@ export function PostsPage() {
         </Box>
       ) : (
         <ConstrainedBody>
-          <Box sx={{ py: "30px", columnCount: 2, columnGap: "40px" }}>
+          <Box
+            sx={{
+              py: "30px",
+              display: "flex",
+              flexWrap: "wrap",
+              columnGap: "40px",
+              rowGap: "40px",
+            }}
+          >
             {list.map((t) => (
-              <PostPreviewCard key={t.id} thread={t} onReply={reply} />
+              <Box key={t.id} sx={{ flex: "0 0 calc(50% - 20px)" }}>
+                <PostPreviewCard thread={t} onReply={reply} />
+              </Box>
             ))}
           </Box>
         </ConstrainedBody>
