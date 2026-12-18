@@ -1,4 +1,11 @@
 import * as Sentry from "@sentry/react";
+import { useEffect } from "react";
+import {
+  useLocation,
+  useNavigationType,
+  createRoutesFromChildren,
+  matchRoutes,
+} from "react-router";
 
 const env = import.meta.env;
 
@@ -9,8 +16,13 @@ if (!env.VITE_SENTRY_DSN) {
 Sentry.init({
   dsn: env.VITE_SENTRY_DSN ?? "",
   integrations: [
-    // enables automatic instrumentation
-    Sentry.browserTracingIntegration(),
+    Sentry.reactRouterBrowserTracingIntegration({
+      useEffect,
+      useLocation,
+      useNavigationType,
+      createRoutesFromChildren,
+      matchRoutes,
+    }),
     // enables Session Replay
     Sentry.replayIntegration(),
     // enables the User Feedback Widget
