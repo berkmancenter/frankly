@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/react";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { createBrowserRouter, type RouteObject } from "react-router";
@@ -101,7 +102,10 @@ const COMMUNITY_PAGES: Entry[] = [
     pattern: "/space/:displayId/discuss/:templateId",
     route: {
       path: "discuss/:templateId",
-      lazy: page(() => import("@/features/templates/TemplatePage"), "TemplatePage"),
+      lazy: page(
+        () => import("@/features/templates/TemplatePage"),
+        "TemplatePage",
+      ),
     },
   },
   // Built but not listed in `migrated-routes.json`: entering a live event is still Flutter's, and
@@ -207,4 +211,6 @@ const proxied = import.meta.env.BASE_URL !== "/";
 
 export const routes = buildRoutes({ migratedOnly: proxied });
 
-export const createAppRouter = () => createBrowserRouter(routes);
+const sentryCreateBrowserRouter =
+  Sentry.wrapCreateBrowserRouter(createBrowserRouter);
+export const createAppRouter = () => sentryCreateBrowserRouter(routes);

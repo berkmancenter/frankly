@@ -1,4 +1,5 @@
 import CssBaseline from "@mui/material/CssBaseline";
+import * as Sentry from "@sentry/react";
 import { ThemeProvider } from "@mui/material/styles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, useState } from "react";
@@ -34,7 +35,7 @@ const ReactQueryDevtools = devtoolsRequested
  *   Router       – URL = source of truth for navigation state
  * Feature state is created lower down by scopes, keyed by route params.
  */
-export function App() {
+function AppRoot() {
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -73,3 +74,6 @@ export function App() {
     </QueryClientProvider>
   );
 }
+
+// Sentry component monitoring: records `ui.react.mount` / `ui.react.render` spans for the root.
+export const App = Sentry.withProfiler(AppRoot, { name: "App" });
