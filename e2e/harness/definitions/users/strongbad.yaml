@@ -1,0 +1,6 @@
+schemaVersion: 1
+id: strongbad
+account:
+  email: strongbad@frankly.test
+profile:
+  displayName: Strong Bad
