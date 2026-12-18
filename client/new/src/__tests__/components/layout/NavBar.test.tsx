@@ -2,7 +2,7 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   Community,
   CommunitySettings,
@@ -231,6 +231,8 @@ describe("NavBar onboarding banner", () => {
       ...over,
     });
 
+  beforeEach(() => localStorage.clear());
+
   it("appears for admins on the community home and can be dismissed", async () => {
     const user = userEvent.setup();
     renderInSpace({
@@ -245,6 +247,22 @@ describe("NavBar onboarding banner", () => {
     await user.click(
       within(banner).getByRole("button", { name: "Dismiss onboarding" }),
     );
+    expect(
+      screen.queryByRole("region", { name: "Community onboarding" }),
+    ).not.toBeInTheDocument();
+    expect(localStorage.getItem("is-onboarding-overview-tooltip-shown")).toBe(
+      "false",
+    );
+  });
+
+  it("stays dismissed on later visits", async () => {
+    localStorage.setItem("is-onboarding-overview-tooltip-shown", "false");
+    renderInSpace({
+      status: "admin",
+      community: onboarding(),
+      route: "/space/civic-lab",
+    });
+    await screen.findByRole("button", { name: "Admin" });
     expect(
       screen.queryByRole("region", { name: "Community onboarding" }),
     ).not.toBeInTheDocument();

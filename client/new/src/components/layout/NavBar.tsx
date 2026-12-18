@@ -23,6 +23,27 @@ import { ProfileMenu } from "./ProfileMenu";
 import { SelectableNavigationIcon } from "./SelectableNavigationIcon";
 import { useLingui } from "@lingui/react/macro";
 
+// Cache this preference in local storage
+const ONBOARDING_SHOWN_KEY = "is-onboarding-overview-tooltip-shown";
+
+const isOnboardingShown = (): boolean => {
+  try {
+    return localStorage.getItem(ONBOARDING_SHOWN_KEY) !== "false";
+  } catch {
+    return true;
+  }
+};
+
+const rememberOnboardingHidden = () => {
+  try {
+    // Stored flag value, not UI text.
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    localStorage.setItem(ONBOARDING_SHOWN_KEY, "false");
+  } catch {
+    /* storage unavailable: the banner returns next visit */
+  }
+};
+
 function NavTextButton({
   title,
   onClick,
@@ -65,7 +86,7 @@ export function NavBar({ onMenuClick }: { onMenuClick: () => void }) {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [onboardingOpen, setOnboardingOpen] = useState(true);
+  const [onboardingOpen, setOnboardingOpen] = useState(isOnboardingShown);
 
   const community = scope?.community;
   const permissions = scope?.permissions;
@@ -96,7 +117,10 @@ export function NavBar({ onMenuClick }: { onMenuClick: () => void }) {
       {onboarding && community && (
         <OnboardingBanner
           community={community}
-          onDismiss={() => setOnboardingOpen(false)}
+          onDismiss={() => {
+            setOnboardingOpen(false);
+            rememberOnboardingHidden();
+          }}
         />
       )}
       <Box
