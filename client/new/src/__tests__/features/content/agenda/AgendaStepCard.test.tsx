@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { AgendaItem } from "@/api/types";
+import { typeMarkdown } from "@/__tests__/support/markdownField";
 import { renderWithProviders } from "@/__tests__/support/renderWithProviders";
 import { AgendaStepCard, type StepCardProps } from "@/features/content/agenda/AgendaStepCard";
 
@@ -110,8 +111,7 @@ describe("AgendaStepCard", () => {
     const { onSave } = renderCard(textItem());
 
     await user.click(screen.getByRole("button", { name: "Edit Item" }));
-    await user.clear(screen.getByLabelText("Content"));
-    await user.type(screen.getByLabelText("Content"), "New message");
+    await typeMarkdown(user, screen.getByLabelText("Content"), "New message", { replace: true });
     await user.click(screen.getByRole("button", { name: "Save Agenda Item" }));
 
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ id: "a1", content: "New message" }));
@@ -124,7 +124,7 @@ describe("AgendaStepCard", () => {
     renderCard(textItem());
 
     await user.click(screen.getByRole("button", { name: "Edit Item" }));
-    await user.type(screen.getByLabelText("Content"), " more");
+    await typeMarkdown(user, screen.getByLabelText("Content"), " more");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     const dialog = await screen.findByRole("dialog");
@@ -140,7 +140,7 @@ describe("AgendaStepCard", () => {
     renderCard(textItem());
 
     await user.click(screen.getByRole("button", { name: "Edit Item" }));
-    await user.type(screen.getByLabelText("Content"), " more");
+    await typeMarkdown(user, screen.getByLabelText("Content"), " more");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     const dialog = await screen.findByRole("dialog");

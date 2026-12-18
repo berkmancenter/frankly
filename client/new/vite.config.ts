@@ -45,6 +45,8 @@ export default defineConfig({
             return "firebase";
           if (/node_modules\/(@tanstack|xstate|@xstate)\//.test(id))
             return "state";
+          if (/node_modules\/(@tiptap|prosemirror-[a-z-]+|marked|linkifyjs)\//.test(id))
+            return "editor";
           return undefined;
         },
       },

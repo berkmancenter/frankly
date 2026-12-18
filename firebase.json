@@ -425,6 +425,10 @@
           "destination": "/_new/index.html"
         },
         {
+          "regex": "^/space/[^/]+/post/[^/]+/?$",
+          "destination": "/_new/index.html"
+        },
+        {
           "regex": "^/space/[^/]+/resources/?$",
           "destination": "/_new/index.html"
         },
