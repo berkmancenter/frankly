@@ -40,13 +40,17 @@ export function useCurrentUserId(): string | undefined {
  * the community directly instead.
  */
 export function useMembership(communityId: string | undefined): Membership | undefined {
+  return useMembershipQuery(communityId).data;
+}
+
+/** `useMembership` with the query's state, for a scope that must not render before it loads. */
+export function useMembershipQuery(communityId: string | undefined) {
   const api = useApi();
-  const { data } = useQuery({
+  return useQuery({
     queryKey: qk.membership(communityId ?? ''),
     queryFn: () => api.communities.getMembership(communityId!),
     enabled: !!communityId,
   });
-  return data;
 }
 
 export function useUser(userId: string | undefined) {
