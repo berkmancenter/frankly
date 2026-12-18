@@ -1,12 +1,13 @@
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useLingui } from "@lingui/react/macro";
 import EditIcon from "@mui/icons-material/Edit";
+import TuneIcon from "@mui/icons-material/Tune";
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import type { CommunityResource } from "@/api/types";
+import type { CommunityResource, Tag } from "@/api/types";
 import { ConstrainedBody } from "@/components/ConstrainedBody";
 import { useConfirm } from "@/components/ConfirmDialog";
 import { EmptyPageContent } from "@/components/EmptyPageContent";
@@ -14,16 +15,23 @@ import { Img } from "@/components/Img";
 import { ScaffoldFab } from "@/components/layout/AppScaffold";
 import { useToast } from "@/components/Toast";
 import { ErrorState, LoadingState } from "@/components/States";
+import { TagChip } from "@/components/TagEditor";
 import { useResources, useRemoveResource } from "@/queries/content";
+import { useResourceTags } from "@/queries/tags";
 import { useCommunityScope } from "@/scopes/CommunityScope";
 import { ResourceDialog } from "./ResourceDialog";
 import { colors } from "@/theme/tokens";
 
-/** `/space/:displayId/resources`: link cards (60px picture + title); admins can add, edit and delete. */
+/**
+ * `/space/:displayId/resources`: link cards (60px picture, title and tags) with a tag filter
+ * above them; admins can add, edit and delete.
+ */
 export function ResourcesPage() {
   const { t } = useLingui();
   const { community, permissions } = useCommunityScope();
   const resources = useResources(community.id);
+  const resourceTags = useResourceTags(community.id);
+  const [selectedTagIds, setSelectedTagIds] = useState<Set<string>>(new Set());
   const remove = useRemoveResource(community.id);
   const { confirm, dialog } = useConfirm();
   const toast = useToast();
@@ -31,9 +39,58 @@ export function ResourcesPage() {
     null,
   );
 
+  const tagsByResource = new Map<string, Tag[]>();
+  for (const { resourceId, tag } of resourceTags.data ?? []) {
+    tagsByResource.set(resourceId, [
+      ...(tagsByResource.get(resourceId) ?? []),
+      tag,
+    ]);
+  }
+  // Each tag once, for the filter; only tags on resources that still exist.
+  const filterTags = [
+    ...new Map(
+      (resources.data ?? [])
+        .flatMap((r) => tagsByResource.get(r.id) ?? [])
+        .map((tag) => [tag.id, tag]),
+    ).values(),
+  ];
+  const toggleFilter = (tag: Tag) =>
+    setSelectedTagIds((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(tag.id)) next.add(tag.id);
+      return next;
+    });
+  const matchesFilter = (r: CommunityResource) =>
+    selectedTagIds.size === 0 ||
+    (tagsByResource.get(r.id) ?? []).some((tag) => selectedTagIds.has(tag.id));
+
   return (
     <Box component="main">
       <ConstrainedBody>
+        {filterTags.length > 0 && (
+          <Box
+            role="group"
+            aria-label={t`Filter`}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+              pt: "30px",
+              overflowX: "auto",
+            }}
+          >
+            <TuneIcon />
+            <Typography sx={{ mr: "10px" }}>{t`Filter`}</Typography>
+            {filterTags.map((tag) => (
+              <TagChip
+                key={tag.id}
+                tag={tag}
+                selected={selectedTagIds.has(tag.id)}
+                onClick={() => toggleFilter(tag)}
+              />
+            ))}
+          </Box>
+        )}
         <Box>
           {resources.isPending ? (
             <LoadingState height={300} />
@@ -53,7 +110,7 @@ export function ResourcesPage() {
             </Box>
           ) : (
             <>
-              {resources.data.map((r) => (
+              {resources.data.filter(matchesFilter).map((r) => (
                 <Box
                   key={r.id}
                   sx={{
@@ -82,9 +139,20 @@ export function ResourcesPage() {
                     }}
                   >
                     <Img src={r.image} width={60} height={60} radius="10px" />
-                    <Typography sx={{ flex: 1, minWidth: 0 }}>
-                      {r.title}
-                    </Typography>
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography>{r.title}</Typography>
+                      {(tagsByResource.get(r.id)?.length ?? 0) > 0 && (
+                        <Typography
+                          variant="body2"
+                          sx={{ color: colors.onSurfaceVariant, mt: "4px" }}
+                        >
+                          {tagsByResource
+                            .get(r.id)!
+                            .map((tag) => `#${tag.title}`)
+                            .join(", ")}
+                        </Typography>
+                      )}
+                    </Box>
                   </ButtonBase>
                   {permissions.canEditCommunity && (
                     <>
@@ -105,7 +173,9 @@ export function ResourcesPage() {
                             try {
                               await remove.mutateAsync(r.id);
                             } catch {
-                              toast.error(t`Something went wrong. Please try again.`);
+                              toast.error(
+                                t`Something went wrong. Please try again.`,
+                              );
                             }
                           }
                         }}
@@ -122,7 +192,10 @@ export function ResourcesPage() {
       </ConstrainedBody>
       <Box sx={{ height: 100 }} />
       {permissions.canEditCommunity && (
-        <ScaffoldFab text={t`Add a resource`} onClick={() => setEditing("new")} />
+        <ScaffoldFab
+          text={t`Add a resource`}
+          onClick={() => setEditing("new")}
+        />
       )}
       {dialog}
       {editing && (

@@ -3,8 +3,11 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageUploadProvider } from "@/utils/imageUpload";
-import { resource } from "@/__tests__/support/fixtures";
-import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
+import { resource, resourceTag, tag } from "@/__tests__/support/fixtures";
+import {
+  renderInCommunity,
+  type CommunityRenderOptions,
+} from "@/__tests__/support/renderWithProviders";
 import { ResourceDialog } from "@/features/resources/ResourceDialog";
 
 // `Upload` resolves its image host from the environment once, at module load. The getters let each
@@ -30,13 +33,18 @@ vi.mock("@/utils/imageUpload", async (importActual) => {
 });
 
 const UPLOADED_URL = "https://img.example/uploaded.png";
-const PREVIEW = { title: "Parks Guide", image: "https://img.example/preview.png" };
+const PREVIEW = {
+  title: "Parks Guide",
+  image: "https://img.example/preview.png",
+};
 const png = () => new File(["pixels"], "photo.png", { type: "image/png" });
 
 let upload: ReturnType<typeof vi.fn<ImageUploadProvider["upload"]>>;
 
 beforeEach(() => {
-  upload = vi.fn<ImageUploadProvider["upload"]>(async () => ({ url: UPLOADED_URL }));
+  upload = vi.fn<ImageUploadProvider["upload"]>(async () => ({
+    url: UPLOADED_URL,
+  }));
   uploadEnv.provider = { upload };
   uploadEnv.error = undefined;
 });
@@ -46,19 +54,30 @@ function setup(
   options: CommunityRenderOptions = {},
 ) {
   const onClose = vi.fn();
-  const view = renderInCommunity(<ResourceDialog onClose={onClose} {...props} />, {
-    ...options,
-    api: {
-      ...options.api,
-      // Merged per method so a test can override just one of them.
-      resources: {
-        preview: async () => PREVIEW,
-        create: async () => resource({ id: "new" }),
-        update: async () => resource(),
-        ...(options.api as { resources?: object } | undefined)?.resources,
-      },
-    } as CommunityRenderOptions["api"],
-  });
+  const view = renderInCommunity(
+    <ResourceDialog onClose={onClose} {...props} />,
+    {
+      ...options,
+      api: {
+        ...options.api,
+        // Merged per method so a test can override just one of them.
+        resources: {
+          preview: async () => PREVIEW,
+          create: async () => resource({ id: "new" }),
+          update: async () => resource(),
+          ...(options.api as { resources?: object } | undefined)?.resources,
+        },
+        tags: {
+          listForResources: async () => [],
+          suggest: async () => [],
+          define: async (title: string) => tag({ id: `def-${title}`, title }),
+          addToResource: async () => {},
+          removeFromResource: async () => {},
+          ...(options.api as { tags?: object } | undefined)?.tags,
+        },
+      } as CommunityRenderOptions["api"],
+    },
+  );
   return { onClose, ...view };
 }
 
@@ -68,11 +87,17 @@ const urlBox = () => screen.findByRole("textbox", { name: "Resource URL" });
 const post = () => screen.getByRole("button", { name: "Post" });
 const loadLink = () => screen.getByRole("button", { name: "Load link" });
 const uploadDialog = () => screen.getByLabelText("Upload image");
-const fileInput = () => uploadDialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+const fileInput = () =>
+  uploadDialog().querySelector<HTMLInputElement>('input[type="file"]')!;
 const uploadDialogGone = () =>
-  waitFor(() => expect(screen.queryByLabelText("Upload image")).not.toBeInTheDocument());
+  waitFor(() =>
+    expect(screen.queryByLabelText("Upload image")).not.toBeInTheDocument(),
+  );
 /** The `src` of the picture on the "Change image" button (a decorative <img>). */
-const pictureSrc = () => within(screen.getByRole("button", { name: "Change image" })).queryByRole("presentation")?.getAttribute("src");
+const pictureSrc = () =>
+  within(screen.getByRole("button", { name: "Change image" }))
+    .queryByRole("presentation")
+    ?.getAttribute("src");
 
 async function enterAndLoad(user: User, url = "https://example.com/guide") {
   await user.type(await urlBox(), url);
@@ -84,10 +109,16 @@ describe("ResourceDialog (new resource)", () => {
   it("starts with just the URL box and a disabled Post button", async () => {
     setup();
     expect(await urlBox()).toHaveValue("");
-    expect(screen.getByPlaceholderText("Paste or enter URL")).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText("Paste or enter URL"),
+    ).toBeInTheDocument();
     expect(post()).toBeDisabled();
-    expect(screen.queryByRole("button", { name: "Load link" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Change image" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Load link" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Change image" }),
+    ).not.toBeInTheDocument();
   });
 
   it("offers to load the link only once a URL has been typed", async () => {
@@ -95,7 +126,9 @@ describe("ResourceDialog (new resource)", () => {
     setup();
     const box = await urlBox();
     await user.type(box, "   ");
-    expect(screen.queryByRole("button", { name: "Load link" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Load link" }),
+    ).not.toBeInTheDocument();
 
     await user.type(box, "https://example.com");
     expect(loadLink()).toBeInTheDocument();
@@ -109,11 +142,15 @@ describe("ResourceDialog (new resource)", () => {
 
     expect(await screen.findByText("Parks Guide")).toBeInTheDocument();
     expect(api.resources.preview).toHaveBeenCalledTimes(1);
-    expect(api.resources.preview).toHaveBeenCalledWith("https://example.com/guide");
+    expect(api.resources.preview).toHaveBeenCalledWith(
+      "https://example.com/guide",
+    );
     expect(pictureSrc()).toBe(PREVIEW.image);
     expect(post()).toBeEnabled();
     // The URL is now loaded, so the check button goes away.
-    expect(screen.queryByRole("button", { name: "Load link" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Load link" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows a spinner while the link is being looked up", async () => {
@@ -121,7 +158,14 @@ describe("ResourceDialog (new resource)", () => {
     let finish!: (value: typeof PREVIEW) => void;
     setup(
       {},
-      { api: { resources: { preview: () => new Promise<typeof PREVIEW>((resolve) => (finish = resolve)) } } },
+      {
+        api: {
+          resources: {
+            preview: () =>
+              new Promise<typeof PREVIEW>((resolve) => (finish = resolve)),
+          },
+        },
+      },
     );
     await user.type(await urlBox(), "https://example.com");
     await user.click(loadLink());
@@ -153,7 +197,12 @@ describe("ResourceDialog (new resource)", () => {
 
   it("can add a link that has no preview picture", async () => {
     const user = userEvent.setup();
-    const { api } = setup({}, { api: { resources: { preview: async () => ({ title: "Plain page" }) } } });
+    const { api } = setup(
+      {},
+      {
+        api: { resources: { preview: async () => ({ title: "Plain page" }) } },
+      },
+    );
     await user.type(await urlBox(), "https://example.com/plain");
     await user.click(loadLink());
     await screen.findByText("Plain page");
@@ -185,7 +234,9 @@ describe("ResourceDialog (new resource)", () => {
     await user.type(await urlBox(), "https://nowhere.invalid");
     await user.click(loadLink());
 
-    expect(await screen.findByText("That page could not be reached.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("That page could not be reached."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Resource URL" })).toBeInvalid();
     expect(post()).toBeDisabled();
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
@@ -195,23 +246,34 @@ describe("ResourceDialog (new resource)", () => {
 
   it("falls back to a generic message when the failure has no message", async () => {
     const user = userEvent.setup();
-    setup({}, { api: { resources: { preview: () => Promise.reject("nope") } } });
+    setup(
+      {},
+      { api: { resources: { preview: () => Promise.reject("nope") } } },
+    );
     await user.type(await urlBox(), "https://example.com");
     await user.click(loadLink());
-    expect(await screen.findByText("Could not load that link.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Could not load that link."),
+    ).toBeInTheDocument();
   });
 
   it("clears the error when a retry succeeds", async () => {
     const user = userEvent.setup();
     const { api } = setup();
-    vi.mocked(api.resources.preview).mockRejectedValueOnce(new Error("Temporarily unavailable"));
+    vi.mocked(api.resources.preview).mockRejectedValueOnce(
+      new Error("Temporarily unavailable"),
+    );
     await user.type(await urlBox(), "https://example.com");
     await user.click(loadLink());
-    expect(await screen.findByText("Temporarily unavailable")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Temporarily unavailable"),
+    ).toBeInTheDocument();
 
     await user.click(loadLink());
     expect(await screen.findByText("Parks Guide")).toBeInTheDocument();
-    expect(screen.queryByText("Temporarily unavailable")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Temporarily unavailable"),
+    ).not.toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Resource URL" })).toBeValid();
   });
 
@@ -219,7 +281,10 @@ describe("ResourceDialog (new resource)", () => {
     const user = userEvent.setup();
     setup();
     await enterAndLoad(user);
-    await user.type(screen.getByRole("textbox", { name: "Resource URL" }), "/more");
+    await user.type(
+      screen.getByRole("textbox", { name: "Resource URL" }),
+      "/more",
+    );
 
     expect(screen.queryByText("Parks Guide")).not.toBeInTheDocument();
     expect(post()).toBeDisabled();
@@ -230,7 +295,10 @@ describe("ResourceDialog (new resource)", () => {
     const user = userEvent.setup();
     const { api } = setup();
     await enterAndLoad(user, "https://example.com/one");
-    vi.mocked(api.resources.preview).mockResolvedValueOnce({ title: "Second page", image: "https://img.example/2.png" });
+    vi.mocked(api.resources.preview).mockResolvedValueOnce({
+      title: "Second page",
+      image: "https://img.example/2.png",
+    });
     const box = screen.getByRole("textbox", { name: "Resource URL" });
     await user.clear(box);
     await user.type(box, "https://example.com/two");
@@ -258,7 +326,9 @@ describe("ResourceDialog (new resource)", () => {
     await user.click(screen.getByRole("button", { name: "Save title" }));
 
     expect(screen.getByText("Our Park Handbook")).toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "Resource title" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "Resource title" }),
+    ).not.toBeInTheDocument();
     await user.click(post());
     await waitFor(() => expect(api.resources.create).toHaveBeenCalled());
     expect(api.resources.create).toHaveBeenCalledWith("c1", {
@@ -276,10 +346,16 @@ describe("ResourceDialog (new resource)", () => {
     await user.clear(screen.getByRole("textbox", { name: "Resource title" }));
     expect(post()).toBeDisabled();
 
-    await user.type(screen.getByRole("textbox", { name: "Resource title" }), "   ");
+    await user.type(
+      screen.getByRole("textbox", { name: "Resource title" }),
+      "   ",
+    );
     expect(post()).toBeDisabled();
 
-    await user.type(screen.getByRole("textbox", { name: "Resource title" }), "Named");
+    await user.type(
+      screen.getByRole("textbox", { name: "Resource title" }),
+      "Named",
+    );
     expect(post()).toBeEnabled();
   });
 
@@ -300,7 +376,9 @@ describe("ResourceDialog (new resource)", () => {
     await enterAndLoad(user);
     await user.click(post());
 
-    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Resource added")).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText("Parks Guide")).toBeInTheDocument();
@@ -335,7 +413,9 @@ describe("ResourceDialog (new resource)", () => {
 describe("ResourceDialog (changing the picture)", () => {
   async function openUpload(user: User) {
     await user.click(screen.getByRole("button", { name: "Change image" }));
-    await within(await screen.findByLabelText("Upload image")).findByText("or click to browse");
+    await within(await screen.findByLabelText("Upload image")).findByText(
+      "or click to browse",
+    );
   }
 
   it("uploads a new picture in a nested dialog, shows it, and keeps the outer dialog open", async () => {
@@ -351,7 +431,9 @@ describe("ResourceDialog (changing the picture)", () => {
     expect(upload.mock.calls[0]![0]).toBe(file);
     await waitFor(() => expect(pictureSrc()).toBe(UPLOADED_URL));
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "Resource URL" })).toHaveValue("https://example.com/guide");
+    expect(screen.getByRole("textbox", { name: "Resource URL" })).toHaveValue(
+      "https://example.com/guide",
+    );
     expect(screen.getByText("Parks Guide")).toBeInTheDocument();
   });
 
@@ -377,7 +459,9 @@ describe("ResourceDialog (changing the picture)", () => {
     const { onClose } = setup();
     await enterAndLoad(user);
     await openUpload(user);
-    await user.click(within(uploadDialog()).getByRole("button", { name: "Close" }));
+    await user.click(
+      within(uploadDialog()).getByRole("button", { name: "Close" }),
+    );
 
     await uploadDialogGone();
     expect(onClose).not.toHaveBeenCalled();
@@ -394,8 +478,12 @@ describe("ResourceDialog (changing the picture)", () => {
     await openUpload(user);
     await user.upload(fileInput(), png());
 
-    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent("Upload failed (500)");
-    await user.click(within(uploadDialog()).getByRole("button", { name: "Close" }));
+    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent(
+      "Upload failed (500)",
+    );
+    await user.click(
+      within(uploadDialog()).getByRole("button", { name: "Close" }),
+    );
     await uploadDialogGone();
     expect(pictureSrc()).toBe(PREVIEW.image);
   });
@@ -409,7 +497,9 @@ describe("ResourceDialog (changing the picture)", () => {
     await user.click(screen.getByRole("button", { name: "Change image" }));
 
     const nested = await screen.findByLabelText("Upload image");
-    expect(within(nested).getByRole("alert")).toHaveTextContent("No image upload provider is configured.");
+    expect(within(nested).getByRole("alert")).toHaveTextContent(
+      "No image upload provider is configured.",
+    );
     expect(nested.querySelector('input[type="file"]')).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -429,7 +519,9 @@ describe("ResourceDialog (editing a resource)", () => {
     expect(screen.getByText("Handbook")).toBeInTheDocument();
     expect(pictureSrc()).toBe("https://img.example/handbook.png");
     expect(post()).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "Load link" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Load link" }),
+    ).not.toBeInTheDocument();
     expect(api.resources.preview).not.toHaveBeenCalled();
   });
 
@@ -464,7 +556,10 @@ describe("ResourceDialog (editing a resource)", () => {
     expect(post()).toBeDisabled();
     expect(screen.queryByText("Handbook")).not.toBeInTheDocument();
 
-    vi.mocked(api.resources.preview).mockResolvedValueOnce({ title: "New Handbook", image: "https://img.example/new.png" });
+    vi.mocked(api.resources.preview).mockResolvedValueOnce({
+      title: "New Handbook",
+      image: "https://img.example/new.png",
+    });
     await user.click(loadLink());
     expect(await screen.findByText("New Handbook")).toBeInTheDocument();
     await user.click(post());
@@ -494,7 +589,9 @@ describe("ResourceDialog (editing a resource)", () => {
     const { api } = setup({ resource: existing });
     await urlBox();
     await user.click(screen.getByRole("button", { name: "Change image" }));
-    await within(await screen.findByLabelText("Upload image")).findByText("or click to browse");
+    await within(await screen.findByLabelText("Upload image")).findByText(
+      "or click to browse",
+    );
     await user.upload(fileInput(), png());
     await uploadDialogGone();
     await user.click(post());
@@ -524,8 +621,124 @@ describe("ResourceDialog (editing a resource)", () => {
     await urlBox();
     await user.click(post());
 
-    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Resource updated")).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("ResourceDialog tags", () => {
+  const parks = tag({ id: "t1", title: "parks" });
+  const trails = tag({ id: "t2", title: "trails" });
+  // `parks` is on this resource; `trails` is on another resource in the community.
+  const communityTags = async () => [
+    resourceTag({ resourceId: "r1", tag: parks }),
+    resourceTag({ resourceId: "r2", tag: trails }),
+  ];
+  const chip = (name: string) =>
+    within(screen.getByRole("group", { name: "Tags" })).getByRole("button", {
+      name,
+    });
+
+  it("offers the community's resource tags, with this resource's own selected first", async () => {
+    setup(
+      { resource: resource({ id: "r1" }) },
+      { api: { tags: { listForResources: communityTags } } },
+    );
+    expect(
+      await screen.findByRole("button", { name: "#parks" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(chip("#trails")).toHaveAttribute("aria-pressed", "false");
+    expect(
+      within(screen.getByRole("group", { name: "Tags" }))
+        .getAllByRole("button")
+        .map((b) => b.textContent),
+    ).toEqual(["#parks", "#trails"]);
+  });
+
+  it("writes picked and removed tags with the resource when it is posted", async () => {
+    const user = userEvent.setup();
+    const { api, onClose } = setup(
+      { resource: resource({ id: "r1" }) },
+      { api: { tags: { listForResources: communityTags } } },
+    );
+    await user.click(await screen.findByRole("button", { name: "#trails" }));
+    await user.click(chip("#parks"));
+    expect(chip("#trails")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("#parks")).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(post());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.tags.addToResource).toHaveBeenCalledWith("c1", "r1", "t2");
+    expect(api.tags.removeFromResource).toHaveBeenCalledWith("c1", "r1", "t1");
+  });
+
+  it("does not touch tags that were toggled and then toggled back", async () => {
+    const user = userEvent.setup();
+    const { api, onClose } = setup(
+      { resource: resource({ id: "r1" }) },
+      { api: { tags: { listForResources: communityTags } } },
+    );
+    await user.click(await screen.findByRole("button", { name: "#parks" }));
+    await user.click(chip("#parks"));
+    await user.click(post());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.tags.addToResource).not.toHaveBeenCalled();
+    expect(api.tags.removeFromResource).not.toHaveBeenCalled();
+  });
+
+  it("defines a new tag, selects it, and attaches it to a new resource once it is created", async () => {
+    const user = userEvent.setup();
+    const { api, onClose } = setup();
+    await enterAndLoad(user);
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Tag" }),
+      "rivers{Enter}",
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "#rivers" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(api.tags.define).toHaveBeenCalledWith("rivers");
+    expect(api.tags.addToResource).not.toHaveBeenCalled();
+
+    await user.click(post());
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(api.tags.addToResource).toHaveBeenCalledWith(
+      "c1",
+      "new",
+      "def-rivers",
+    );
+  });
+
+  it("shows an error toast when a new tag cannot be defined", async () => {
+    const user = userEvent.setup();
+    setup(
+      {},
+      {
+        api: {
+          tags: {
+            define: async () => {
+              throw new Error("denied");
+            },
+          },
+        },
+      },
+    );
+    await urlBox();
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Tag" }),
+      "rivers{Enter}",
+    );
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "#rivers" }),
+    ).not.toBeInTheDocument();
   });
 });

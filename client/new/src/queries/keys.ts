@@ -34,6 +34,7 @@ export const qk = {
   allEvents: (communityId: string) => ['community', communityId, 'events', 'all'] as const,
   threads: (communityId: string) => ['community', communityId, 'threads'] as const,
   resources: (communityId: string) => ['community', communityId, 'resources'] as const,
+  resourceTags: (communityId: string) => ['community', communityId, 'resource-tags'] as const,
   announcements: (communityId: string) => ['community', communityId, 'announcements'] as const,
 
   attendedTemplate: (templateId: string) => ['templates', templateId, 'attended'] as const,
