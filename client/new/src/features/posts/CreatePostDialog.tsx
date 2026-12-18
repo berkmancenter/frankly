@@ -6,7 +6,7 @@ import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { DiscussionThread } from "@/api/types";
 import { ActionButton } from "@/components/ActionButton";
 import { AppDialog } from "@/components/AppDialog";
@@ -39,6 +39,20 @@ export function CreatePostDialog({
   const create = useCreateThread(community.id);
   const update = useUpdateThread(community.id);
   const [text, setText] = useState(thread?.content ?? "");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Inserts at the caret (replacing any selection) and leaves the caret after the insert.
+  const insertAtCursor = (chars: string) => {
+    const el = textareaRef.current;
+    const start = el?.selectionStart ?? text.length;
+    const end = el?.selectionEnd ?? text.length;
+    setText(`${text.slice(0, start)}${chars}${text.slice(end)}`);
+    const caret = start + chars.length;
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(caret, caret);
+    });
+  };
   const [imageUrl, setImageUrl] = useState<string | undefined>(
     thread?.imageUrl,
   );
@@ -132,6 +146,7 @@ export function CreatePostDialog({
         )}
         <Box
           component="textarea"
+          ref={textareaRef}
           autoFocus
           aria-label={t`Post text`}
           placeholder={t`Type something`}
@@ -192,7 +207,7 @@ export function CreatePostDialog({
             <ButtonBase
               key={e.id}
               aria-label={t`Insert ${i18n._(e.label)}`}
-              onClick={() => setText((t) => `${t}${EMOJI_CHARS[i]}`)}
+              onClick={() => insertAtCursor(EMOJI_CHARS[i])}
               sx={{ p: "6px", borderRadius: "8px", flexShrink: 0 }}
             >
               <img src={`/media/${e.src}`} alt="" width={24} height={24} />

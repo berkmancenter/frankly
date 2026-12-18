@@ -3,8 +3,16 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageUploadProvider } from "@/utils/imageUpload";
-import { community, me, thread, user as userFixture } from "@/__tests__/support/fixtures";
-import { renderInCommunity, type CommunityRenderOptions } from "@/__tests__/support/renderWithProviders";
+import {
+  community,
+  me,
+  thread,
+  user as userFixture,
+} from "@/__tests__/support/fixtures";
+import {
+  renderInCommunity,
+  type CommunityRenderOptions,
+} from "@/__tests__/support/renderWithProviders";
 import { CreatePostDialog } from "@/features/posts/CreatePostDialog";
 
 // `Upload` resolves its image host from the environment once, at module load. The getters let each
@@ -35,7 +43,9 @@ const png = () => new File(["pixels"], "photo.png", { type: "image/png" });
 let upload: ReturnType<typeof vi.fn<ImageUploadProvider["upload"]>>;
 
 beforeEach(() => {
-  upload = vi.fn<ImageUploadProvider["upload"]>(async () => ({ url: UPLOADED_URL }));
+  upload = vi.fn<ImageUploadProvider["upload"]>(async () => ({
+    url: UPLOADED_URL,
+  }));
   uploadEnv.provider = { upload };
   uploadEnv.error = undefined;
 });
@@ -45,56 +55,84 @@ function setup(
   options: CommunityRenderOptions = {},
 ) {
   const onClose = vi.fn();
-  const view = renderInCommunity(<CreatePostDialog onClose={onClose} {...props} />, {
-    ...options,
-    api: {
-      me: { get: async () => me({ user: userFixture({ id: "u1", displayName: "Ada Lovelace" }) }) },
-      threads: { create: async () => thread({ id: "new" }), update: async () => thread() },
-      ...options.api,
-    } as CommunityRenderOptions["api"],
-  });
+  const view = renderInCommunity(
+    <CreatePostDialog onClose={onClose} {...props} />,
+    {
+      ...options,
+      api: {
+        me: {
+          get: async () =>
+            me({
+              user: userFixture({ id: "u1", displayName: "Ada Lovelace" }),
+            }),
+        },
+        threads: {
+          create: async () => thread({ id: "new" }),
+          update: async () => thread(),
+        },
+        ...options.api,
+      } as CommunityRenderOptions["api"],
+    },
+  );
   return { onClose, ...view };
 }
 
 const postText = () => screen.findByRole("textbox", { name: "Post text" });
-const submit = (name: "Post" | "Update" = "Post") => screen.getByRole("button", { name });
+const submit = (name: "Post" | "Update" = "Post") =>
+  screen.getByRole("button", { name });
 const uploadDialog = () => screen.getByLabelText("Upload image");
-const fileInput = () => uploadDialog().querySelector<HTMLInputElement>('input[type="file"]')!;
+const fileInput = () =>
+  uploadDialog().querySelector<HTMLInputElement>('input[type="file"]')!;
 
 /** Opens the nested upload dialog and picks `file` in it. */
-async function pickImage(user: ReturnType<typeof userEvent.setup>, file = png()) {
+async function pickImage(
+  user: ReturnType<typeof userEvent.setup>,
+  file = png(),
+) {
   await user.click(screen.getByRole("button", { name: "Attach image" }));
-  await within(await screen.findByLabelText("Upload image")).findByText("or click to browse");
+  await within(await screen.findByLabelText("Upload image")).findByText(
+    "or click to browse",
+  );
   await user.upload(fileInput(), file);
 }
 
 const uploadDialogGone = () =>
-  waitFor(() => expect(screen.queryByLabelText("Upload image")).not.toBeInTheDocument());
+  waitFor(() =>
+    expect(screen.queryByLabelText("Upload image")).not.toBeInTheDocument(),
+  );
 
 describe("CreatePostDialog (new post)", () => {
   it("starts with an empty text box and the Post button disabled", async () => {
     setup();
     expect(await postText()).toHaveValue("");
-    expect(screen.getByPlaceholderText("Type something")).toBe(screen.getByRole("textbox", { name: "Post text" }));
+    expect(screen.getByPlaceholderText("Type something")).toBe(
+      screen.getByRole("textbox", { name: "Post text" }),
+    );
     expect(submit()).toBeDisabled();
   });
 
   it("is named for screen readers, as a new post or an edit", async () => {
     const { unmount } = setup();
     await postText();
-    expect(screen.getByRole("dialog", { name: "Create post" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Create post" }),
+    ).toBeInTheDocument();
     unmount();
 
     setup({ thread: thread({ id: "th1", content: "Original text" }) });
     await postText();
-    expect(screen.getByRole("dialog", { name: "Edit post" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Edit post" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the signed-in user's avatar", async () => {
     setup();
     await postText();
     // The user comes from the same query as the scope; its initial arrives once loaded.
-    await waitFor(() => expect(screen.getByTitle("Ada Lovelace")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByTitle("Ada Lovelace")).toBeInTheDocument(),
+    );
   });
 
   it("enables Post once there is text, and disables it again for whitespace only", async () => {
@@ -116,16 +154,24 @@ describe("CreatePostDialog (new post)", () => {
     await user.type(await postText(), "  Hello neighbors  ");
     await user.click(submit());
 
-    expect(await screen.findByText("Post has been created")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Post has been created"),
+    ).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(api.threads.create).toHaveBeenCalledTimes(1);
-    expect(api.threads.create).toHaveBeenCalledWith("c1", { content: "Hello neighbors", imageUrl: undefined });
+    expect(api.threads.create).toHaveBeenCalledWith("c1", {
+      content: "Hello neighbors",
+      imageUrl: undefined,
+    });
     expect(api.threads.update).not.toHaveBeenCalled();
   });
 
   it("creates the post in the community it is opened from", async () => {
     const user = userEvent.setup();
-    const { api } = setup({}, { community: community({ id: "c9", displayId: "other" }) });
+    const { api } = setup(
+      {},
+      { community: community({ id: "c9", displayId: "other" }) },
+    );
     await user.type(await postText(), "Elsewhere");
     await user.click(submit());
 
@@ -150,10 +196,14 @@ describe("CreatePostDialog (new post)", () => {
     await user.type(await postText(), "My draft");
     await user.click(submit());
 
-    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByText("Post has been created")).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue("My draft");
+    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue(
+      "My draft",
+    );
     await waitFor(() => expect(submit()).toBeEnabled());
 
     // Retrying works.
@@ -173,7 +223,26 @@ describe("CreatePostDialog (new post)", () => {
 
     await user.click(submit());
     await waitFor(() => expect(api.threads.create).toHaveBeenCalled());
-    expect(api.threads.create).toHaveBeenCalledWith("c1", { content: "Love it ❤️😂", imageUrl: undefined });
+    expect(api.threads.create).toHaveBeenCalledWith("c1", {
+      content: "Love it ❤️😂",
+      imageUrl: undefined,
+    });
+  });
+
+  it("inserts the emoji at the caret rather than at the end", async () => {
+    const user = userEvent.setup();
+    setup();
+    const box = (await postText()) as HTMLTextAreaElement;
+    await user.type(box, "Hello world");
+    box.setSelectionRange(5, 5);
+    await user.click(screen.getByRole("button", { name: "Insert Heart" }));
+    expect(box).toHaveValue("Hello❤️ world");
+    await waitFor(() => expect(box.selectionStart).toBe(5 + "❤️".length));
+
+    // A selection is replaced by the emoji.
+    box.setSelectionRange(0, 5);
+    await user.click(screen.getByRole("button", { name: "Insert Laughing" }));
+    expect(box).toHaveValue("😂❤️ world");
   });
 
   it("offers all seven emoji shortcuts mapped to the right characters", async () => {
@@ -221,7 +290,10 @@ describe("CreatePostDialog (new post)", () => {
     await user.click(submit());
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(api.threads.create).toHaveBeenCalledWith("c1", { content: "From my phone", imageUrl: undefined });
+    expect(api.threads.create).toHaveBeenCalledWith("c1", {
+      content: "From my phone",
+      imageUrl: undefined,
+    });
   });
 });
 
@@ -229,8 +301,12 @@ describe("CreatePostDialog (attaching an image)", () => {
   it("shows no picture until one is attached", async () => {
     setup();
     await postText();
-    expect(screen.queryByRole("img", { name: "Attached" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Remove image" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "Attached" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Remove image" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Upload image")).not.toBeInTheDocument();
   });
 
@@ -241,7 +317,9 @@ describe("CreatePostDialog (attaching an image)", () => {
     await user.click(screen.getByRole("button", { name: "Attach image" }));
 
     const nested = await screen.findByLabelText("Upload image");
-    expect(within(nested).getByText("Drag and drop an image here")).toBeInTheDocument();
+    expect(
+      within(nested).getByText("Drag and drop an image here"),
+    ).toBeInTheDocument();
     expect(within(nested).getByText("or click to browse")).toBeInTheDocument();
   });
 
@@ -255,9 +333,13 @@ describe("CreatePostDialog (attaching an image)", () => {
     await uploadDialogGone();
     expect(upload).toHaveBeenCalledTimes(1);
     expect(upload.mock.calls[0]![0]).toBe(file);
-    expect(await screen.findByRole("img", { name: "Attached" })).toHaveAttribute("src", UPLOADED_URL);
+    expect(
+      await screen.findByRole("img", { name: "Attached" }),
+    ).toHaveAttribute("src", UPLOADED_URL);
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue("Look at this");
+    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue(
+      "Look at this",
+    );
   });
 
   it("sends the uploaded image URL with the post", async () => {
@@ -269,7 +351,10 @@ describe("CreatePostDialog (attaching an image)", () => {
     await user.click(submit());
 
     await waitFor(() => expect(api.threads.create).toHaveBeenCalled());
-    expect(api.threads.create).toHaveBeenCalledWith("c1", { content: "With a picture", imageUrl: UPLOADED_URL });
+    expect(api.threads.create).toHaveBeenCalledWith("c1", {
+      content: "With a picture",
+      imageUrl: UPLOADED_URL,
+    });
   });
 
   it("can remove an attached image again before posting", async () => {
@@ -278,12 +363,19 @@ describe("CreatePostDialog (attaching an image)", () => {
     await user.type(await postText(), "Changed my mind");
     await pickImage(user);
     await uploadDialogGone();
-    await user.click(await screen.findByRole("button", { name: "Remove image" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Remove image" }),
+    );
 
-    expect(screen.queryByRole("img", { name: "Attached" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("img", { name: "Attached" }),
+    ).not.toBeInTheDocument();
     await user.click(submit());
     await waitFor(() => expect(api.threads.create).toHaveBeenCalled());
-    expect(api.threads.create).toHaveBeenCalledWith("c1", { content: "Changed my mind", imageUrl: undefined });
+    expect(api.threads.create).toHaveBeenCalledWith("c1", {
+      content: "Changed my mind",
+      imageUrl: undefined,
+    });
   });
 
   it("closing the nested dialog without choosing leaves the post dialog open and unchanged", async () => {
@@ -297,8 +389,12 @@ describe("CreatePostDialog (attaching an image)", () => {
     await uploadDialogGone();
     expect(onClose).not.toHaveBeenCalled();
     expect(upload).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue("Still writing");
-    expect(screen.queryByRole("img", { name: "Attached" })).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Post text" })).toHaveValue(
+      "Still writing",
+    );
+    expect(
+      screen.queryByRole("img", { name: "Attached" }),
+    ).not.toBeInTheDocument();
   });
 
   it("closing only the nested dialog with Escape does not close the post dialog", async () => {
@@ -311,7 +407,9 @@ describe("CreatePostDialog (attaching an image)", () => {
 
     await uploadDialogGone();
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByRole("textbox", { name: "Post text" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: "Post text" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the provider's message and keeps the nested dialog open when the upload fails", async () => {
@@ -321,13 +419,19 @@ describe("CreatePostDialog (attaching an image)", () => {
     await postText();
     await pickImage(user);
 
-    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent("Network error during upload");
-    expect(screen.queryByRole("img", { name: "Attached" })).not.toBeInTheDocument();
+    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent(
+      "Network error during upload",
+    );
+    expect(
+      screen.queryByRole("img", { name: "Attached" }),
+    ).not.toBeInTheDocument();
 
     // Picking another file after the failure works.
     await user.upload(fileInput(), png());
     await uploadDialogGone();
-    expect(await screen.findByRole("img", { name: "Attached" })).toHaveAttribute("src", UPLOADED_URL);
+    expect(
+      await screen.findByRole("img", { name: "Attached" }),
+    ).toHaveAttribute("src", UPLOADED_URL);
   });
 
   it("rejects a file that is not an image without calling the provider", async () => {
@@ -335,10 +439,17 @@ describe("CreatePostDialog (attaching an image)", () => {
     setup();
     await postText();
     await user.click(screen.getByRole("button", { name: "Attach image" }));
-    await within(await screen.findByLabelText("Upload image")).findByText("or click to browse");
-    await user.upload(fileInput(), new File(["text"], "notes.txt", { type: "text/plain" }));
+    await within(await screen.findByLabelText("Upload image")).findByText(
+      "or click to browse",
+    );
+    await user.upload(
+      fileInput(),
+      new File(["text"], "notes.txt", { type: "text/plain" }),
+    );
 
-    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent("That file type isn't supported.");
+    expect(await within(uploadDialog()).findByRole("alert")).toHaveTextContent(
+      "That file type isn't supported.",
+    );
     expect(upload).not.toHaveBeenCalled();
   });
 
@@ -351,8 +462,12 @@ describe("CreatePostDialog (attaching an image)", () => {
     await user.click(screen.getByRole("button", { name: "Attach image" }));
 
     const nested = await screen.findByLabelText("Upload image");
-    expect(within(nested).getByRole("alert")).toHaveTextContent("No image upload provider is configured.");
-    expect(within(nested).queryByText("or click to browse")).not.toBeInTheDocument();
+    expect(within(nested).getByRole("alert")).toHaveTextContent(
+      "No image upload provider is configured.",
+    );
+    expect(
+      within(nested).queryByText("or click to browse"),
+    ).not.toBeInTheDocument();
     expect(nested.querySelector('input[type="file"]')).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -362,11 +477,17 @@ describe("CreatePostDialog (attaching an image)", () => {
     setup({}, { mobile: true });
     await postText();
     await user.click(screen.getByRole("button", { name: "Attach image" }));
-    expect(await within(await screen.findByLabelText("Upload image")).findByText("Choose a photo")).toBeInTheDocument();
+    expect(
+      await within(await screen.findByLabelText("Upload image")).findByText(
+        "Choose a photo",
+      ),
+    ).toBeInTheDocument();
     await user.upload(fileInput(), png());
 
     await uploadDialogGone();
-    expect(await screen.findByRole("img", { name: "Attached" })).toHaveAttribute("src", UPLOADED_URL);
+    expect(
+      await screen.findByRole("img", { name: "Attached" }),
+    ).toHaveAttribute("src", UPLOADED_URL);
   });
 });
 
@@ -381,9 +502,14 @@ describe("CreatePostDialog (editing a post)", () => {
   it("is prefilled with the post's text and picture and offers Update instead of Post", async () => {
     setup({ thread: existing });
     expect(await postText()).toHaveValue("Original text");
-    expect(screen.getByRole("img", { name: "Attached" })).toHaveAttribute("src", "https://img.example/old.png");
+    expect(screen.getByRole("img", { name: "Attached" })).toHaveAttribute(
+      "src",
+      "https://img.example/old.png",
+    );
     expect(submit("Update")).toBeEnabled();
-    expect(screen.queryByRole("button", { name: "Post" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Post" }),
+    ).not.toBeInTheDocument();
   });
 
   it("saves the edited text through update (not create), toasts and closes", async () => {
@@ -394,7 +520,9 @@ describe("CreatePostDialog (editing a post)", () => {
     await user.type(box, "  Edited text ");
     await user.click(submit("Update"));
 
-    expect(await screen.findByText("Post has been updated")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Post has been updated"),
+    ).toBeInTheDocument();
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(api.threads.update).toHaveBeenCalledWith("c1", "th1", {
       content: "Edited text",
@@ -432,11 +560,16 @@ describe("CreatePostDialog (editing a post)", () => {
     await postText();
     await pickImage(user);
     await uploadDialogGone();
-    expect(await screen.findByRole("img", { name: "Attached" })).toHaveAttribute("src", UPLOADED_URL);
+    expect(
+      await screen.findByRole("img", { name: "Attached" }),
+    ).toHaveAttribute("src", UPLOADED_URL);
     await user.click(submit("Update"));
 
     await waitFor(() => expect(api.threads.update).toHaveBeenCalled());
-    expect(api.threads.update).toHaveBeenCalledWith("c1", "th1", { content: "Original text", imageUrl: UPLOADED_URL });
+    expect(api.threads.update).toHaveBeenCalledWith("c1", "th1", {
+      content: "Original text",
+      imageUrl: UPLOADED_URL,
+    });
   });
 
   it("shows an error toast and stays open when the update fails", async () => {
@@ -456,7 +589,9 @@ describe("CreatePostDialog (editing a post)", () => {
     await postText();
     await user.click(submit("Update"));
 
-    expect(await screen.findByText("Something went wrong. Please try again.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Post has been updated")).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -469,6 +604,8 @@ describe("CreatePostDialog (accessibility)", () => {
     await postText();
     await user.click(screen.getByRole("button", { name: "Attach image" }));
     await screen.findByLabelText("Upload image");
-    expect(screen.getByRole("dialog", { name: "Upload image" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Upload image" }),
+    ).toBeInTheDocument();
   });
 });
