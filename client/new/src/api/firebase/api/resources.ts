@@ -51,13 +51,6 @@ export function createResourcesApi(client: FirebaseClient): Api["resources"] {
           t`Link preview is not configured. Set VITE_LINK_PREVIEW_API_KEY.`,
         );
       }
-      const parsedUrl = new URL(url);
-      if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-        throw new ApiError(
-          "invalid",
-          t`Only HTTP and HTTPS links can be previewed.`,
-        );
-      }
       const response = await fetch(
         `https://api.linkpreview.net/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(url)}`,
       );
