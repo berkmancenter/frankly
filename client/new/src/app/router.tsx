@@ -76,6 +76,16 @@ const COMMUNITY_PAGES: Entry[] = [
     },
   },
   {
+    pattern: "/space/:displayId/post/:threadId",
+    route: {
+      path: "post/:threadId",
+      lazy: page(
+        () => import("@/features/posts/DiscussionThreadPage"),
+        "DiscussionThreadPage",
+      ),
+    },
+  },
+  {
     pattern: "/space/:displayId/discuss",
     route: {
       path: "discuss",

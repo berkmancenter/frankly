@@ -10,31 +10,31 @@ import { EMOTIONS, EmotionSection } from "@/features/posts/EmotionSection";
 const ME = "u1";
 const vote = (emotion: EmotionVote["emotion"], userId = "u2"): EmotionVote => ({ userId, emotion });
 
-function setup(emotions: EmotionVote[] = [], { signedIn = true } = {}) {
+function setup(emotions: EmotionVote[] = [], { signedIn = true, mobile = false } = {}) {
   const onSelect = vi.fn();
   const view = renderWithProviders(
     <EmotionSection emotions={emotions} myUserId={signedIn ? ME : undefined} onSelect={onSelect} />,
+    { mobile },
   );
   return { onSelect, ...view };
 }
 
-/** The strip of distinct emoji shown beside the add button (decorative images, so found by src). */
-const stripSources = (container: HTMLElement) =>
-  [...container.querySelectorAll("img")]
-    .map((img) => img.getAttribute("src"))
-    .filter((src) => src?.includes("/emoji-"));
+const stripEmojis = (container: HTMLElement) =>
+  [...container.querySelectorAll('span[aria-hidden="true"]')].map(
+    (element) => element.textContent,
+  );
 
 describe("EmotionSection", () => {
   it("shows only the add-reaction button when there are no reactions", () => {
     const { container } = setup();
     expect(screen.getByRole("button", { name: "Add reaction" })).toBeInTheDocument();
-    expect(stripSources(container)).toEqual([]);
+    expect(stripEmojis(container)).toEqual([]);
     expect(screen.queryByText(/^\d+$/)).not.toBeInTheDocument();
   });
 
   it("shows each distinct emoji once, plus the total number of reactions", () => {
     const { container } = setup([vote("heart"), vote("heart", "u3"), vote("thumbsUp", "u4")]);
-    expect(stripSources(container)).toEqual(["/media/emoji-heart.png", "/media/emoji-thumbs-up.png"]);
+    expect(stripEmojis(container)).toEqual(["❤️", "👍"]);
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
@@ -47,6 +47,15 @@ describe("EmotionSection", () => {
       expect(screen.getByRole("button", { name: i18n._(label) })).toHaveAttribute("aria-pressed", "false");
     }
     expect(EMOTIONS).toHaveLength(7);
+  });
+
+  it("uses a bottom drawer for the reaction picker on mobile", async () => {
+    const user = userEvent.setup();
+    setup([], { mobile: true });
+    await user.click(screen.getByRole("button", { name: "Add reaction" }));
+
+    expect(screen.getByRole("presentation")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Heart eyes" })).toBeInTheDocument();
   });
 
   it("reports the chosen reaction and closes the picker", async () => {

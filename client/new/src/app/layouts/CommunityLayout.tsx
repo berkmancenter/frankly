@@ -4,7 +4,7 @@ import { Outlet, useMatches, useParams } from "react-router";
 import { useDocumentTitle } from "@/utils/useDocumentTitle";
 import { AppScaffold, ScaffoldFab } from "@/components/layout/AppScaffold";
 import { CommunityBottomNavBar } from "@/components/layout/BottomNavBar";
-import { useCreateEventDialog } from "@/features/events/CreateEventDialog";
+import { useCreateEventFlow } from "@/features/events/useCreateEventFlow";
 import { useShowBottomNav } from "@/utils/useResponsive";
 import { CommunityScope, useCommunityScope } from "@/scopes/CommunityScope";
 import { communityColors, createAppTheme } from "@/theme/theme";
@@ -31,8 +31,8 @@ function CommunityFrame() {
   const handle = (matches[matches.length - 1]?.handle ??
     {}) as CommunityRouteHandle;
   const showBottomNav = useShowBottomNav();
-  const createEvent = useCreateEventDialog();
   useDocumentTitle(community.name);
+  const createEvent = useCreateEventFlow();
 
   // Pages inside a community use the community's colors.
   const theme = useMemo(

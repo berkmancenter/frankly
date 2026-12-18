@@ -144,6 +144,17 @@ export function createThreadsApi(client: FirebaseClient): Api["threads"] {
       );
     },
 
+    async get(communityId, threadId) {
+      await requireUser(client);
+      const snapshot = await getDoc(
+        getThreadReference(client, communityId, threadId),
+      );
+      if (!snapshot.exists() || snapshot.data().isDeleted === true) {
+        throw new ApiError("notFound", t`Post not found`);
+      }
+      return mapThread(threadId, communityId, snapshot.data());
+    },
+
     async create(communityId, input) {
       const user = await requireUser(client);
       const threadRef = doc(
