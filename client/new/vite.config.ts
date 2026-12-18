@@ -26,6 +26,9 @@ export default defineConfig(({ mode }) => {
         org: env.SENTRY_ORG,
         project: "frankly-fk",
         telemetry: false,
+        reactComponentAnnotation: {
+          enabled: true,
+        },
       }),
     ],
     resolve: {
