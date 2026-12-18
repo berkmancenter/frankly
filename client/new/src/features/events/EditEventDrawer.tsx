@@ -295,9 +295,10 @@ function Editor({ event, onClose, onCancelEvent }: Props) {
             label={t({ id: "maximum", message: "Maximum" })}
             value={maxParticipants}
             onChange={(change) =>
-              setMaxParticipants(
-                clampParticipants(Math.round(Number(change.target.value)) || 0),
-              )
+              setMaxParticipants(Math.round(Number(change.target.value)) || 0)
+            }
+            onBlur={() =>
+              setMaxParticipants(clampParticipants(maxParticipants))
             }
             slotProps={{
               htmlInput: {

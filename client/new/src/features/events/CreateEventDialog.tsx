@@ -131,7 +131,9 @@ function CreateEventDialog({
       >
         {stepIndex > 0 && (
           <Typography sx={{ fontSize: fontSizes.md, mb: "10px" }}>
-            STEP {stepIndex + 1} OF {STEPS.length}
+            <Trans id="stepIndicator">
+              STEP {stepIndex + 1} OF {STEPS.length}
+            </Trans>
           </Typography>
         )}
         <Typography
