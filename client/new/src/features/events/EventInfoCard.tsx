@@ -463,7 +463,10 @@ function JoinSection({
     return (
       <Warning
         icon={<LockIcon sx={{ color: colors.error }} />}
-        title={t({ id: "prereqRequired", message: "Prerequisite required" })}
+        title={t({
+          id: "removedFromEventTitle",
+          message: "Removed from event",
+        })}
         message={t({
           id: "removedFromEvent",
           message: "You were removed from this event and cannot rejoin.",
