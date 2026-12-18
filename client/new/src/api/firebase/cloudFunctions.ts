@@ -12,6 +12,8 @@ import { isDev } from "@/utils/appInfo";
 
 export interface CloudFunctionsOptions {
   region?: string;
+  /** Where the plain HTTP functions live (no trailing slash), for `post`. */
+  httpBaseUrl?: string;
   sameOrigin?: boolean;
   emulator?: {
     host: string;
@@ -33,6 +35,8 @@ const sameOriginCallables = new Set([
   "createEvent",
   "sendAnnouncement",
   "updateMembership",
+  "UpdateCommunity",
+  "resolveJoinRequest",
 ]);
 /**
  * Callables safe to retry after a transport error: read-only lookups, and writes that set
@@ -106,7 +110,14 @@ export class CloudFunctions {
           options,
         );
         const result = await callable(data);
-        if (isDev) console.log(`Callable result for ${name}:`, result.data);
+        // Filter out sensitive callables that can print, e.g., one-time signing secrets
+        if (
+          isDev &&
+          name !== "upsertExternalIntegration" &&
+          name !== "rotateExternalIntegrationSecret"
+        ) {
+          console.log(`Callable result for ${name}:`, result.data);
+        }
         return result.data;
       } catch (error) {
         if (
@@ -119,6 +130,31 @@ export class CloudFunctions {
         await new Promise((resolve) => setTimeout(resolve, 300 * 2 ** attempt));
       }
     }
+  }
+
+  /**
+   * Calls a plain HTTP function (not a callable) with the signed-in user's token, and returns its
+   * JSON body. Rejects on any status but 200.
+   */
+  async post<Response = unknown>(
+    name: string,
+    body: unknown,
+  ): Promise<Response> {
+    const auth = this.auth ?? getAuth(this.app ?? getApp());
+    const idToken = await auth.currentUser?.getIdToken();
+    if (!idToken) throw new Error("Not authenticated");
+    const response = await fetch(`${this.options.httpBaseUrl ?? ""}/${name}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (response.status !== 200) {
+      throw new Error(`Function ${name} failed with status ${response.status}`);
+    }
+    return (await response.json()) as Response;
   }
 
   private shouldUseSameOrigin(name: string): boolean {

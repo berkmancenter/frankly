@@ -15,7 +15,12 @@ import { t } from "@lingui/core/macro";
 import type { Api } from "../../api";
 import { ApiError } from "../../api";
 import type { FirebaseClient } from "../client";
-import type { Community, MemberDetails, Membership } from "../../types";
+import type {
+  Community,
+  JoinRequest,
+  MemberDetails,
+  Membership,
+} from "../../types";
 import {
   asRecord,
   getPublicUser,
@@ -29,7 +34,9 @@ import {
 } from "./shared";
 
 /** The join request's own `status` vocabulary, translated to `Membership["requestStatus"]`. */
-function mapRequestStatus(raw: string | undefined): Membership["requestStatus"] {
+function mapRequestStatus(
+  raw: string | undefined,
+): Membership["requestStatus"] {
   if (raw === "approved" || raw === "denied") return raw;
   if (raw === "requested") return "pending";
   return undefined;
@@ -55,7 +62,9 @@ async function getCommunityMembership(
         communityId,
       ),
     ),
-    getDoc(doc(client.firestore, "community", communityId, "join-requests", userId)),
+    getDoc(
+      doc(client.firestore, "community", communityId, "join-requests", userId),
+    ),
   ]);
   const requestStatus = mapRequestStatus(
     stringValue(requestSnapshot.data()?.status),
@@ -292,12 +301,94 @@ export function createCommunitiesApi(
             communityId,
             detail.membership,
           );
+          const email = stringValue(detail.email);
           return {
             user: await getPublicUser(client, userId),
             membership,
+            ...(email ? { email } : {}),
           };
         }),
       );
+    },
+
+    async update(community, patch) {
+      await requireUser(client);
+      const { displayId, settings, eventSettings, ...fields } = patch;
+      const json: Record<string, unknown> = { id: community.id, ...fields };
+      const keys = Object.keys(fields);
+      if (displayId !== undefined) {
+        // The new slug goes first and the old ones keep working.
+        json.displayIds = [
+          displayId,
+          displayId.toLowerCase(),
+          ...community.displayIds,
+        ];
+        keys.push("displayIds");
+      }
+      if (settings) {
+        json.communitySettings = settings;
+        keys.push("communitySettings");
+      }
+      if (eventSettings) {
+        json.eventSettings = eventSettings;
+        keys.push("eventSettings");
+      }
+      try {
+        await client.functions.call("UpdateCommunity", {
+          community: json,
+          keys,
+        });
+      } catch (error) {
+        if (isCallableRefusal(error)) {
+          throw new ApiError("invalid", error.message);
+        }
+        throw error;
+      }
+    },
+
+    async setRole(communityId, userId, status) {
+      await requireUser(client);
+      await client.functions.call("updateMembership", {
+        communityId,
+        userId,
+        status,
+        invisible: null,
+      });
+    },
+
+    async listJoinRequests(communityId) {
+      await requireUser(client);
+      const requests = await getDocs(
+        query(
+          collection(
+            client.firestore,
+            "community",
+            communityId,
+            "join-requests",
+          ),
+          where("status", "==", "requested"),
+        ),
+      );
+      return Promise.all(
+        requests.docs.map(async (request): Promise<JoinRequest> => {
+          const data = asRecord(request.data());
+          const userId = stringValue(data.userId) ?? request.id;
+          return {
+            user: await getPublicUser(client, userId),
+            communityId,
+          };
+        }),
+      );
+    },
+
+    async resolveJoinRequest({ communityId, userId, approve, role }) {
+      await requireUser(client);
+      await client.functions.call("resolveJoinRequest", {
+        communityId,
+        userId,
+        approve,
+        ...(role ? { role } : {}),
+      });
     },
 
     async prePostEnabled(communityId) {

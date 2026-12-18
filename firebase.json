@@ -437,6 +437,10 @@
           "destination": "/_new/index.html"
         },
         {
+          "regex": "^/space/[^/]+/admin/[^/]+/?$",
+          "destination": "/_new/index.html"
+        },
+        {
           "source": "**",
           "function": "ServeIndex"
         }

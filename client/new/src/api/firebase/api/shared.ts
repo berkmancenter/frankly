@@ -33,6 +33,7 @@ import type {
 } from "../../types";
 import {
   ALL_EVENT_SETTING_FLAGS,
+  COMMUNITY_LINK_FIELDS,
   PRE_POST_ATTRIBUTES,
   SOCIAL_PLATFORMS,
 } from "../../types";
@@ -181,6 +182,7 @@ export function mapMembership(
     requestStatus === "denied"
       ? { requestStatus }
       : {}),
+    ...(data.invisible === true ? { invisible: true } : {}),
   };
 }
 
@@ -225,6 +227,7 @@ export function mapCommunity(id: string, value: unknown): Community {
   return {
     id,
     displayId: displayIds[0] ?? id,
+    displayIds,
     name: requiredString(data.name, "community name"),
     ...(stringValue(data.tagLine)
       ? { tagLine: stringValue(data.tagLine) }
@@ -235,6 +238,11 @@ export function mapCommunity(id: string, value: unknown): Community {
     ...(stringValue(data.contactEmail)
       ? { contactEmail: stringValue(data.contactEmail) }
       : {}),
+    ...Object.fromEntries(
+      COMMUNITY_LINK_FIELDS.filter((field) => stringValue(data[field])).map(
+        (field) => [field, stringValue(data[field])],
+      ),
+    ),
     ...(stringValue(data.profileImageUrl)
       ? { profileImageUrl: stringValue(data.profileImageUrl) }
       : {}),
@@ -262,6 +270,17 @@ export function mapCommunity(id: string, value: unknown): Community {
       enableDiscussionThreads: boolSetting("enableDiscussionThreads", true),
       requireApprovalToJoin: boolSetting("requireApprovalToJoin", false),
       enableHostless: boolSetting("enableHostless", true),
+      disableEmailDigests: boolSetting("disableEmailDigests", false),
+      multiplePeopleOnStage: boolSetting("multiplePeopleOnStage", false),
+      multipleVideoTypes: boolSetting("multipleVideoTypes", false),
+      enableUpdatedLiveMeetingMobile: boolSetting(
+        "enableUpdatedLiveMeetingMobile",
+        false,
+      ),
+      enableAVCheck: boolSetting("enableAVCheck", true),
+      ...(typeof rawSettings.featuredOrder === "number"
+        ? { featuredOrder: rawSettings.featuredOrder }
+        : {}),
     },
     eventSettings: communityEventSettings(data, flags),
     onboardingSteps: stringArray(data.onboardingSteps).filter(

@@ -3,6 +3,7 @@ import type { FirebaseClient } from "../client";
 import { createAnnouncementsApi } from "./announcements";
 import { createCommunitiesApi } from "./communities";
 import { createEventsApi } from "./events";
+import { createExternalIntegrationsApi } from "./externalIntegrations";
 import { createMeApi } from "./me";
 import { createNotificationsApi } from "./notifications";
 import { createResourcesApi } from "./resources";
@@ -23,5 +24,6 @@ export function createFirebaseApi(client: FirebaseClient): Api {
     threads: createThreadsApi(client),
     resources: createResourcesApi(client),
     announcements: createAnnouncementsApi(client),
+    externalIntegrations: createExternalIntegrationsApi(client),
   };
 }
