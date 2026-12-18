@@ -1,4 +1,5 @@
 import Box from "@mui/material/Box";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { Link } from "react-router";
@@ -35,7 +36,7 @@ export function TemplateCard({
       }}
     >
       <Img
-        src={template.image}
+        src={resolvedImageUrl(template.image)}
         width="100%"
         height="100%"
         sx={{ position: "absolute", inset: 0 }}

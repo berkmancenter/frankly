@@ -4,9 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { NewEventInput } from "@/api/types";
 import { community, event, me, user } from "@/__tests__/support/fixtures";
 import { useCommunity, useMyCommunities } from "@/queries/communities";
+import type { ChatListener } from "@/api/api";
+import type { EventChatMessage } from "@/api/types";
 import {
   useAllEvents,
   useCreateEvent,
+  useEventChat,
   useEventParticipants,
   useMyParticipant,
   useUpcomingEvents,
@@ -234,5 +237,70 @@ describe("useCreateEvent", () => {
     expect(listUpcoming).toHaveBeenCalledTimes(2);
     expect(listAll).toHaveBeenCalledTimes(1);
     expect(getByDisplayId).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useEventChat", () => {
+  const line = (id: string): EventChatMessage => ({
+    id,
+    creatorId: "u2",
+    message: id,
+    createdAt: "2030-01-01T10:00:00.000Z",
+    pending: false,
+    removed: false,
+  });
+  const target = { communityId: "c1", templateId: "t1", id: "e1" };
+
+  it("folds each batch into the cache and stops following on unmount", async () => {
+    let listener: ChatListener | undefined;
+    const stop = vi.fn();
+    const subscribeChat = vi.fn((_event: unknown, next: ChatListener) => {
+      listener = next;
+      return stop;
+    });
+    const { result, queryClient, unmount } = renderQueryHook(() => useEventChat(target), {
+      api: { events: { subscribeChat } },
+    });
+    expect(result.current.isPending).toBe(true);
+    expect(subscribeChat).toHaveBeenCalledWith(target, expect.anything());
+
+    act(() => listener?.onChange([line("c1")]));
+    await waitFor(() => expect(result.current.messages).toEqual([line("c1")]));
+    expect(result.current.isPending).toBe(false);
+    act(() => listener?.onChange([line("c2"), line("c1")]));
+    await waitFor(() => expect(result.current.messages).toHaveLength(2));
+    expect(queryClient.getQueryData(qk.eventChatMessages("e1"))).toHaveLength(2);
+
+    unmount();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("reports a failed subscription", async () => {
+    const subscribeChat = vi.fn((_event: unknown, next: ChatListener) => {
+      next.onError(new Error("denied"));
+      return () => {};
+    });
+    const { result } = renderQueryHook(() => useEventChat(target), { api: { events: { subscribeChat } } });
+    await waitFor(() => expect(result.current.error?.message).toBe("denied"));
+    expect(result.current.isPending).toBe(false);
+  });
+
+  it("does not follow anything without an event", () => {
+    const subscribeChat = vi.fn(() => () => {});
+    const { result } = renderQueryHook(() => useEventChat(undefined), { api: { events: { subscribeChat } } });
+    expect(subscribeChat).not.toHaveBeenCalled();
+    expect(result.current.isPending).toBe(true);
+  });
+
+  it("follows the same chat once across refetched event objects, and a new one when the id changes", () => {
+    const subscribeChat = vi.fn(() => () => {});
+    const { rerender } = renderQueryHook((event: typeof target) => useEventChat(event), {
+      api: { events: { subscribeChat } },
+      initialProps: target,
+    });
+    rerender({ ...target });
+    expect(subscribeChat).toHaveBeenCalledTimes(1);
+    rerender({ ...target, id: "e2" });
+    expect(subscribeChat).toHaveBeenCalledTimes(2);
   });
 });

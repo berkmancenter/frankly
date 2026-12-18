@@ -7,6 +7,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  onSnapshot,
   orderBy,
   query,
   runTransaction,
@@ -19,7 +21,7 @@ import {
   type DocumentReference,
   type QueryDocumentSnapshot,
 } from "firebase/firestore";
-import type { Api, ParticipantWithUser } from "../../api";
+import type { Api, EventRef, ParticipantWithUser } from "../../api";
 import { ApiError } from "../../api";
 import type { FirebaseClient } from "../client";
 import type {
@@ -27,8 +29,10 @@ import type {
   ChatRecord,
   EmotionType,
   Event,
+  EventChatMessage,
   EventMessage,
   EventType,
+  MembershipStatus,
   NewEventInput,
   Participant,
   PollRecord,
@@ -48,6 +52,7 @@ import {
   mapEventSettings,
   mapPrePostCard,
   mapMembership,
+  membershipStatuses,
   memberStatuses,
   optionalBoolean,
   optionalIsoDate,
@@ -77,6 +82,49 @@ export function eventDocument(
     "events",
     eventId,
   );
+}
+
+// Every event has one chat; breakout rooms have their own, under the live meeting.
+const CHAT_ID = "community_chat";
+// Stored values, not UI text.
+const CHAT_ACTIVE = "active";
+const CHAT_REMOVED = "removed";
+// How much of the chat's history is followed; Flutter follows the same amount.
+const CHAT_HISTORY = 200;
+
+function chatMessages(client: FirebaseClient, event: EventRef) {
+  return collection(
+    eventDocument(client, event.communityId, event.templateId, event.id),
+    "chats",
+    CHAT_ID,
+    "messages",
+  );
+}
+
+// Reactions share the collection (they carry `emotionType`); the chat shows only text.
+function mapChatMessage(
+  snapshot: QueryDocumentSnapshot<DocumentData>,
+): EventChatMessage[] {
+  // Pending writes have no server time yet; the estimate keeps the line in place.
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  const data = snapshot.data({ serverTimestamps: "estimate" });
+  const creatorId = stringValue(data.creatorId);
+  const createdAt = optionalIsoDate(data.createdDate);
+  if (!creatorId || !createdAt || data.emotionType) return [];
+  const status = stringValue(data.membershipStatusSnapshot);
+  return [
+    {
+      id: snapshot.id,
+      creatorId,
+      message: stringValue(data.message) ?? "",
+      createdAt,
+      pending: snapshot.metadata.hasPendingWrites,
+      removed: data.messageStatus === CHAT_REMOVED,
+      ...(status && membershipStatuses.has(status as MembershipStatus)
+        ? { senderStatus: status as MembershipStatus }
+        : {}),
+    },
+  ];
 }
 
 function mapBreakout(value: unknown): Event["breakout"] {
@@ -379,7 +427,8 @@ function surveyAnswerTexts(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.map((entry) => {
     const question = asRecord(entry);
-    if (question.type === "freeText") return stringValue(question.freeTextAnswer) ?? "";
+    if (question.type === "freeText")
+      return stringValue(question.freeTextAnswer) ?? "";
     const chosen = stringValue(question.answerOptionId);
     if (!chosen || !Array.isArray(question.answers)) return "";
     for (const group of question.answers) {
@@ -748,6 +797,74 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
       );
     },
 
+    subscribeChat(event, listener) {
+      let stop: (() => void) | undefined;
+      let stopped = false;
+      // Sign-in is settled asynchronously, but the caller needs a way to stop at once.
+      requireUser(client)
+        .then(() => {
+          if (stopped) return;
+          stop = onSnapshot(
+            query(
+              chatMessages(client, event),
+              orderBy("createdDate", "desc"),
+              limit(CHAT_HISTORY),
+            ),
+            // Because the created date is unchanged, acknowledgement is suppressed,
+            // so we need to watch the metadata as well
+            { includeMetadataChanges: true },
+            (snapshot) => {
+              const messages = snapshot.docs.flatMap(mapChatMessage);
+              // Firestore orders a pending write by its missing server time, not the estimate.
+              messages.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+              listener.onChange(messages);
+            },
+            listener.onError,
+          );
+        })
+        .catch((error: unknown) =>
+          listener.onError(
+            error instanceof Error ? error : new Error(String(error)),
+          ),
+        );
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
+
+    async sendChatMessage(event, message) {
+      const user = await requireUser(client);
+      // The sender's role, as of now: the rules check a moderator's claim against the real one.
+      const membership = await getDoc(
+        doc(
+          client.firestore,
+          "memberships",
+          user.uid,
+          "community-membership",
+          event.communityId,
+        ),
+      );
+      const status = membership.exists()
+        ? mapMembership(user.uid, event.communityId, membership.data()).status
+        : undefined;
+      await setDoc(doc(chatMessages(client, event)), {
+        message,
+        creatorId: user.uid,
+        createdDate: serverTimestamp(),
+        messageStatus: CHAT_ACTIVE,
+        broadcast: false,
+        ...(status ? { membershipStatusSnapshot: status } : {}),
+      });
+    },
+
+    async removeChatMessage(event, messageId) {
+      await requireUser(client);
+      await updateDoc(doc(chatMessages(client, event), messageId), {
+        messageStatus: CHAT_REMOVED,
+      });
+    },
+
     async update(event, patch) {
       await requireUser(client);
       const reference = eventDocument(
@@ -1085,7 +1202,8 @@ export function createEventsApi(client: FirebaseClient): Api["events"] {
         const createdAt = callableTime(item.createdDate);
         const message = stringValue(item.message);
         const emotion = stringValue(item.emotionType) as
-          EmotionType | undefined;
+          | EmotionType
+          | undefined;
         return [
           {
             ...(createdAt ? { createdAt } : {}),

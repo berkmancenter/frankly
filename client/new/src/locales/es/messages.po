@@ -140,6 +140,11 @@ msgstr "{start} - {end} de {total}"
 msgid "{total} People"
 msgstr "{total} personas"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:75
+msgid "addNew"
+msgstr "+ Añadir nuevo"
+
 #. placeholder {0}: total - shown.length
 #: src/components/events/ParticipantsRow.tsx:55
 msgid "+{0}"
@@ -171,13 +176,13 @@ msgid "integrationEventTranscriptReady"
 msgstr "Una transcripción está lista"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:119
+#: src/features/events/EventPage.tsx:161
 #: src/features/templates/TemplatePage.tsx:242
 msgid "about"
 msgstr "Acerca de"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:388
+#: src/components/layout/SideBar.tsx:393
 msgid "sidebar.aboutFrankly"
 msgstr "Acerca de Frankly"
 
@@ -256,12 +261,12 @@ msgid "Add comment"
 msgstr "Agregar comentario"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:176
+#: src/components/markdown/MarkdownField.tsx:177
 msgid "markdownLink"
 msgstr "Agregar hipervínculo"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:299
+#: src/components/markdown/MarkdownField.tsx:300
 msgid "markdownLinkDialogTitle"
 msgstr "Agregar hipervínculo"
 
@@ -305,7 +310,7 @@ msgid "Add tag"
 msgstr "Agregar etiqueta"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:793
+#: src/features/events/EventInfoCard.tsx:794
 msgid "addToCalendar"
 msgstr "Agregar al calendario"
 
@@ -325,7 +330,12 @@ msgid "sidebar.admin"
 msgstr "Administrador"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:125
+#: src/features/events/EventChatTab.tsx:237
+msgid "adminBadge"
+msgstr "ADMIN"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventPage.tsx:167
 #: src/features/templates/TemplatePage.tsx:245
 msgid "agendaTab"
 msgstr "Agenda"
@@ -417,7 +427,8 @@ msgid "Announcement deleted"
 msgstr "Anuncio eliminado"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:43
+#: src/features/events/EventAbout.tsx:45
+#: src/features/events/EventPage.tsx:189
 msgid "announcements"
 msgstr "Anuncios"
 
@@ -447,7 +458,7 @@ msgid "approveAll"
 msgstr "Aprobar todo"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:616
+#: src/features/events/EventInfoCard.tsx:617
 msgid "cancelEventConfirmation"
 msgstr "¿Seguro que quieres cancelar este evento? Esta acción no se puede deshacer."
 
@@ -457,7 +468,7 @@ msgid "confirmCancelUserParticipation"
 msgstr "¿Seguro que quieres cancelar la participación de este usuario en este evento?"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:579
+#: src/features/events/EventInfoCard.tsx:580
 #: src/features/events/ParticipantsDialog.tsx:89
 msgid "confirmCancelYourParticipation"
 msgstr "¿Seguro que quieres cancelar tu participación en este evento?"
@@ -477,7 +488,7 @@ msgid "Are you sure you want to delete this announcement?"
 msgstr "¿Seguro que quieres eliminar este anuncio?"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:96
+#: src/features/events/EventAnnouncements.tsx:116
 msgid "confirmDeleteEventAnnouncement"
 msgstr "¿Seguro que quieres eliminar este anuncio del evento? Esta acción no se puede deshacer."
 
@@ -506,7 +517,7 @@ msgid "confirmDiscardChanges"
 msgstr "¿Seguro que quieres descartar los cambios?"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:667
+#: src/features/events/EventInfoCard.tsx:668
 msgid "confirmRefreshTemplate"
 msgstr "¿Seguro que quieres actualizar la plantilla?"
 
@@ -596,7 +607,7 @@ msgid "permissionsFacilitatorDescription"
 msgstr "Puede programar y organizar eventos basados en plantillas existentes."
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:328
+#: src/components/markdown/MarkdownField.tsx:329
 #: src/features/community/admin/EventDataDialog.tsx:258
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:106
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:607
@@ -606,10 +617,10 @@ msgstr "Puede programar y organizar eventos basados en plantillas existentes."
 #: src/features/content/AgendaTab.tsx:66
 #: src/features/content/PrePostTab.tsx:151
 #: src/features/events/BreakoutsSection.tsx:241
-#: src/features/events/EventAbout.tsx:101
-#: src/features/events/EventInfoCard.tsx:578
-#: src/features/events/EventInfoCard.tsx:600
-#: src/features/events/EventInfoCard.tsx:677
+#: src/features/events/EventAnnouncements.tsx:121
+#: src/features/events/EventInfoCard.tsx:579
+#: src/features/events/EventInfoCard.tsx:601
+#: src/features/events/EventInfoCard.tsx:678
 #: src/features/events/ParticipantsDialog.tsx:87
 msgid "cancel"
 msgstr "Cancelar"
@@ -625,10 +636,10 @@ msgstr "Cancelar"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:338
-#: src/features/events/EventInfoCard.tsx:261
-#: src/features/events/EventInfoCard.tsx:615
-#: src/features/events/EventInfoCard.tsx:621
-#: src/features/events/EventInfoCard.tsx:739
+#: src/features/events/EventInfoCard.tsx:262
+#: src/features/events/EventInfoCard.tsx:616
+#: src/features/events/EventInfoCard.tsx:622
+#: src/features/events/EventInfoCard.tsx:740
 msgid "cancelEvent"
 msgstr "Cancelar evento"
 
@@ -658,6 +669,8 @@ msgstr "Cambios guardados"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:165
+#: src/features/events/EventChatTab.tsx:108
+#: src/features/events/EventPage.tsx:180
 #: src/features/events/EventSettingsDrawer.tsx:135
 msgid "chat"
 msgstr "Chat"
@@ -666,6 +679,11 @@ msgstr "Chat"
 #: src/features/community/admin/EventDataDialog.tsx:233
 msgid "chatData"
 msgstr "Datos del chat"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:204
+msgid "chatMessage"
+msgstr "Mensaje de chat"
 
 #. js-lingui-explicit-id
 #: src/components/BackendUnavailable.tsx:25
@@ -700,7 +718,7 @@ msgstr "Haz clic en el ícono de engranaje en la esquina superior derecha para e
 #: src/features/events/EventSettingsDrawer.tsx:197
 #: src/features/posts/AddCommentDialog.tsx:70
 #: src/features/posts/CreatePostDialog.tsx:95
-#: src/features/profile/ProfileDrawer.tsx:46
+#: src/features/profile/ProfileDrawer.tsx:47
 msgid "Close"
 msgstr "Cerrar"
 
@@ -716,7 +734,7 @@ msgid "sidebar.close"
 msgstr "Cerrar"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:371
+#: src/components/layout/SideBar.tsx:376
 msgid "sidebar.closeDialog"
 msgstr "Cerrar"
 
@@ -861,7 +879,7 @@ msgstr "No se pudo copiar el enlace."
 msgid "Could not load that link."
 msgstr "No se pudo cargar ese enlace."
 
-#: src/features/profile/ProfileDrawer.tsx:53
+#: src/features/profile/ProfileDrawer.tsx:54
 msgid "Could not load this profile."
 msgstr "No se pudo cargar este perfil."
 
@@ -885,22 +903,22 @@ msgstr "Crear una comunidad"
 msgid "Create a new template"
 msgstr "Crear una plantilla nueva"
 
-#: src/components/EmptyPageContent.tsx:21
+#: src/components/EmptyPageContent.tsx:29
 msgid "Create a post"
 msgstr "Crear una publicación"
 
-#: src/components/EmptyPageContent.tsx:25
+#: src/components/EmptyPageContent.tsx:33
 msgid "Create a resource"
 msgstr "Crear un recurso"
 
-#: src/components/EmptyPageContent.tsx:27
+#: src/components/EmptyPageContent.tsx:35
 #: src/components/layout/OnboardingBanner.tsx:39
 #: src/features/templates/CreateTemplateDialog.tsx:127
 msgid "Create a template"
 msgstr "Crear una plantilla"
 
 #: src/app/layouts/CommunityLayout.tsx:57
-#: src/components/EmptyPageContent.tsx:23
+#: src/components/EmptyPageContent.tsx:31
 #: src/components/layout/BottomNavBar.tsx:63
 msgid "Create an event"
 msgstr "Crear un evento"
@@ -932,12 +950,12 @@ msgstr "Crear publicación"
 msgid "Create your first event"
 msgstr "Crea tu primer evento"
 
-#: src/api/firebase/api/events.ts:574
+#: src/api/firebase/api/events.ts:622
 msgid "Created event was not found"
 msgstr "No se encontró el evento creado"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:132
+#: src/features/events/EventPage.tsx:196
 #: src/features/templates/TemplatePage.tsx:252
 msgid "ctasTab"
 msgstr "Llamados a la acción"
@@ -972,7 +990,7 @@ msgstr "Define la configuración predeterminada para los eventos de tu comunidad
 #: src/features/content/AgendaTab.tsx:65
 #: src/features/content/PrePostTab.tsx:150
 #: src/features/events/BreakoutsSection.tsx:240
-#: src/features/events/EventAbout.tsx:100
+#: src/features/events/EventAnnouncements.tsx:120
 msgid "delete"
 msgstr "Eliminar"
 
@@ -998,7 +1016,7 @@ msgid "deleteAllAgendaItems"
 msgstr "Eliminar todos los puntos de la agenda"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:124
+#: src/features/events/EventAnnouncements.tsx:140
 msgid "removeAnnouncement"
 msgstr "Eliminar anuncio"
 
@@ -1013,7 +1031,7 @@ msgid "deleteCard"
 msgstr "Eliminar tarjeta"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:95
+#: src/features/events/EventAnnouncements.tsx:115
 msgid "deleteEventAnnouncement"
 msgstr "Eliminar anuncio del evento"
 
@@ -1054,7 +1072,7 @@ msgstr "Descripción"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:258
-#: src/features/events/EventAbout.tsx:36
+#: src/features/events/EventAbout.tsx:37
 #: src/features/templates/TemplatePage.tsx:281
 msgid "description"
 msgstr "Descripción"
@@ -1125,7 +1143,7 @@ msgid "Duplicate"
 msgstr "Duplicar"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:734
+#: src/features/events/EventInfoCard.tsx:735
 msgid "duplicateEvent"
 msgstr "Duplicar evento"
 
@@ -1162,7 +1180,7 @@ msgstr "Editar comunidad"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:146
-#: src/features/events/EventInfoCard.tsx:712
+#: src/features/events/EventInfoCard.tsx:713
 msgid "editEvent"
 msgstr "Editar evento"
 
@@ -1234,7 +1252,7 @@ msgid "enterValidWebsiteUrl"
 msgstr "Ingresa una dirección web válida (p. ej., “https://websitename.com”)"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:500
+#: src/features/events/EventInfoCard.tsx:501
 msgid "enterEvent"
 msgstr "Entrar al evento"
 
@@ -1247,6 +1265,11 @@ msgstr "Ingresa un titular"
 #: src/features/content/agenda/AgendaStepFields.tsx:201
 msgid "enterImageTitle"
 msgstr "Ingresa un título para la imagen"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:152
+msgid "enterMessage"
+msgstr "Ingrese un mensaje"
 
 #. js-lingui-explicit-id
 #: src/features/content/PrePostTab.tsx:280
@@ -1294,19 +1317,19 @@ msgid "Error in updating agenda ordering. Please refresh."
 msgstr "Error al actualizar el orden de la agenda. Actualiza la página."
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:91
+#: src/features/community/admin/CommunityAdminPage.tsx:92
 msgid "eventData"
 msgstr "Datos de eventos"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:499
+#: src/features/events/EventInfoCard.tsx:500
 msgid "eventEnded"
 msgstr "Evento finalizado"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:236
 #: src/features/community/admin/SettingsTab.tsx:285
-#: src/features/events/EventInfoCard.tsx:704
+#: src/features/events/EventInfoCard.tsx:705
 #: src/features/events/EventSettingsDrawer.tsx:195
 msgid "eventSettings"
 msgstr "Configuración del evento"
@@ -1394,7 +1417,7 @@ msgid "Follow"
 msgstr "Seguir"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:558
+#: src/features/events/EventInfoCard.tsx:559
 msgid "followCommunityAccess"
 msgstr "Sigue a {communityName} para acceder a todos los eventos y recursos."
 
@@ -1431,7 +1454,7 @@ msgid "forgotPasswordPrefix"
 msgstr "¿Olvidaste tu contraseña?"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:130
+#: src/components/markdown/MarkdownField.tsx:131
 msgid "markdownToolbar"
 msgstr "Formato"
 
@@ -1460,7 +1483,7 @@ msgid "questionTypeFreeText"
 msgstr "Texto libre"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:540
+#: src/features/events/EventInfoCard.tsx:541
 msgid "eventFull"
 msgstr "LLENO"
 
@@ -1478,7 +1501,7 @@ msgid "Get people talking"
 msgstr "Haz que la gente converse"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:797
+#: src/features/events/EventInfoCard.tsx:798
 msgid "googleCalendar"
 msgstr "Google Calendar"
 
@@ -1510,7 +1533,7 @@ msgid "Heart eyes"
 msgstr "Ojos de corazón"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:381
+#: src/components/layout/SideBar.tsx:386
 msgid "sidebar.helpCenter"
 msgstr "Centro de ayuda"
 
@@ -1550,7 +1573,7 @@ msgstr "Con anfitrión"
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:178
 #: src/features/events/EditEventDrawer.tsx:142
-#: src/features/events/EventInfoCard.tsx:113
+#: src/features/events/EventInfoCard.tsx:114
 #: src/features/templates/TemplatePage.tsx:115
 msgid "hostless"
 msgstr "Sin anfitrión"
@@ -1565,9 +1588,18 @@ msgid "I'll share this with a private group"
 msgstr "Lo compartiré con un grupo privado"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:809
+#: src/features/events/EventInfoCard.tsx:810
 msgid "iCalCalendar"
 msgstr "Calendario iCal"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:56
+msgid "hostMessagesWillShowHere"
+msgstr "Si el anfitrión envía un mensaje, lo verás aquí."
+
+#: src/components/EmptyPageContent.tsx:107
+msgid "If the host sends a message, you'll see it here."
+msgstr "Si el anfitrión envía un mensaje, lo verás aquí."
 
 #. js-lingui-explicit-id
 #: src/features/events/EditTemplateNotice.tsx:68
@@ -1600,7 +1632,7 @@ msgid "integrationInactive"
 msgstr "Inactiva"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:331
+#: src/components/markdown/MarkdownField.tsx:332
 msgid "markdownLinkInsert"
 msgstr "Insertar"
 
@@ -1610,7 +1642,7 @@ msgid "Insert {0}"
 msgstr "Insertar {0}"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:183
+#: src/components/markdown/MarkdownField.tsx:184
 msgid "markdownHeading"
 msgstr "Insertar encabezado"
 
@@ -1643,7 +1675,7 @@ msgstr "Integraciones"
 msgid "invalidEmail"
 msgstr "Correo electrónico no válido"
 
-#: src/api/firebase/api/events.ts:506
+#: src/api/firebase/api/events.ts:554
 msgid "Invalid event schedule"
 msgstr "Horario del evento no válido"
 
@@ -1671,16 +1703,16 @@ msgstr "Únete a {0} en Frankly"
 msgid "joinCommunityOnApp"
 msgstr "Únete a {communityName} en {appName}"
 
-#: src/features/events/EventInfoCard.tsx:294
+#: src/features/events/EventInfoCard.tsx:295
 msgid "Join an event with me on {appName}!"
 msgstr "¡Únete a un evento conmigo en {appName}!"
 
 #. placeholder {0}: event.title
-#: src/features/events/EventInfoCard.tsx:293
+#: src/features/events/EventInfoCard.tsx:294
 msgid "Join me in a conversation about \"{0}\" on {communityName}!"
 msgstr "¡Únete a mí en una conversación sobre \"{0}\" en {communityName}!"
 
-#: src/features/events/EventInfoCard.tsx:290
+#: src/features/events/EventInfoCard.tsx:291
 msgid "Join my event on {appName}!"
 msgstr "¡Únete a mi evento en {appName}!"
 
@@ -1691,7 +1723,7 @@ msgid "keepEditing"
 msgstr "Seguir editando"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:622
+#: src/features/events/EventInfoCard.tsx:623
 msgid "keepEvent"
 msgstr "Conservar evento"
 
@@ -1758,7 +1790,7 @@ msgid "Link preview request failed ({0})"
 msgstr "Falló la solicitud de vista previa del enlace ({0})"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:318
+#: src/components/markdown/MarkdownField.tsx:319
 msgid "markdownLinkUrl"
 msgstr "URL del enlace"
 
@@ -1773,14 +1805,14 @@ msgid "links"
 msgstr "Enlaces"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:508
+#: src/features/events/EventInfoCard.tsx:509
 msgid "liveEventsNotHereYet"
 msgstr "Aún no es posible unirse a eventos en vivo desde esta versión de la app."
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:175
 #: src/features/events/EditEventDrawer.tsx:143
-#: src/features/events/EventInfoCard.tsx:115
+#: src/features/events/EventInfoCard.tsx:116
 #: src/features/templates/TemplatePage.tsx:123
 msgid "livestream"
 msgstr "Transmisión en vivo"
@@ -1804,7 +1836,7 @@ msgid "loadingState.default"
 msgstr "Cargando"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:482
+#: src/features/events/EventInfoCard.tsx:483
 msgid "locked"
 msgstr "Bloqueado"
 
@@ -1860,12 +1892,12 @@ msgid "Looking good"
 msgstr "Se ve bien"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:142
+#: src/components/markdown/MarkdownField.tsx:143
 msgid "markdownBold"
 msgstr "Poner texto en negrita"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:149
+#: src/components/markdown/MarkdownField.tsx:150
 msgid "markdownItalic"
 msgstr "Poner texto en cursiva"
 
@@ -1880,8 +1912,8 @@ msgid "settingHelperAgendaPreview"
 msgstr "Hace visible la agenda del evento en la página del evento. Si está desactivado, la agenda solo se ve dentro de la sesión del evento."
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:125
-#: src/features/community/admin/CommunityAdminPage.tsx:132
+#: src/features/community/admin/CommunityAdminPage.tsx:126
+#: src/features/community/admin/CommunityAdminPage.tsx:134
 msgid "manageCommunity"
 msgstr "Administrar comunidad"
 
@@ -1895,22 +1927,23 @@ msgstr "Preguntas de emparejamiento"
 msgid "maximum"
 msgstr "Máximo"
 
-#. js-lingui-explicit-id
-#: src/features/community/admin/MembersTab.tsx:433
-msgid "member"
-msgstr "Miembro"
-
 #: src/utils/membership.ts:30
 msgid "Member"
 msgstr "Miembro"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/MembersTab.tsx:246
-msgid "rolesTooltip"
-msgstr "Los roles de los miembros determinan los permisos y \nel acceso dentro de la comunidad."
+#: src/features/community/admin/MembersTab.tsx:433
+msgid "member"
+msgstr "Miembro"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:90
+#: src/features/community/admin/MembersTab.tsx:246
+msgid "rolesTooltip"
+msgstr "Los roles de los miembros determinan los permisos y \n"
+"el acceso dentro de la comunidad."
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/CommunityAdminPage.tsx:91
 #: src/features/community/admin/MembersTab.tsx:205
 msgid "members"
 msgstr "Miembros"
@@ -1934,8 +1967,13 @@ msgstr "El mensaje no puede estar vacío"
 msgid "messageIsRequired"
 msgstr "El mensaje es obligatorio"
 
+#: src/components/EmptyPageContent.tsx:39
+msgid "Message Participants"
+msgstr "Enviar mensaje a participantes"
+
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:273
+#: src/features/events/EventAnnouncements.tsx:62
+#: src/features/events/EventInfoCard.tsx:274
 #: src/features/events/MessageParticipantsDialog.tsx:42
 msgid "messageParticipants"
 msgstr "Enviar mensaje a los participantes"
@@ -1953,6 +1991,11 @@ msgstr "Minutos"
 #: src/features/events/CreateEventDialog.tsx:130
 msgid "Miscellaneous"
 msgstr "Varios"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:238
+msgid "modBadge"
+msgstr "MOD"
 
 #: src/utils/membership.ts:28
 msgid "Moderator"
@@ -1996,7 +2039,7 @@ msgid "mustBeValidHexColor"
 msgstr "Debe estar en formato HEX"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:77
+#: src/features/community/admin/CommunityAdminPage.tsx:78
 msgid "mustBeAdminToAccessSection"
 msgstr "Debes haber iniciado sesión y ser administrador para acceder a esta sección"
 
@@ -2083,7 +2126,7 @@ msgstr "Página siguiente"
 
 #. js-lingui-explicit-id
 #: src/features/events/BreakoutsSection.tsx:56
-#: src/features/events/EventInfoCard.tsx:585
+#: src/features/events/EventInfoCard.tsx:586
 #: src/features/events/ParticipantsDialog.tsx:100
 msgid "no"
 msgstr "No"
@@ -2096,8 +2139,12 @@ msgstr "No"
 #~ msgid "No {type}"
 #~ msgstr "Sin {type}"
 
+#: src/components/EmptyPageContent.tsx:93
+msgid "No announcements"
+msgstr "No hay anuncios"
+
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:46
+#: src/features/events/EventAbout.tsx:56
 msgid "noAnnouncementsSentYet"
 msgstr "Aún no se han enviado anuncios"
 
@@ -2125,7 +2172,7 @@ msgstr "Este evento no tiene descripción"
 msgid "noEvents"
 msgstr "Sin eventos"
 
-#: src/components/EmptyPageContent.tsx:77
+#: src/components/EmptyPageContent.tsx:89
 msgid "No events"
 msgstr "No hay eventos"
 
@@ -2162,6 +2209,10 @@ msgstr "No se encontraron miembros que coincidan."
 msgid "noMembersFoundToExport"
 msgstr "No se encontraron miembros para exportar."
 
+#: src/components/EmptyPageContent.tsx:92
+msgid "No messages"
+msgstr "No hay mensajes"
+
 #. js-lingui-explicit-id
 #: src/features/events/ParticipantsDialog.tsx:146
 msgid "noOneIsHereYet"
@@ -2172,11 +2223,11 @@ msgstr "Todavía no hay nadie aquí."
 msgid "noPollsOrSuggestionsDataForEvent"
 msgstr "No hay datos de encuestas ni sugerencias para este evento."
 
-#: src/components/EmptyPageContent.tsx:76
+#: src/components/EmptyPageContent.tsx:88
 msgid "No posts"
 msgstr "No hay publicaciones"
 
-#: src/components/EmptyPageContent.tsx:78
+#: src/components/EmptyPageContent.tsx:90
 msgid "No resources"
 msgstr "No hay recursos"
 
@@ -2185,7 +2236,7 @@ msgstr "No hay recursos"
 msgid "No response from the backend after {0} seconds."
 msgstr "No hubo respuesta del backend después de {0} segundos."
 
-#: src/components/EmptyPageContent.tsx:79
+#: src/components/EmptyPageContent.tsx:91
 msgid "No templates"
 msgstr "No hay plantillas"
 
@@ -2240,7 +2291,7 @@ msgid "odometer"
 msgstr "Odómetro"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:806
+#: src/features/events/EventInfoCard.tsx:807
 msgid "office365Calendar"
 msgstr "Calendario de Office 365"
 
@@ -2274,7 +2325,7 @@ msgid "or click to browse"
 msgstr "o haz clic para buscar"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:166
+#: src/components/markdown/MarkdownField.tsx:167
 msgid "markdownOrderedList"
 msgstr "Lista numerada"
 
@@ -2284,7 +2335,7 @@ msgid "backendDownBody"
 msgstr "Nuestro backend no responde en este momento. Inténtalo de nuevo en unos minutos."
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:800
+#: src/features/events/EventInfoCard.tsx:801
 msgid "outlookCalendar"
 msgstr "Calendario de Outlook"
 
@@ -2381,6 +2432,11 @@ msgid "integrationFixErrors"
 msgstr "Corrige los siguientes errores:"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:98
+msgid "chatIntroduceYourself"
+msgstr "Preséntate para romper el hielo."
+
+#. js-lingui-explicit-id
 #: src/features/content/agenda/AgendaStepCard.tsx:85
 #: src/features/content/agenda/AgendaStepFields.tsx:316
 msgid "pleaseRemoveDuplicateAnswers"
@@ -2453,8 +2509,8 @@ msgid "preEvent"
 msgstr "Previo al evento"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:462
-#: src/features/events/EventInfoCard.tsx:470
+#: src/features/events/EventInfoCard.tsx:463
+#: src/features/events/EventInfoCard.tsx:471
 #: src/features/templates/TemplatePage.tsx:169
 msgid "prereqRequired"
 msgstr "Requisito previo obligatorio"
@@ -2485,18 +2541,18 @@ msgid "previousPage"
 msgstr "Página anterior"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:395
+#: src/components/layout/SideBar.tsx:400
 msgid "sidebar.privacyPolicy"
 msgstr "Política de privacidad"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:161
-#: src/features/events/EventInfoCard.tsx:318
+#: src/features/events/EventInfoCard.tsx:319
 msgid "privateVisibility"
 msgstr "Privado"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:89
+#: src/features/community/admin/CommunityAdminPage.tsx:90
 #: src/features/profile/ProfilePage.tsx:38
 msgid "profile"
 msgstr "Perfil"
@@ -2519,7 +2575,7 @@ msgstr "Perfil actualizado"
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:160
 #: src/features/events/EditEventDrawer.tsx:272
-#: src/features/events/EventInfoCard.tsx:317
+#: src/features/events/EventInfoCard.tsx:318
 msgid "publicVisibility"
 msgstr "Público"
 
@@ -2557,7 +2613,7 @@ msgstr "¡Pregunta guardada!"
 msgid "questionType"
 msgstr "Tipo de pregunta"
 
-#: src/app/layouts/RootLayout.tsx:125
+#: src/app/layouts/RootLayout.tsx:127
 msgid "React App"
 msgstr "Aplicación React"
 
@@ -2577,7 +2633,7 @@ msgid "recording"
 msgstr "Grabaciones"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:729
+#: src/features/events/EventInfoCard.tsx:730
 msgid "refreshTemplate"
 msgstr "Actualizar plantilla"
 
@@ -2611,6 +2667,11 @@ msgstr "Quitar enlace de acción"
 #: src/features/posts/CreatePostDialog.tsx:113
 msgid "Remove image"
 msgstr "Quitar imagen"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:262
+msgid "removeChatMessage"
+msgstr "Eliminar mensaje"
 
 #. js-lingui-explicit-id
 #: src/features/events/ParticipantsDialog.tsx:165
@@ -2700,7 +2761,7 @@ msgid "integrationRotateSecret"
 msgstr "Cambiar secreto"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:548
+#: src/features/events/EventInfoCard.tsx:549
 msgid "rsvp"
 msgstr "RSVP"
 
@@ -2740,6 +2801,15 @@ msgstr "Guardar título"
 msgid "cardSaved"
 msgstr "Guardado"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:148
+msgid "saySomething"
+msgstr "Escribe algo"
+
+#: src/components/EmptyPageContent.tsx:37
+msgid "Say something"
+msgstr "Escribe algo"
+
 #: src/components/layout/OnboardingBanner.tsx:44
 msgid "Schedule an event"
 msgstr "Programar un evento"
@@ -2768,6 +2838,7 @@ msgid "agendaSeconds"
 msgstr "Segundos"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventAbout.tsx:49
 #: src/features/templates/TemplatePage.tsx:310
 msgid "seeAll"
 msgstr "Ver todo"
@@ -2826,6 +2897,11 @@ msgid "send"
 msgstr "Enviar"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:52
+msgid "sendMessageToAllParticipantsInGroup"
+msgstr "Envía un mensaje a todos los participantes del grupo"
+
+#. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:252
 msgid "externalIntegrationsDescription"
 msgstr "Envía las grabaciones y transcripciones de esta comunidad a otras herramientas mediante webhooks firmados."
@@ -2836,7 +2912,12 @@ msgid "integrationEventsToSend"
 msgstr "Enviar cuando"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:92
+#: src/features/events/EventChatTab.tsx:244
+msgid "sending"
+msgstr "Enviando"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/CommunityAdminPage.tsx:93
 msgid "settings"
 msgstr "Configuración"
 
@@ -2880,7 +2961,7 @@ msgid "Show Announcements Button"
 msgstr "Botón para mostrar anuncios"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:720
+#: src/features/events/EventInfoCard.tsx:721
 msgid "showOptions"
 msgstr "Mostrar opciones"
 
@@ -3042,11 +3123,13 @@ msgstr "Algo salió mal. Actualiza la página."
 #: src/features/events/BreakoutsSection.tsx:456
 #: src/features/events/BreakoutsSection.tsx:475
 #: src/features/events/EditEventDrawer.tsx:136
-#: src/features/events/EventAbout.tsx:107
-#: src/features/events/EventInfoCard.tsx:418
-#: src/features/events/EventInfoCard.tsx:590
-#: src/features/events/EventInfoCard.tsx:627
-#: src/features/events/EventInfoCard.tsx:657
+#: src/features/events/EventAnnouncements.tsx:127
+#: src/features/events/EventChatTab.tsx:60
+#: src/features/events/EventChatTab.tsx:67
+#: src/features/events/EventInfoCard.tsx:419
+#: src/features/events/EventInfoCard.tsx:591
+#: src/features/events/EventInfoCard.tsx:628
+#: src/features/events/EventInfoCard.tsx:658
 #: src/features/events/EventSettingsDrawer.tsx:118
 #: src/features/events/MessageParticipantsDialog.tsx:38
 #: src/features/events/ParticipantsDialog.tsx:105
@@ -3062,7 +3145,7 @@ msgid "Something went wrong. Please try again."
 msgstr "Algo salió mal. Inténtalo de nuevo."
 
 #. js-lingui-explicit-id
-#: src/app/layouts/RootLayout.tsx:170
+#: src/app/layouts/RootLayout.tsx:172
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:98
 #: src/features/community/admin/MembersTab.tsx:409
 #: src/features/community/admin/MembersTab.tsx:512
@@ -3073,7 +3156,7 @@ msgstr "Algo salió mal. Inténtalo de nuevo."
 msgid "somethingWentWrongTryAgain"
 msgstr "Algo salió mal. Por favor, inténtelo de nuevo."
 
-#: src/api/firebase/api/events.ts:604
+#: src/api/firebase/api/events.ts:652
 msgid "Sorry, this event was canceled, so you cannot join it."
 msgstr "Lo sentimos, este evento fue cancelado, por lo que no puedes unirte."
 
@@ -3083,19 +3166,24 @@ msgid "startCommunity"
 msgstr "Iniciar una comunidad"
 
 #. placeholder {0}: formatCountdown(state.ms)
-#: src/features/events/EventInfoCard.tsx:497
+#: src/features/events/EventInfoCard.tsx:498
 msgid "Starts in {0}"
 msgstr "Comienza en {0}"
 
 #. placeholder {0}: state.days
-#: src/features/events/EventInfoCard.tsx:493
+#: src/features/events/EventInfoCard.tsx:494
 msgid "Starts in {0} Days"
 msgstr "Comienza en {0} días"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:495
+#: src/features/events/EventInfoCard.tsx:496
 msgid "startsTomorrow"
 msgstr "Comienza mañana"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:165
+msgid "submitMessageButton"
+msgstr "Botón enviar mensaje"
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/agendaTypes.ts:20
@@ -3108,7 +3196,7 @@ msgid "Tags"
 msgstr "Etiquetas"
 
 #. js-lingui-explicit-id
-#: src/features/profile/ProfileDrawer.tsx:172
+#: src/features/profile/ProfileDrawer.tsx:194
 msgid "tags"
 msgstr "Etiquetas"
 
@@ -3165,15 +3253,15 @@ msgid "integrationRotateSecretConfirm"
 msgstr "El secreto actual dejará de funcionar de inmediato. Actualiza tu receptor con el nuevo. ¿Continuar?"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:513
+#: src/features/events/EventInfoCard.tsx:514
 msgid "eventHasNotStartedYet"
 msgstr "El evento aún no ha comenzado. ¡Nos vemos pronto!"
 
-#: src/api/firebase/api/events.ts:348
+#: src/api/firebase/api/events.ts:396
 msgid "The files are still being prepared"
 msgstr "Los archivos todavía se están preparando"
 
-#: src/api/firebase/api/events.ts:238
+#: src/api/firebase/api/events.ts:286
 msgid "The live stream could not be set up."
 msgstr "No se pudo configurar la transmisión en vivo."
 
@@ -3203,6 +3291,11 @@ msgid "noAgendaForEvent"
 msgstr "Este evento no tiene agenda."
 
 #. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:73
+msgid "errorLoadingChatMessages"
+msgstr "Hubo un error al cargar los mensajes del chat."
+
+#. js-lingui-explicit-id
 #: src/features/templates/TemplatesPage.tsx:78
 msgid "thereWasAnErrorLoadingEventTemplates"
 msgstr "Hubo un error al cargar las plantillas de eventos."
@@ -3215,6 +3308,11 @@ msgstr "Hubo un error al cargar los eventos."
 #: src/features/profile/ProfileTab.tsx:51
 msgid "errorLoadingProfileInfo"
 msgstr "Hubo un error al cargar la información del perfil."
+
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:37
+msgid "errorLoadingAnnouncements"
+msgstr "Ocurrió un error al cargar los anuncios"
 
 #: src/components/layout/AnnouncementsBell.tsx:83
 msgid "There was an error while loading Announcements"
@@ -3235,23 +3333,28 @@ msgid "emailAddressAlreadyInUseLoginError"
 msgstr "Este correo electrónico ya está en uso. Inténtalo "
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:60
+#: src/features/events/EventPage.tsx:108
 msgid "eventNotFound"
 msgstr "No se pudo encontrar este evento."
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:483
+#: src/features/events/EventInfoCard.tsx:484
 msgid "eventIsLocked"
 msgstr "Este evento está bloqueado"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:227
+#: src/features/events/EventInfoCard.tsx:228
 msgid "thisEventWasCanceled"
 msgstr "Este evento fue cancelado."
 
-#: src/api/firebase/api/events.ts:586
+#: src/api/firebase/api/events.ts:634
 msgid "This event was not found."
 msgstr "No se encontró este evento."
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:251
+msgid "messageRemoved"
+msgstr "Este mensaje fue eliminado."
 
 #: src/app/router.tsx:157
 msgid "This page is not in the React app yet. Soon, this would fall back to the Flutter app."
@@ -3375,7 +3478,7 @@ msgid "Unknown VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\". Use \"cloudinary\" or
 msgstr "VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\" desconocido. Usa \"cloudinary\" o \"firebase\"."
 
 #. js-lingui-explicit-id
-#: src/components/CommunitiesCarousel.tsx:100
+#: src/components/CommunitiesCarousel.tsx:95
 msgid "unnamedCommunity"
 msgstr "Comunidad sin nombre"
 
@@ -3385,7 +3488,7 @@ msgid "sidebar.unnamedCommunity"
 msgstr "Comunidad sin nombre"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:156
+#: src/components/markdown/MarkdownField.tsx:157
 msgid "markdownUnorderedList"
 msgstr "Lista con viñetas"
 
@@ -3577,11 +3680,16 @@ msgstr "La URL del webhook debe ser una URL HTTPS válida sin credenciales."
 msgid "websiteUrl"
 msgstr "URL del sitio web"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:97
+msgid "chatWelcome"
+msgstr "¡Bienvenido!"
+
 #: src/components/EmptyPageContent.tsx:80
 #~ msgid "When new {type} are added, you'll see them here."
 #~ msgstr "Cuando se agreguen nuevos {type}, los verás aquí."
 
-#: src/components/EmptyPageContent.tsx:89
+#: src/components/EmptyPageContent.tsx:103
 msgid "When new events are added, you'll see them here."
 msgstr "Cuando se agreguen nuevos eventos, los verás aquí."
 
@@ -3590,17 +3698,21 @@ msgstr "Cuando se agreguen nuevos eventos, los verás aquí."
 msgid "whenNewEventsAreAdded"
 msgstr "Cuando se agreguen nuevos eventos, los verás aquí."
 
-#: src/components/EmptyPageContent.tsx:88
+#: src/components/EmptyPageContent.tsx:102
 msgid "When new posts are added, you'll see them here."
 msgstr "Cuando se agreguen nuevas publicaciones, las verás aquí."
 
-#: src/components/EmptyPageContent.tsx:90
+#: src/components/EmptyPageContent.tsx:104
 msgid "When new resources are added, you'll see them here."
 msgstr "Cuando se agreguen nuevos recursos, los verás aquí."
 
-#: src/components/EmptyPageContent.tsx:91
+#: src/components/EmptyPageContent.tsx:105
 msgid "When new templates are added, you'll see them here."
 msgstr "Cuando se agreguen nuevas plantillas, las verás aquí."
+
+#: src/components/EmptyPageContent.tsx:106
+msgid "When someone writes in the chat, you'll see it here."
+msgstr "Cuando alguien escriba en el chat, lo verás aquí."
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/agendaTypes.ts:18
@@ -3628,13 +3740,13 @@ msgid "Yes"
 msgstr "Sí"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:584
+#: src/features/events/EventInfoCard.tsx:585
 #: src/features/events/ParticipantsDialog.tsx:99
 msgid "yesCancel"
 msgstr "Sí, cancelar"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:676
+#: src/features/events/EventInfoCard.tsx:677
 msgid "yesRefresh"
 msgstr "Sí, actualizar"
 
@@ -3682,7 +3794,7 @@ msgstr "Puede verificar lo que ingresó e intentarlo de nuevo."
 #~ msgstr "No perteneces a ninguna comunidad"
 
 #. js-lingui-explicit-id
-#: src/app/layouts/RootLayout.tsx:185
+#: src/app/layouts/RootLayout.tsx:187
 msgid "signedOutRefreshPrompt"
 msgstr "Has cerrado sesión. Actualiza la página para volver a iniciar sesión"
 
@@ -3711,7 +3823,7 @@ msgid "You must be signed in to continue."
 msgstr "Debes iniciar sesión para continuar."
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:471
+#: src/features/events/EventInfoCard.tsx:472
 msgid "removedFromEvent"
 msgstr "Te quitaron de este evento y no puedes volver a unirte."
 
@@ -3736,7 +3848,7 @@ msgid "emailAndPasswordMismatch"
 msgstr "Su combinación de correo electrónico y contraseña no coincide con una cuenta de {appName}."
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:671
+#: src/features/events/EventInfoCard.tsx:672
 msgid "resetEventToTemplateWarning"
 msgstr "Tu evento se restablecerá a la plantilla original. La lista de asistentes no se verá afectada."
 

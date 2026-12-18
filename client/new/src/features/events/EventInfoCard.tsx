@@ -63,6 +63,7 @@ import { isMember } from "@/utils/membership";
 import { cardHasData } from "@/utils/prePost";
 import { useNow } from "@/utils/useNow";
 import { useIsMobile } from "@/utils/useResponsive";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 
 const monthDay = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -148,7 +149,7 @@ export function EventInfoCard({ event }: { event: Event }) {
           }}
         >
           <Img
-            src={event.image}
+            src={resolvedImageUrl(event.image)}
             width={isMobile ? 100 : 120}
             height={isMobile ? 100 : 120}
             radius={20}

@@ -19,6 +19,7 @@ import { useMe, useUser } from "@/queries/me";
 import { useUserEmail, useUserTags } from "@/queries/tags";
 import { useUserMembership } from "@/queries/communities";
 import { colors, fontSizes } from "@/theme/tokens";
+import { resolvedImageUrl } from "@/utils/imageUrl";
 
 /**
  * Read-only profile drawer opened from any avatar: 160px picture, name, role in the current
@@ -63,7 +64,7 @@ export function ProfileDrawer({
         >
           <Avatar
             name={user.displayName}
-            imageUrl={user.imageUrl}
+            imageUrl={resolvedImageUrl(user.imageUrl)}
             size={160}
             ring={false}
           />
@@ -133,7 +134,9 @@ function RoleRow({
   const status = useUserMembership(communityId, userId).data?.status;
   if (!status || status === "nonmember") return null;
   return (
-    <Typography sx={{ fontSize: fontSizes.md }}>{i18n._(roleLabel(status))}</Typography>
+    <Typography sx={{ fontSize: fontSizes.md }}>
+      {i18n._(roleLabel(status))}
+    </Typography>
   );
 }
 
@@ -153,9 +156,20 @@ function ContactInfo({ userId }: { userId: string }) {
   const { data: email } = useUserEmail(userId, scope?.community.id, allowed);
   if (!allowed || !email) return null;
   return (
-    <Box sx={{ display: "flex", alignItems: "center", gap: "8px", wordBreak: "break-all" }}>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        wordBreak: "break-all",
+      }}
+    >
       <EmailIcon aria-hidden fontSize="small" />
-      <Typography component="a" href={`mailto:${email}`} sx={{ fontSize: fontSizes.md, color: "inherit" }}>
+      <Typography
+        component="a"
+        href={`mailto:${email}`}
+        sx={{ fontSize: fontSizes.md, color: "inherit" }}
+      >
         {email}
       </Typography>
     </Box>
@@ -168,7 +182,15 @@ function ProfileTags({ userId }: { userId: string }) {
   if (!tags?.length) return null;
   return (
     <Box>
-      <Typography component="h3" sx={{ fontSize: fontSizes.lg, fontWeight: 700, color: "primary.main", mb: "10px" }}>
+      <Typography
+        component="h3"
+        sx={{
+          fontSize: fontSizes.lg,
+          fontWeight: 700,
+          color: "primary.main",
+          mb: "10px",
+        }}
+      >
         {t({ id: "tags", message: "Tags" })}
       </Typography>
       <Typography>{tags.map((tag) => `#${tag.title}`).join(" ")}</Typography>

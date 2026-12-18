@@ -140,6 +140,11 @@ msgstr "{start} - {end}，共 {total}"
 msgid "{total} People"
 msgstr "{total} 人"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:75
+msgid "addNew"
+msgstr "+ 新增"
+
 #. placeholder {0}: total - shown.length
 #: src/components/events/ParticipantsRow.tsx:55
 msgid "+{0}"
@@ -171,13 +176,13 @@ msgid "integrationEventTranscriptReady"
 msgstr "逐字稿已完成"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:119
+#: src/features/events/EventPage.tsx:161
 #: src/features/templates/TemplatePage.tsx:242
 msgid "about"
 msgstr "關於"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:388
+#: src/components/layout/SideBar.tsx:393
 msgid "sidebar.aboutFrankly"
 msgstr "關於 Frankly"
 
@@ -256,12 +261,12 @@ msgid "Add comment"
 msgstr "新增留言"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:176
+#: src/components/markdown/MarkdownField.tsx:177
 msgid "markdownLink"
 msgstr "新增超連結"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:299
+#: src/components/markdown/MarkdownField.tsx:300
 msgid "markdownLinkDialogTitle"
 msgstr "新增超連結"
 
@@ -305,7 +310,7 @@ msgid "Add tag"
 msgstr "新增標籤"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:793
+#: src/features/events/EventInfoCard.tsx:794
 msgid "addToCalendar"
 msgstr "加入行事曆"
 
@@ -325,7 +330,12 @@ msgid "sidebar.admin"
 msgstr "管理員"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:125
+#: src/features/events/EventChatTab.tsx:237
+msgid "adminBadge"
+msgstr "管理員"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventPage.tsx:167
 #: src/features/templates/TemplatePage.tsx:245
 msgid "agendaTab"
 msgstr "議程"
@@ -417,7 +427,8 @@ msgid "Announcement deleted"
 msgstr "公告已刪除"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:43
+#: src/features/events/EventAbout.tsx:45
+#: src/features/events/EventPage.tsx:189
 msgid "announcements"
 msgstr "公告"
 
@@ -447,7 +458,7 @@ msgid "approveAll"
 msgstr "全部核准"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:616
+#: src/features/events/EventInfoCard.tsx:617
 msgid "cancelEventConfirmation"
 msgstr "確定要取消此活動嗎？此操作無法復原。"
 
@@ -457,7 +468,7 @@ msgid "confirmCancelUserParticipation"
 msgstr "確定要取消此使用者參加這個活動嗎？"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:579
+#: src/features/events/EventInfoCard.tsx:580
 #: src/features/events/ParticipantsDialog.tsx:89
 msgid "confirmCancelYourParticipation"
 msgstr "確定要取消你參加此活動嗎？"
@@ -477,7 +488,7 @@ msgid "Are you sure you want to delete this announcement?"
 msgstr "確定要刪除這則公告嗎？"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:96
+#: src/features/events/EventAnnouncements.tsx:116
 msgid "confirmDeleteEventAnnouncement"
 msgstr "確定要刪除此活動公告嗎？此操作無法復原。"
 
@@ -506,7 +517,7 @@ msgid "confirmDiscardChanges"
 msgstr "確定要捨棄變更嗎？"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:667
+#: src/features/events/EventInfoCard.tsx:668
 msgid "confirmRefreshTemplate"
 msgstr "確定要重新整理範本嗎？"
 
@@ -596,7 +607,7 @@ msgid "permissionsFacilitatorDescription"
 msgstr "可以依據現有範本安排並主持活動。"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:328
+#: src/components/markdown/MarkdownField.tsx:329
 #: src/features/community/admin/EventDataDialog.tsx:258
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:106
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:607
@@ -606,10 +617,10 @@ msgstr "可以依據現有範本安排並主持活動。"
 #: src/features/content/AgendaTab.tsx:66
 #: src/features/content/PrePostTab.tsx:151
 #: src/features/events/BreakoutsSection.tsx:241
-#: src/features/events/EventAbout.tsx:101
-#: src/features/events/EventInfoCard.tsx:578
-#: src/features/events/EventInfoCard.tsx:600
-#: src/features/events/EventInfoCard.tsx:677
+#: src/features/events/EventAnnouncements.tsx:121
+#: src/features/events/EventInfoCard.tsx:579
+#: src/features/events/EventInfoCard.tsx:601
+#: src/features/events/EventInfoCard.tsx:678
 #: src/features/events/ParticipantsDialog.tsx:87
 msgid "cancel"
 msgstr "取消"
@@ -625,10 +636,10 @@ msgstr "取消"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:338
-#: src/features/events/EventInfoCard.tsx:261
-#: src/features/events/EventInfoCard.tsx:615
-#: src/features/events/EventInfoCard.tsx:621
-#: src/features/events/EventInfoCard.tsx:739
+#: src/features/events/EventInfoCard.tsx:262
+#: src/features/events/EventInfoCard.tsx:616
+#: src/features/events/EventInfoCard.tsx:622
+#: src/features/events/EventInfoCard.tsx:740
 msgid "cancelEvent"
 msgstr "取消活動"
 
@@ -658,6 +669,8 @@ msgstr "變更已儲存"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:165
+#: src/features/events/EventChatTab.tsx:108
+#: src/features/events/EventPage.tsx:180
 #: src/features/events/EventSettingsDrawer.tsx:135
 msgid "chat"
 msgstr "聊天"
@@ -666,6 +679,11 @@ msgstr "聊天"
 #: src/features/community/admin/EventDataDialog.tsx:233
 msgid "chatData"
 msgstr "聊天資料"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:204
+msgid "chatMessage"
+msgstr "聊天訊息"
 
 #. js-lingui-explicit-id
 #: src/components/BackendUnavailable.tsx:25
@@ -700,7 +718,7 @@ msgstr "點擊右上角的齒輪圖示以編輯您的社群設定。"
 #: src/features/events/EventSettingsDrawer.tsx:197
 #: src/features/posts/AddCommentDialog.tsx:70
 #: src/features/posts/CreatePostDialog.tsx:95
-#: src/features/profile/ProfileDrawer.tsx:46
+#: src/features/profile/ProfileDrawer.tsx:47
 msgid "Close"
 msgstr "關閉"
 
@@ -716,7 +734,7 @@ msgid "sidebar.close"
 msgstr "關閉"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:371
+#: src/components/layout/SideBar.tsx:376
 msgid "sidebar.closeDialog"
 msgstr "關閉"
 
@@ -861,7 +879,7 @@ msgstr "無法複製連結。"
 msgid "Could not load that link."
 msgstr "無法載入該連結。"
 
-#: src/features/profile/ProfileDrawer.tsx:53
+#: src/features/profile/ProfileDrawer.tsx:54
 msgid "Could not load this profile."
 msgstr "無法載入此個人檔案。"
 
@@ -885,22 +903,22 @@ msgstr "建立社群"
 msgid "Create a new template"
 msgstr "建立新範本"
 
-#: src/components/EmptyPageContent.tsx:21
+#: src/components/EmptyPageContent.tsx:29
 msgid "Create a post"
 msgstr "建立貼文"
 
-#: src/components/EmptyPageContent.tsx:25
+#: src/components/EmptyPageContent.tsx:33
 msgid "Create a resource"
 msgstr "建立資源"
 
-#: src/components/EmptyPageContent.tsx:27
+#: src/components/EmptyPageContent.tsx:35
 #: src/components/layout/OnboardingBanner.tsx:39
 #: src/features/templates/CreateTemplateDialog.tsx:127
 msgid "Create a template"
 msgstr "建立範本"
 
 #: src/app/layouts/CommunityLayout.tsx:57
-#: src/components/EmptyPageContent.tsx:23
+#: src/components/EmptyPageContent.tsx:31
 #: src/components/layout/BottomNavBar.tsx:63
 msgid "Create an event"
 msgstr "建立活動"
@@ -932,12 +950,12 @@ msgstr "建立貼文"
 msgid "Create your first event"
 msgstr "建立你的第一個活動"
 
-#: src/api/firebase/api/events.ts:574
+#: src/api/firebase/api/events.ts:622
 msgid "Created event was not found"
 msgstr "找不到已建立的活動"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:132
+#: src/features/events/EventPage.tsx:196
 #: src/features/templates/TemplatePage.tsx:252
 msgid "ctasTab"
 msgstr "行動號召"
@@ -972,7 +990,7 @@ msgstr "為社群內的活動定義預設設定。這些設定可以在個別活
 #: src/features/content/AgendaTab.tsx:65
 #: src/features/content/PrePostTab.tsx:150
 #: src/features/events/BreakoutsSection.tsx:240
-#: src/features/events/EventAbout.tsx:100
+#: src/features/events/EventAnnouncements.tsx:120
 msgid "delete"
 msgstr "刪除"
 
@@ -998,7 +1016,7 @@ msgid "deleteAllAgendaItems"
 msgstr "刪除所有議程項目"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:124
+#: src/features/events/EventAnnouncements.tsx:140
 msgid "removeAnnouncement"
 msgstr "刪除公告"
 
@@ -1013,7 +1031,7 @@ msgid "deleteCard"
 msgstr "刪除卡片"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:95
+#: src/features/events/EventAnnouncements.tsx:115
 msgid "deleteEventAnnouncement"
 msgstr "刪除活動公告"
 
@@ -1054,7 +1072,7 @@ msgstr "描述"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:258
-#: src/features/events/EventAbout.tsx:36
+#: src/features/events/EventAbout.tsx:37
 #: src/features/templates/TemplatePage.tsx:281
 msgid "description"
 msgstr "說明"
@@ -1125,7 +1143,7 @@ msgid "Duplicate"
 msgstr "複製"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:734
+#: src/features/events/EventInfoCard.tsx:735
 msgid "duplicateEvent"
 msgstr "複製活動"
 
@@ -1162,7 +1180,7 @@ msgstr "編輯社群"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditEventDrawer.tsx:146
-#: src/features/events/EventInfoCard.tsx:712
+#: src/features/events/EventInfoCard.tsx:713
 msgid "editEvent"
 msgstr "編輯活動"
 
@@ -1234,7 +1252,7 @@ msgid "enterValidWebsiteUrl"
 msgstr "請輸入有效的網址（例如「https://websitename.com」）"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:500
+#: src/features/events/EventInfoCard.tsx:501
 msgid "enterEvent"
 msgstr "進入活動"
 
@@ -1247,6 +1265,11 @@ msgstr "輸入主標題"
 #: src/features/content/agenda/AgendaStepFields.tsx:201
 msgid "enterImageTitle"
 msgstr "輸入圖片標題"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:152
+msgid "enterMessage"
+msgstr "輸入訊息"
 
 #. js-lingui-explicit-id
 #: src/features/content/PrePostTab.tsx:280
@@ -1294,19 +1317,19 @@ msgid "Error in updating agenda ordering. Please refresh."
 msgstr "更新議程順序時發生錯誤。請重新整理頁面。"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:91
+#: src/features/community/admin/CommunityAdminPage.tsx:92
 msgid "eventData"
 msgstr "活動資料"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:499
+#: src/features/events/EventInfoCard.tsx:500
 msgid "eventEnded"
 msgstr "活動已結束"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:236
 #: src/features/community/admin/SettingsTab.tsx:285
-#: src/features/events/EventInfoCard.tsx:704
+#: src/features/events/EventInfoCard.tsx:705
 #: src/features/events/EventSettingsDrawer.tsx:195
 msgid "eventSettings"
 msgstr "活動設定"
@@ -1394,7 +1417,7 @@ msgid "Follow"
 msgstr "追蹤"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:558
+#: src/features/events/EventInfoCard.tsx:559
 msgid "followCommunityAccess"
 msgstr "追蹤 {communityName}，即可存取所有活動與資源。"
 
@@ -1431,7 +1454,7 @@ msgid "forgotPasswordPrefix"
 msgstr "忘記您的密碼？"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:130
+#: src/components/markdown/MarkdownField.tsx:131
 msgid "markdownToolbar"
 msgstr "格式"
 
@@ -1460,7 +1483,7 @@ msgid "questionTypeFreeText"
 msgstr "自由文字"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:540
+#: src/features/events/EventInfoCard.tsx:541
 msgid "eventFull"
 msgstr "已額滿"
 
@@ -1478,7 +1501,7 @@ msgid "Get people talking"
 msgstr "讓大家聊起來"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:797
+#: src/features/events/EventInfoCard.tsx:798
 msgid "googleCalendar"
 msgstr "Google Calendar"
 
@@ -1510,7 +1533,7 @@ msgid "Heart eyes"
 msgstr "愛心眼"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:381
+#: src/components/layout/SideBar.tsx:386
 msgid "sidebar.helpCenter"
 msgstr "說明中心"
 
@@ -1550,7 +1573,7 @@ msgstr "有主持人"
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:178
 #: src/features/events/EditEventDrawer.tsx:142
-#: src/features/events/EventInfoCard.tsx:113
+#: src/features/events/EventInfoCard.tsx:114
 #: src/features/templates/TemplatePage.tsx:115
 msgid "hostless"
 msgstr "無主持人"
@@ -1565,9 +1588,18 @@ msgid "I'll share this with a private group"
 msgstr "我會與私人群組分享"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:809
+#: src/features/events/EventInfoCard.tsx:810
 msgid "iCalCalendar"
 msgstr "iCal 日曆"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:56
+msgid "hostMessagesWillShowHere"
+msgstr "如果主持人發送訊息，你會在這裡看到。"
+
+#: src/components/EmptyPageContent.tsx:107
+msgid "If the host sends a message, you'll see it here."
+msgstr "如果主持人發送訊息，你會在這裡看到。"
 
 #. js-lingui-explicit-id
 #: src/features/events/EditTemplateNotice.tsx:68
@@ -1600,7 +1632,7 @@ msgid "integrationInactive"
 msgstr "已停用"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:331
+#: src/components/markdown/MarkdownField.tsx:332
 msgid "markdownLinkInsert"
 msgstr "插入"
 
@@ -1610,7 +1642,7 @@ msgid "Insert {0}"
 msgstr "插入{0}"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:183
+#: src/components/markdown/MarkdownField.tsx:184
 msgid "markdownHeading"
 msgstr "插入標題"
 
@@ -1643,7 +1675,7 @@ msgstr "整合"
 msgid "invalidEmail"
 msgstr "無效的電子郵件"
 
-#: src/api/firebase/api/events.ts:506
+#: src/api/firebase/api/events.ts:554
 msgid "Invalid event schedule"
 msgstr "活動時程無效"
 
@@ -1671,16 +1703,16 @@ msgstr "加入 Frankly 上的 {0}"
 msgid "joinCommunityOnApp"
 msgstr "在 {appName} 上加入 {communityName}"
 
-#: src/features/events/EventInfoCard.tsx:294
+#: src/features/events/EventInfoCard.tsx:295
 msgid "Join an event with me on {appName}!"
 msgstr "來 {appName} 和我一起參加活動吧！"
 
 #. placeholder {0}: event.title
-#: src/features/events/EventInfoCard.tsx:293
+#: src/features/events/EventInfoCard.tsx:294
 msgid "Join me in a conversation about \"{0}\" on {communityName}!"
 msgstr "來 {communityName} 和我一起聊聊「{0}」吧！"
 
-#: src/features/events/EventInfoCard.tsx:290
+#: src/features/events/EventInfoCard.tsx:291
 msgid "Join my event on {appName}!"
 msgstr "來 {appName} 參加我的活動吧！"
 
@@ -1691,7 +1723,7 @@ msgid "keepEditing"
 msgstr "繼續編輯"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:622
+#: src/features/events/EventInfoCard.tsx:623
 msgid "keepEvent"
 msgstr "保留活動"
 
@@ -1758,7 +1790,7 @@ msgid "Link preview request failed ({0})"
 msgstr "連結預覽請求失敗（{0}）"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:318
+#: src/components/markdown/MarkdownField.tsx:319
 msgid "markdownLinkUrl"
 msgstr "連結網址"
 
@@ -1773,14 +1805,14 @@ msgid "links"
 msgstr "連結"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:508
+#: src/features/events/EventInfoCard.tsx:509
 msgid "liveEventsNotHereYet"
 msgstr "目前此版本的應用程式還無法加入直播活動。"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:175
 #: src/features/events/EditEventDrawer.tsx:143
-#: src/features/events/EventInfoCard.tsx:115
+#: src/features/events/EventInfoCard.tsx:116
 #: src/features/templates/TemplatePage.tsx:123
 msgid "livestream"
 msgstr "直播"
@@ -1804,7 +1836,7 @@ msgid "loadingState.default"
 msgstr "載入中"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:482
+#: src/features/events/EventInfoCard.tsx:483
 msgid "locked"
 msgstr "已鎖定"
 
@@ -1860,12 +1892,12 @@ msgid "Looking good"
 msgstr "看起來不錯"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:142
+#: src/components/markdown/MarkdownField.tsx:143
 msgid "markdownBold"
 msgstr "將文字加粗"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:149
+#: src/components/markdown/MarkdownField.tsx:150
 msgid "markdownItalic"
 msgstr "將文字設為斜體"
 
@@ -1880,8 +1912,8 @@ msgid "settingHelperAgendaPreview"
 msgstr "在活動頁面上顯示活動議程。關閉後，議程僅在活動會話中可見。"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:125
-#: src/features/community/admin/CommunityAdminPage.tsx:132
+#: src/features/community/admin/CommunityAdminPage.tsx:126
+#: src/features/community/admin/CommunityAdminPage.tsx:134
 msgid "manageCommunity"
 msgstr "管理社群"
 
@@ -1895,22 +1927,23 @@ msgstr "配對問題"
 msgid "maximum"
 msgstr "最大值"
 
-#. js-lingui-explicit-id
-#: src/features/community/admin/MembersTab.tsx:433
-msgid "member"
-msgstr "成員"
-
 #: src/utils/membership.ts:30
 msgid "Member"
 msgstr "成員"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/MembersTab.tsx:246
-msgid "rolesTooltip"
-msgstr "成員角色決定社群內的權限和\n存取範圍。"
+#: src/features/community/admin/MembersTab.tsx:433
+msgid "member"
+msgstr "成員"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:90
+#: src/features/community/admin/MembersTab.tsx:246
+msgid "rolesTooltip"
+msgstr "成員角色決定社群內的權限和\n"
+"存取範圍。"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/CommunityAdminPage.tsx:91
 #: src/features/community/admin/MembersTab.tsx:205
 msgid "members"
 msgstr "成員"
@@ -1934,8 +1967,13 @@ msgstr "訊息不能為空"
 msgid "messageIsRequired"
 msgstr "訊息為必填"
 
+#: src/components/EmptyPageContent.tsx:39
+msgid "Message Participants"
+msgstr "傳訊息給參與者"
+
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:273
+#: src/features/events/EventAnnouncements.tsx:62
+#: src/features/events/EventInfoCard.tsx:274
 #: src/features/events/MessageParticipantsDialog.tsx:42
 msgid "messageParticipants"
 msgstr "傳訊息給參與者"
@@ -1953,6 +1991,11 @@ msgstr "分鐘"
 #: src/features/events/CreateEventDialog.tsx:130
 msgid "Miscellaneous"
 msgstr "其他"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:238
+msgid "modBadge"
+msgstr "版主"
 
 #: src/utils/membership.ts:28
 msgid "Moderator"
@@ -1996,7 +2039,7 @@ msgid "mustBeValidHexColor"
 msgstr "必須是 HEX 格式"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:77
+#: src/features/community/admin/CommunityAdminPage.tsx:78
 msgid "mustBeAdminToAccessSection"
 msgstr "必須登入並且是管理員才能存取此區段"
 
@@ -2083,7 +2126,7 @@ msgstr "下一頁"
 
 #. js-lingui-explicit-id
 #: src/features/events/BreakoutsSection.tsx:56
-#: src/features/events/EventInfoCard.tsx:585
+#: src/features/events/EventInfoCard.tsx:586
 #: src/features/events/ParticipantsDialog.tsx:100
 msgid "no"
 msgstr "否"
@@ -2096,8 +2139,12 @@ msgstr "否"
 #~ msgid "No {type}"
 #~ msgstr "沒有{type}"
 
+#: src/components/EmptyPageContent.tsx:93
+msgid "No announcements"
+msgstr "尚無公告"
+
 #. js-lingui-explicit-id
-#: src/features/events/EventAbout.tsx:46
+#: src/features/events/EventAbout.tsx:56
 msgid "noAnnouncementsSentYet"
 msgstr "尚未傳送任何公告"
 
@@ -2125,7 +2172,7 @@ msgstr "此活動沒有說明"
 msgid "noEvents"
 msgstr "沒有活動"
 
-#: src/components/EmptyPageContent.tsx:77
+#: src/components/EmptyPageContent.tsx:89
 msgid "No events"
 msgstr "尚無活動"
 
@@ -2162,6 +2209,10 @@ msgstr "找不到符合的成員。"
 msgid "noMembersFoundToExport"
 msgstr "沒有可匯出的成員。"
 
+#: src/components/EmptyPageContent.tsx:92
+msgid "No messages"
+msgstr "尚無訊息"
+
 #. js-lingui-explicit-id
 #: src/features/events/ParticipantsDialog.tsx:146
 msgid "noOneIsHereYet"
@@ -2172,11 +2223,11 @@ msgstr "這裡還沒有人。"
 msgid "noPollsOrSuggestionsDataForEvent"
 msgstr "此活動沒有投票或建議資料。"
 
-#: src/components/EmptyPageContent.tsx:76
+#: src/components/EmptyPageContent.tsx:88
 msgid "No posts"
 msgstr "尚無貼文"
 
-#: src/components/EmptyPageContent.tsx:78
+#: src/components/EmptyPageContent.tsx:90
 msgid "No resources"
 msgstr "尚無資源"
 
@@ -2185,7 +2236,7 @@ msgstr "尚無資源"
 msgid "No response from the backend after {0} seconds."
 msgstr "{0} 秒後後端仍無回應。"
 
-#: src/components/EmptyPageContent.tsx:79
+#: src/components/EmptyPageContent.tsx:91
 msgid "No templates"
 msgstr "尚無範本"
 
@@ -2240,7 +2291,7 @@ msgid "odometer"
 msgstr "計數器"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:806
+#: src/features/events/EventInfoCard.tsx:807
 msgid "office365Calendar"
 msgstr "Office 365 日曆"
 
@@ -2274,7 +2325,7 @@ msgid "or click to browse"
 msgstr "或點擊瀏覽"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:166
+#: src/components/markdown/MarkdownField.tsx:167
 msgid "markdownOrderedList"
 msgstr "有序清單"
 
@@ -2284,7 +2335,7 @@ msgid "backendDownBody"
 msgstr "我們的後端目前沒有回應。請幾分鐘後再試一次。"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:800
+#: src/features/events/EventInfoCard.tsx:801
 msgid "outlookCalendar"
 msgstr "Outlook 日曆"
 
@@ -2381,6 +2432,11 @@ msgid "integrationFixErrors"
 msgstr "請修正以下錯誤："
 
 #. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:98
+msgid "chatIntroduceYourself"
+msgstr "請自我介紹以打破僵局。"
+
+#. js-lingui-explicit-id
 #: src/features/content/agenda/AgendaStepCard.tsx:85
 #: src/features/content/agenda/AgendaStepFields.tsx:316
 msgid "pleaseRemoveDuplicateAnswers"
@@ -2453,8 +2509,8 @@ msgid "preEvent"
 msgstr "活動前"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:462
-#: src/features/events/EventInfoCard.tsx:470
+#: src/features/events/EventInfoCard.tsx:463
+#: src/features/events/EventInfoCard.tsx:471
 #: src/features/templates/TemplatePage.tsx:169
 msgid "prereqRequired"
 msgstr "需先完成前置條件"
@@ -2485,18 +2541,18 @@ msgid "previousPage"
 msgstr "上一頁"
 
 #. js-lingui-explicit-id
-#: src/components/layout/SideBar.tsx:395
+#: src/components/layout/SideBar.tsx:400
 msgid "sidebar.privacyPolicy"
 msgstr "隱私權政策"
 
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:161
-#: src/features/events/EventInfoCard.tsx:318
+#: src/features/events/EventInfoCard.tsx:319
 msgid "privateVisibility"
 msgstr "私人"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:89
+#: src/features/community/admin/CommunityAdminPage.tsx:90
 #: src/features/profile/ProfilePage.tsx:38
 msgid "profile"
 msgstr "個人資料"
@@ -2519,7 +2575,7 @@ msgstr "個人資料已更新"
 #. js-lingui-explicit-id
 #: src/features/community/admin/DataTab.tsx:160
 #: src/features/events/EditEventDrawer.tsx:272
-#: src/features/events/EventInfoCard.tsx:317
+#: src/features/events/EventInfoCard.tsx:318
 msgid "publicVisibility"
 msgstr "公開"
 
@@ -2557,7 +2613,7 @@ msgstr "問題已儲存！"
 msgid "questionType"
 msgstr "問題類型"
 
-#: src/app/layouts/RootLayout.tsx:125
+#: src/app/layouts/RootLayout.tsx:127
 msgid "React App"
 msgstr "React 應用程式"
 
@@ -2577,7 +2633,7 @@ msgid "recording"
 msgstr "錄影"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:729
+#: src/features/events/EventInfoCard.tsx:730
 msgid "refreshTemplate"
 msgstr "重新整理範本"
 
@@ -2611,6 +2667,11 @@ msgstr "移除行動連結"
 #: src/features/posts/CreatePostDialog.tsx:113
 msgid "Remove image"
 msgstr "移除圖片"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:262
+msgid "removeChatMessage"
+msgstr "刪除訊息"
 
 #. js-lingui-explicit-id
 #: src/features/events/ParticipantsDialog.tsx:165
@@ -2700,7 +2761,7 @@ msgid "integrationRotateSecret"
 msgstr "更換密鑰"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:548
+#: src/features/events/EventInfoCard.tsx:549
 msgid "rsvp"
 msgstr "RSVP"
 
@@ -2740,6 +2801,15 @@ msgstr "儲存標題"
 msgid "cardSaved"
 msgstr "已儲存"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:148
+msgid "saySomething"
+msgstr "說點什麼"
+
+#: src/components/EmptyPageContent.tsx:37
+msgid "Say something"
+msgstr "說點什麼"
+
 #: src/components/layout/OnboardingBanner.tsx:44
 msgid "Schedule an event"
 msgstr "排定活動"
@@ -2768,6 +2838,7 @@ msgid "agendaSeconds"
 msgstr "秒"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventAbout.tsx:49
 #: src/features/templates/TemplatePage.tsx:310
 msgid "seeAll"
 msgstr "查看全部"
@@ -2826,6 +2897,11 @@ msgid "send"
 msgstr "傳送"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:52
+msgid "sendMessageToAllParticipantsInGroup"
+msgstr "向群組中的所有參與者發送訊息"
+
+#. js-lingui-explicit-id
 #: src/features/community/admin/SettingsTab.tsx:252
 msgid "externalIntegrationsDescription"
 msgstr "透過簽署的 Webhook 將本社群的錄影和逐字稿傳送到其他工具。"
@@ -2836,7 +2912,12 @@ msgid "integrationEventsToSend"
 msgstr "傳送時機"
 
 #. js-lingui-explicit-id
-#: src/features/community/admin/CommunityAdminPage.tsx:92
+#: src/features/events/EventChatTab.tsx:244
+msgid "sending"
+msgstr "傳送中"
+
+#. js-lingui-explicit-id
+#: src/features/community/admin/CommunityAdminPage.tsx:93
 msgid "settings"
 msgstr "設定"
 
@@ -2880,7 +2961,7 @@ msgid "Show Announcements Button"
 msgstr "顯示公告按鈕"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:720
+#: src/features/events/EventInfoCard.tsx:721
 msgid "showOptions"
 msgstr "顯示選項"
 
@@ -3042,11 +3123,13 @@ msgstr "發生錯誤。請重新整理頁面。"
 #: src/features/events/BreakoutsSection.tsx:456
 #: src/features/events/BreakoutsSection.tsx:475
 #: src/features/events/EditEventDrawer.tsx:136
-#: src/features/events/EventAbout.tsx:107
-#: src/features/events/EventInfoCard.tsx:418
-#: src/features/events/EventInfoCard.tsx:590
-#: src/features/events/EventInfoCard.tsx:627
-#: src/features/events/EventInfoCard.tsx:657
+#: src/features/events/EventAnnouncements.tsx:127
+#: src/features/events/EventChatTab.tsx:60
+#: src/features/events/EventChatTab.tsx:67
+#: src/features/events/EventInfoCard.tsx:419
+#: src/features/events/EventInfoCard.tsx:591
+#: src/features/events/EventInfoCard.tsx:628
+#: src/features/events/EventInfoCard.tsx:658
 #: src/features/events/EventSettingsDrawer.tsx:118
 #: src/features/events/MessageParticipantsDialog.tsx:38
 #: src/features/events/ParticipantsDialog.tsx:105
@@ -3062,7 +3145,7 @@ msgid "Something went wrong. Please try again."
 msgstr "發生錯誤。請再試一次。"
 
 #. js-lingui-explicit-id
-#: src/app/layouts/RootLayout.tsx:170
+#: src/app/layouts/RootLayout.tsx:172
 #: src/features/community/admin/ExternalIntegrationsSection.tsx:98
 #: src/features/community/admin/MembersTab.tsx:409
 #: src/features/community/admin/MembersTab.tsx:512
@@ -3073,7 +3156,7 @@ msgstr "發生錯誤。請再試一次。"
 msgid "somethingWentWrongTryAgain"
 msgstr "出現錯誤，請重試。"
 
-#: src/api/firebase/api/events.ts:604
+#: src/api/firebase/api/events.ts:652
 msgid "Sorry, this event was canceled, so you cannot join it."
 msgstr "抱歉，此活動已取消，你無法加入。"
 
@@ -3083,19 +3166,24 @@ msgid "startCommunity"
 msgstr "創建社區"
 
 #. placeholder {0}: formatCountdown(state.ms)
-#: src/features/events/EventInfoCard.tsx:497
+#: src/features/events/EventInfoCard.tsx:498
 msgid "Starts in {0}"
 msgstr "{0} 後開始"
 
 #. placeholder {0}: state.days
-#: src/features/events/EventInfoCard.tsx:493
+#: src/features/events/EventInfoCard.tsx:494
 msgid "Starts in {0} Days"
 msgstr "{0} 天後開始"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:495
+#: src/features/events/EventInfoCard.tsx:496
 msgid "startsTomorrow"
 msgstr "明天開始"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:165
+msgid "submitMessageButton"
+msgstr "提交訊息按鈕"
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/agendaTypes.ts:20
@@ -3108,7 +3196,7 @@ msgid "Tags"
 msgstr "標籤"
 
 #. js-lingui-explicit-id
-#: src/features/profile/ProfileDrawer.tsx:172
+#: src/features/profile/ProfileDrawer.tsx:194
 msgid "tags"
 msgstr "標籤"
 
@@ -3165,15 +3253,15 @@ msgid "integrationRotateSecretConfirm"
 msgstr "目前的密鑰會立即失效。請以新密鑰更新你的接收端。要繼續嗎？"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:513
+#: src/features/events/EventInfoCard.tsx:514
 msgid "eventHasNotStartedYet"
 msgstr "活動尚未開始。很快見！"
 
-#: src/api/firebase/api/events.ts:348
+#: src/api/firebase/api/events.ts:396
 msgid "The files are still being prepared"
 msgstr "檔案仍在準備中"
 
-#: src/api/firebase/api/events.ts:238
+#: src/api/firebase/api/events.ts:286
 msgid "The live stream could not be set up."
 msgstr "無法設定直播。"
 
@@ -3203,6 +3291,11 @@ msgid "noAgendaForEvent"
 msgstr "此活動沒有議程。"
 
 #. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:73
+msgid "errorLoadingChatMessages"
+msgstr "載入聊天訊息時發生錯誤。"
+
+#. js-lingui-explicit-id
 #: src/features/templates/TemplatesPage.tsx:78
 msgid "thereWasAnErrorLoadingEventTemplates"
 msgstr "載入活動範本時發生錯誤。"
@@ -3215,6 +3308,11 @@ msgstr "載入活動時發生錯誤。"
 #: src/features/profile/ProfileTab.tsx:51
 msgid "errorLoadingProfileInfo"
 msgstr "載入個人資料資訊時發生錯誤。"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventAnnouncements.tsx:37
+msgid "errorLoadingAnnouncements"
+msgstr "載入公告時發生錯誤"
 
 #: src/components/layout/AnnouncementsBell.tsx:83
 msgid "There was an error while loading Announcements"
@@ -3235,23 +3333,28 @@ msgid "emailAddressAlreadyInUseLoginError"
 msgstr "此電子郵件已被使用。請嘗試 "
 
 #. js-lingui-explicit-id
-#: src/features/events/EventPage.tsx:60
+#: src/features/events/EventPage.tsx:108
 msgid "eventNotFound"
 msgstr "找不到此活動。"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:483
+#: src/features/events/EventInfoCard.tsx:484
 msgid "eventIsLocked"
 msgstr "此活動已鎖定"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:227
+#: src/features/events/EventInfoCard.tsx:228
 msgid "thisEventWasCanceled"
 msgstr "此活動已取消。"
 
-#: src/api/firebase/api/events.ts:586
+#: src/api/firebase/api/events.ts:634
 msgid "This event was not found."
 msgstr "未找到此活動。"
+
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:251
+msgid "messageRemoved"
+msgstr "此訊息已被移除。"
 
 #: src/app/router.tsx:157
 msgid "This page is not in the React app yet. Soon, this would fall back to the Flutter app."
@@ -3375,7 +3478,7 @@ msgid "Unknown VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\". Use \"cloudinary\" or
 msgstr "未知的 VITE_IMAGE_UPLOAD_PROVIDER \"{requested}\"。請使用 \"cloudinary\" 或 \"firebase\"。"
 
 #. js-lingui-explicit-id
-#: src/components/CommunitiesCarousel.tsx:100
+#: src/components/CommunitiesCarousel.tsx:95
 msgid "unnamedCommunity"
 msgstr "未命名社群"
 
@@ -3385,7 +3488,7 @@ msgid "sidebar.unnamedCommunity"
 msgstr "未命名社群"
 
 #. js-lingui-explicit-id
-#: src/components/markdown/MarkdownField.tsx:156
+#: src/components/markdown/MarkdownField.tsx:157
 msgid "markdownUnorderedList"
 msgstr "無序清單"
 
@@ -3577,11 +3680,16 @@ msgstr "Webhook 網址必須是有效的 HTTPS 網址，且不包含認證資訊
 msgid "websiteUrl"
 msgstr "網站網址"
 
+#. js-lingui-explicit-id
+#: src/features/events/EventChatTab.tsx:97
+msgid "chatWelcome"
+msgstr "歡迎！"
+
 #: src/components/EmptyPageContent.tsx:80
 #~ msgid "When new {type} are added, you'll see them here."
 #~ msgstr "新增{type}後，你會在這裡看到。"
 
-#: src/components/EmptyPageContent.tsx:89
+#: src/components/EmptyPageContent.tsx:103
 msgid "When new events are added, you'll see them here."
 msgstr "新增活動後，會顯示在這裡。"
 
@@ -3590,17 +3698,21 @@ msgstr "新增活動後，會顯示在這裡。"
 msgid "whenNewEventsAreAdded"
 msgstr "新增活動後，你會在這裡看到。"
 
-#: src/components/EmptyPageContent.tsx:88
+#: src/components/EmptyPageContent.tsx:102
 msgid "When new posts are added, you'll see them here."
 msgstr "新增貼文後，會顯示在這裡。"
 
-#: src/components/EmptyPageContent.tsx:90
+#: src/components/EmptyPageContent.tsx:104
 msgid "When new resources are added, you'll see them here."
 msgstr "新增資源後，會顯示在這裡。"
 
-#: src/components/EmptyPageContent.tsx:91
+#: src/components/EmptyPageContent.tsx:105
 msgid "When new templates are added, you'll see them here."
 msgstr "新增範本後，會顯示在這裡。"
+
+#: src/components/EmptyPageContent.tsx:106
+msgid "When someone writes in the chat, you'll see it here."
+msgstr "有人在聊天中發言時，你會在這裡看到。"
 
 #. js-lingui-explicit-id
 #: src/features/content/agenda/agendaTypes.ts:18
@@ -3628,13 +3740,13 @@ msgid "Yes"
 msgstr "是"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:584
+#: src/features/events/EventInfoCard.tsx:585
 #: src/features/events/ParticipantsDialog.tsx:99
 msgid "yesCancel"
 msgstr "是，取消"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:676
+#: src/features/events/EventInfoCard.tsx:677
 msgid "yesRefresh"
 msgstr "是，重新整理"
 
@@ -3682,7 +3794,7 @@ msgstr "您可以檢查您輸入的內容並重試。"
 #~ msgstr "你不屬於任何社群"
 
 #. js-lingui-explicit-id
-#: src/app/layouts/RootLayout.tsx:185
+#: src/app/layouts/RootLayout.tsx:187
 msgid "signedOutRefreshPrompt"
 msgstr "您已登出。請重新整理頁面以重新登入"
 
@@ -3711,7 +3823,7 @@ msgid "You must be signed in to continue."
 msgstr "你必須登入才能繼續。"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:471
+#: src/features/events/EventInfoCard.tsx:472
 msgid "removedFromEvent"
 msgstr "你已被移出此活動，無法重新加入。"
 
@@ -3736,7 +3848,7 @@ msgid "emailAndPasswordMismatch"
 msgstr "您的電子郵件和密碼組合與 {appName} 帳戶不匹配。"
 
 #. js-lingui-explicit-id
-#: src/features/events/EventInfoCard.tsx:671
+#: src/features/events/EventInfoCard.tsx:672
 msgid "resetEventToTemplateWarning"
 msgstr "你的活動將重設為原始範本。參加者名單不受影響。"
 

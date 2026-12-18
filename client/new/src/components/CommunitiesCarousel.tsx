@@ -9,7 +9,6 @@ import { CommunityCircleIcon } from "@/components/CommunityCircleIcon";
 import { Img } from "@/components/Img";
 import { colors, fontSizes } from "@/theme/tokens";
 import { parseCommunityColor } from "@/theme/theme";
-import { useDragScroll } from "@/utils/useDragScroll";
 
 const CARD_SIZE = 295;
 const CARD_GAP = 20;
@@ -20,11 +19,9 @@ export function CommunitiesCarousel({
 }: {
   communities: Community[];
 }) {
-  const scrollRef = useDragScroll<HTMLUListElement>();
   return (
     <Box
       component="ul"
-      ref={scrollRef}
       sx={{
         listStyle: "none",
         m: 0,
@@ -32,8 +29,6 @@ export function CommunitiesCarousel({
         display: "flex",
         gap: `${CARD_GAP}px`,
         overflowX: "auto",
-        scrollbarWidth: "none",
-        "&::-webkit-scrollbar": { display: "none" },
       }}
     >
       {communities.map((community) => (

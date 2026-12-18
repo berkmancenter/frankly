@@ -21,6 +21,7 @@ import { DataTab } from "./DataTab";
 import { MembersTab } from "./MembersTab";
 import { OverviewTab } from "./OverviewTab";
 import { SettingsTab } from "./SettingsTab";
+import Paper from "@mui/material/Paper";
 
 const isTab = (value: string | undefined): value is AdminTab =>
   ADMIN_TABS.includes(value as AdminTab);
@@ -125,33 +126,35 @@ export function CommunityAdminPage() {
           {t({ id: "manageCommunity", message: "Manage Community" })}
         </Typography>
       </Box>
-      <Tabs
-        value={tab}
-        onChange={(_, next: AdminTab) => choose(next)}
-        variant="fullWidth"
-        aria-label={t({ id: "manageCommunity", message: "Manage Community" })}
-      >
-        {ADMIN_TABS.map((name) => (
-          <Tab
-            key={name}
-            value={name}
-            icon={icons[name]}
-            iconPosition={isMobile ? ICON_ABOVE : ICON_BESIDE}
-            label={labels[name]}
-            sx={{
-              gap: isMobile ? 0 : "8px",
-              fontSize: isMobile ? 9 : fontSizes.md,
-            }}
-          />
-        ))}
-      </Tabs>
-      <Box sx={{ pt: "20px" }}>
-        {tab === "profile" && <OverviewTab />}
-        {tab === "members" && <MembersTab />}
-        {tab === "data" && <DataTab />}
-        {tab === "settings" && <SettingsTab />}
-      </Box>
-      {signIn.dialog}
+      <Paper sx={{ p: "20px", mb: "20px" }}>
+        <Tabs
+          value={tab}
+          onChange={(_, next: AdminTab) => choose(next)}
+          variant="fullWidth"
+          aria-label={t({ id: "manageCommunity", message: "Manage Community" })}
+        >
+          {ADMIN_TABS.map((name) => (
+            <Tab
+              key={name}
+              value={name}
+              icon={icons[name]}
+              iconPosition={isMobile ? ICON_ABOVE : ICON_BESIDE}
+              label={labels[name]}
+              sx={{
+                gap: isMobile ? 0 : "8px",
+                fontSize: isMobile ? 9 : fontSizes.md,
+              }}
+            />
+          ))}
+        </Tabs>
+        <Box sx={{ pt: "20px" }}>
+          {tab === "profile" && <OverviewTab />}
+          {tab === "members" && <MembersTab />}
+          {tab === "data" && <DataTab />}
+          {tab === "settings" && <SettingsTab />}
+        </Box>
+        {signIn.dialog}
+      </Paper>
     </Box>
   );
 }

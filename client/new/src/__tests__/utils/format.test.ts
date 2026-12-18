@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays,
   compactNumber,
+  formatChatStamp,
   formatLongStamp,
   formatMonthShortUpper,
   formatTimeShort,
@@ -92,5 +93,11 @@ describe("initials", () => {
     expect(initials("   ")).toBe("?");
     expect(initials(undefined)).toBe("?");
     expect(initials(null)).toBe("?");
+  });
+});
+
+describe("formatChatStamp", () => {
+  it("gives the month, day and a two-digit time, without the year", () => {
+    expect(formatChatStamp(local(2026, 11, 4, 18, 5), "en-US")).toBe("Nov 4, 06:05 PM");
   });
 });
