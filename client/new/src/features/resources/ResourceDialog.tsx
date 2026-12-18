@@ -59,6 +59,8 @@ export function ResourceDialog({
   // Tag changes since the dialog opened: picked (or newly defined) tags, and tags taken off.
   const [addedTags, setAddedTags] = useState<Map<string, Tag>>(new Map());
   const [removedTagIds, setRemovedTagIds] = useState<Set<string>>(new Set());
+  // New tags still being defined; a count, since several can be in flight at once.
+  const [pendingTagAdds, setPendingTagAdds] = useState(0);
 
   const allTags = resourceTags.data ?? [];
   const tagsOnResource = allTags
@@ -98,11 +100,14 @@ export function ResourceDialog({
   };
 
   const addTag = async (tagTitle: string) => {
+    setPendingTagAdds((n) => n + 1);
     try {
       const tag = await defineTag.mutateAsync(tagTitle);
       if (!isTagSelected(tag)) toggleTag(tag);
     } catch {
       toast.error(t`Something went wrong. Please try again.`);
+    } finally {
+      setPendingTagAdds((n) => n - 1);
     }
   };
 
@@ -324,7 +329,7 @@ export function ResourceDialog({
           <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
             <ActionButton
               text={t`Post`}
-              disabled={!loaded || title.trim() === ""}
+              disabled={!loaded || title.trim() === "" || pendingTagAdds > 0}
               onPress={post}
             />
           </Box>

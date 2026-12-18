@@ -714,6 +714,58 @@ describe("ResourceDialog tags", () => {
     );
   });
 
+  it("disables Post while a new tag is still being defined", async () => {
+    const user = userEvent.setup();
+    let finish!: (value: ReturnType<typeof tag>) => void;
+    const { api } = setup(
+      { resource: resource({ id: "r1" }) },
+      {
+        api: {
+          tags: { define: () => new Promise((resolve) => (finish = resolve)) },
+        },
+      },
+    );
+    await urlBox();
+    expect(post()).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Tag" }),
+      "rivers{Enter}",
+    );
+    expect(api.tags.define).toHaveBeenCalledWith("rivers");
+    expect(post()).toBeDisabled();
+
+    finish(tag({ id: "t9", title: "rivers" }));
+    expect(
+      await screen.findByRole("button", { name: "#rivers" }),
+    ).toBeInTheDocument();
+    expect(post()).toBeEnabled();
+  });
+
+  it("re-enables Post after a tag definition fails", async () => {
+    const user = userEvent.setup();
+    setup(
+      { resource: resource({ id: "r1" }) },
+      {
+        api: {
+          tags: {
+            define: async () => {
+              throw new Error("denied");
+            },
+          },
+        },
+      },
+    );
+    await urlBox();
+    await user.click(screen.getByRole("button", { name: "Add tag" }));
+    await user.type(
+      screen.getByRole("textbox", { name: "Tag" }),
+      "rivers{Enter}",
+    );
+    await screen.findByText("Something went wrong. Please try again.");
+    expect(post()).toBeEnabled();
+  });
+
   it("shows an error toast when a new tag cannot be defined", async () => {
     const user = userEvent.setup();
     setup(
