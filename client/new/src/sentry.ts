@@ -25,11 +25,6 @@ Sentry.init({
     }),
     // enables Session Replay
     Sentry.replayIntegration(),
-    // enables the User Feedback Widget
-    Sentry.feedbackIntegration({
-      // eslint-disable-next-line lingui/no-unlocalized-strings
-      colorScheme: "system",
-    }),
   ],
   // Enables Tracing.
   // Set to 1.0 to capture 100% of spans for tracing.
