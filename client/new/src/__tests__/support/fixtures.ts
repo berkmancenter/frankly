@@ -8,6 +8,8 @@ import type {
   Me,
   Membership,
   PublicUser,
+  ResourceTag,
+  Tag,
   Template,
 } from "@/api/types";
 
@@ -112,6 +114,18 @@ export const resource = (over: Partial<CommunityResource> = {}): CommunityResour
   communityId: "c1",
   title: "Handbook",
   url: "https://example.com",
+  ...over,
+});
+
+export const tag = (over: Partial<Tag> = {}): Tag => ({
+  id: "t1",
+  title: "parks",
+  ...over,
+});
+
+export const resourceTag = (over: Partial<ResourceTag> = {}): ResourceTag => ({
+  resourceId: "r1",
+  tag: tag(),
   ...over,
 });
 

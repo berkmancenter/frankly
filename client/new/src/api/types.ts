@@ -44,6 +44,12 @@ export interface TemplateTag {
   tag: Tag;
 }
 
+// One tag on one community resource.
+export interface ResourceTag {
+  resourceId: string;
+  tag: Tag;
+}
+
 // Which emails a member gets from one community.
 export interface NotificationSettings {
   notifyAnnouncements: boolean;

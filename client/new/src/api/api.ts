@@ -23,6 +23,7 @@ import type {
   NotificationSettings,
   ProfileUpdate,
   PublicUser,
+  ResourceTag,
   Tag,
   Template,
   TemplateTag,
@@ -74,8 +75,15 @@ export interface Api {
     /** Every tag on the community's templates. */
     listForTemplates(communityId: string): Promise<TemplateTag[]>;
     listForUser(userId: string): Promise<Tag[]>;
+    /** Every tag on the community's resources. */
+    listForResources(communityId: string): Promise<ResourceTag[]>;
     /** Existing tags whose title starts with `input`. */
     suggest(input: string): Promise<Tag[]>;
+    /** The shared definition for `title`, created when it is new. */
+    define(title: string): Promise<Tag>;
+    /** Puts an existing tag on a resource; a no-op when it is already there. */
+    addToResource(communityId: string, resourceId: string, tagId: string): Promise<void>;
+    removeFromResource(communityId: string, resourceId: string, tagId: string): Promise<void>;
     /** Tags the signed-in user's profile, creating the shared definition when it is new. */
     addToMyProfile(title: string): Promise<Tag>;
     removeFromMyProfile(tagId: string): Promise<void>;
