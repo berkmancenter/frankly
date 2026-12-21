@@ -4,11 +4,7 @@ import {
   type SxProps,
   type Theme,
 } from "@mui/material/styles";
-import {
-  COLOR_KEYWORDS,
-  COLOR_PROPS,
-  type ThemeColorPath,
-} from "./colorPaths";
+import { COLOR_KEYWORDS, COLOR_PROPS, type ThemeColorPath } from "./colorPaths";
 import { colors, fontSizes } from "./tokens";
 
 export type { ThemeColorPath };
@@ -37,9 +33,10 @@ type RawColor =
   | `rgb${"a" | ""}(${string})`;
 
 /** The plain-object form of `sx` (not the array, callback or boolean forms). */
-type SxObject = Extract<SxProps<Theme>, object> extends infer S
-  ? Exclude<S, readonly unknown[] | ((...args: never[]) => unknown)>
-  : never;
+type SxObject =
+  Extract<SxProps<Theme>, object> extends infer S
+    ? Exclude<S, readonly unknown[] | ((...args: never[]) => unknown)>
+    : never;
 
 type StrictColors = {
   [K in (typeof COLOR_PROPS)[number]]?: ThemeColorPath | RawColor;
@@ -51,9 +48,7 @@ type StrictColors = {
  * with `StrictColors` narrows those keys; every other `sx` key keeps MUI's own typing. Only
  * top-level keys are checked; nested selectors (`"&:hover"`) are not.
  */
-export function sx(
-  styles: SxObject & StrictColors,
-): SxProps<Theme> {
+export function sx(styles: SxObject & StrictColors): SxProps<Theme> {
   return styles;
 }
 
@@ -77,8 +72,7 @@ export function communityColors(community: {
     primary:
       parseCommunityColor(community.themeDarkColor) ??
       defaultThemeColors.primary,
-    secondary:
-      parseCommunityColor(community.themeLightColor) ?? colors.surface,
+    secondary: parseCommunityColor(community.themeLightColor) ?? colors.surface,
   };
 }
 
@@ -92,7 +86,10 @@ export function createAppTheme({
       primary: { main: primary, contrastText: colors.onPrimary },
       secondary: { main: secondary },
       error: { main: colors.error, contrastText: colors.onError },
-      background: { default: colors.surface, paper: colors.surfaceContainerLowest },
+      background: {
+        default: colors.surface,
+        paper: colors.surfaceContainerLowest,
+      },
       text: {
         primary: colors.onSurface,
         secondary: colors.onSurfaceVariant,
@@ -107,7 +104,11 @@ export function createAppTheme({
       // `<Typography>` with no variant is body1; the app's default text is 14px.
       body1: { fontSize: fontSizes.sm, lineHeight: 1.5 },
       body2: { fontSize: fontSizes.xs, lineHeight: 1.5 },
-      button: { fontSize: fontSizes.sm, fontWeight: 500, textTransform: "none" },
+      button: {
+        fontSize: fontSizes.sm,
+        fontWeight: 500,
+        textTransform: "none",
+      },
     },
     components: {
       MuiCssBaseline: {
@@ -124,6 +125,17 @@ export function createAppTheme({
       MuiButton: {
         defaultProps: { disableElevation: true },
         styleOverrides: { root: { borderRadius: 20, minHeight: 40 } },
+      },
+      MuiButtonBase: {
+        styleOverrides: {
+          root: {
+            // a11y: Focus visible outline
+            "&.Mui-focusVisible": {
+              outline: `2px solid ${colors.primary}`,
+              outlineOffset: 2,
+            },
+          },
+        },
       },
       MuiPaper: {
         defaultProps: { elevation: 0 },
