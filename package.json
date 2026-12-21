@@ -4,7 +4,9 @@
   "scripts": {
     "dev": "./run-dev.sh",
     "dev:proxy": "concurrently \"./run-dev.sh\" \"npm --prefix dev-proxy run dev\"",
-    "build": "./build-all.sh"
+    "build": "./build-all.sh",
+    "render:firebase-config": "node scripts/render-firebase-config.mjs",
+    "test:scripts": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
