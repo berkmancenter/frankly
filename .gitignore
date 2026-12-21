@@ -18,3 +18,9 @@ docs/output
 # Firebase extension params; SMTP_CONNECTION_URI embeds SMTP credentials.
 extensions/*.env
 !extensions/*.env.example
+
+*.env.production
+*.env.local
+client/new/src/locales/**/messages.js
+
+firebase/functions/data

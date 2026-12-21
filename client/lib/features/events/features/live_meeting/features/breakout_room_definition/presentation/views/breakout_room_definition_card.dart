@@ -16,6 +16,7 @@ import 'package:client/core/widgets/buttons/action_button.dart';
 import 'package:client/core/widgets/buttons/app_clickable_widget.dart';
 import 'package:client/core/widgets/proxied_image.dart';
 import 'package:client/core/widgets/custom_stream_builder.dart';
+import 'package:client/core/widgets/custom_switch_tile.dart';
 import 'package:client/core/widgets/custom_text_field.dart';
 import 'package:client/services.dart';
 import 'package:client/styles/app_asset.dart';
@@ -118,17 +119,55 @@ class _BreakoutRoomDefinitionCardState
   }
 
   Widget _buildCardFields() {
-    if (_assignmentMethod == BreakoutAssignmentMethod.smartMatch) {
-      return Column(
-        children: [
-          _buildSizeCard(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSizeCard(),
+        SizedBox(height: 10),
+        _buildFacilitatorDistributionCard(),
+        if (_assignmentMethod == BreakoutAssignmentMethod.smartMatch) ...[
           SizedBox(height: 10),
           _buildQuestionsList(),
         ],
-      );
-    } else {
-      return _buildSizeCard();
-    }
+      ],
+    );
+  }
+
+  Widget _buildFacilitatorDistributionCard() {
+    // Watch EventProvider so the toggle reflects the saved value, including
+    // values inherited from the template or community.
+    context.watch<EventProvider>();
+
+    return Container(
+      decoration: BoxDecoration(
+        color: context.theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
+      padding: EdgeInsets.all(15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomSwitchTile(
+            text: context.l10n.distributeFacilitatorsEvenly,
+            style: AppTextStyle.subhead,
+            val: _presenter.distributeFacilitatorsEvenly,
+            onUpdate: (value) => alertOnError(
+              context,
+              () => _presenter.updateDistributeFacilitatorsEvenly(value),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: HeightConstrainedText(
+              context.l10n.settingHelperDistributeFacilitatorsEvenly,
+              style: AppTextStyle.body.copyWith(
+                color: context.theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildSizeCard() {

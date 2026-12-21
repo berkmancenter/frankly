@@ -1130,6 +1130,10 @@ mixin _$EventSettings {
   bool? get autoEndMeeting => throw _privateConstructorUsedError;
   int? get autoEndGracePeriodMinutes => throw _privateConstructorUsedError;
 
+  /// When true (the default), facilitators, moderators and admins who join
+  /// breakouts are spread as evenly as possible across rooms.
+  bool? get distributeFacilitatorsEvenly => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $EventSettingsCopyWith<EventSettings> get copyWith =>
@@ -1156,7 +1160,8 @@ abstract class $EventSettingsCopyWith<$Res> {
       bool? enablePrerequisites,
       bool? agendaPreview,
       bool? autoEndMeeting,
-      int? autoEndGracePeriodMinutes});
+      int? autoEndGracePeriodMinutes,
+      bool? distributeFacilitatorsEvenly});
 }
 
 /// @nodoc
@@ -1186,6 +1191,7 @@ class _$EventSettingsCopyWithImpl<$Res, $Val extends EventSettings>
     Object? agendaPreview = freezed,
     Object? autoEndMeeting = freezed,
     Object? autoEndGracePeriodMinutes = freezed,
+    Object? distributeFacilitatorsEvenly = freezed,
   }) {
     return _then(_value.copyWith(
       reminderEmails: freezed == reminderEmails
@@ -1244,6 +1250,10 @@ class _$EventSettingsCopyWithImpl<$Res, $Val extends EventSettings>
           ? _value.autoEndGracePeriodMinutes
           : autoEndGracePeriodMinutes // ignore: cast_nullable_to_non_nullable
               as int?,
+      distributeFacilitatorsEvenly: freezed == distributeFacilitatorsEvenly
+          ? _value.distributeFacilitatorsEvenly
+          : distributeFacilitatorsEvenly // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ) as $Val);
   }
 }
@@ -1270,7 +1280,8 @@ abstract class _$$_EventSettingsCopyWith<$Res>
       bool? enablePrerequisites,
       bool? agendaPreview,
       bool? autoEndMeeting,
-      int? autoEndGracePeriodMinutes});
+      int? autoEndGracePeriodMinutes,
+      bool? distributeFacilitatorsEvenly});
 }
 
 /// @nodoc
@@ -1298,6 +1309,7 @@ class __$$_EventSettingsCopyWithImpl<$Res>
     Object? agendaPreview = freezed,
     Object? autoEndMeeting = freezed,
     Object? autoEndGracePeriodMinutes = freezed,
+    Object? distributeFacilitatorsEvenly = freezed,
   }) {
     return _then(_$_EventSettings(
       reminderEmails: freezed == reminderEmails
@@ -1356,6 +1368,10 @@ class __$$_EventSettingsCopyWithImpl<$Res>
           ? _value.autoEndGracePeriodMinutes
           : autoEndGracePeriodMinutes // ignore: cast_nullable_to_non_nullable
               as int?,
+      distributeFacilitatorsEvenly: freezed == distributeFacilitatorsEvenly
+          ? _value.distributeFacilitatorsEvenly
+          : distributeFacilitatorsEvenly // ignore: cast_nullable_to_non_nullable
+              as bool?,
     ));
   }
 }
@@ -1377,7 +1393,8 @@ class _$_EventSettings implements _EventSettings {
       this.enablePrerequisites,
       this.agendaPreview,
       this.autoEndMeeting,
-      this.autoEndGracePeriodMinutes});
+      this.autoEndGracePeriodMinutes,
+      this.distributeFacilitatorsEvenly});
 
   factory _$_EventSettings.fromJson(Map<String, dynamic> json) =>
       _$$_EventSettingsFromJson(json);
@@ -1413,9 +1430,14 @@ class _$_EventSettings implements _EventSettings {
   @override
   final int? autoEndGracePeriodMinutes;
 
+  /// When true (the default), facilitators, moderators and admins who join
+  /// breakouts are spread as evenly as possible across rooms.
+  @override
+  final bool? distributeFacilitatorsEvenly;
+
   @override
   String toString() {
-    return 'EventSettings(reminderEmails: $reminderEmails, chat: $chat, showChatMessagesInRealTime: $showChatMessagesInRealTime, talkingTimer: $talkingTimer, defaultStageView: $defaultStageView, enableBreakoutsByCategory: $enableBreakoutsByCategory, allowMultiplePeopleOnStage: $allowMultiplePeopleOnStage, showSmartMatchingForBreakouts: $showSmartMatchingForBreakouts, alwaysRecord: $alwaysRecord, alwaysTranscribe: $alwaysTranscribe, enablePrerequisites: $enablePrerequisites, agendaPreview: $agendaPreview, autoEndMeeting: $autoEndMeeting, autoEndGracePeriodMinutes: $autoEndGracePeriodMinutes)';
+    return 'EventSettings(reminderEmails: $reminderEmails, chat: $chat, showChatMessagesInRealTime: $showChatMessagesInRealTime, talkingTimer: $talkingTimer, defaultStageView: $defaultStageView, enableBreakoutsByCategory: $enableBreakoutsByCategory, allowMultiplePeopleOnStage: $allowMultiplePeopleOnStage, showSmartMatchingForBreakouts: $showSmartMatchingForBreakouts, alwaysRecord: $alwaysRecord, alwaysTranscribe: $alwaysTranscribe, enablePrerequisites: $enablePrerequisites, agendaPreview: $agendaPreview, autoEndMeeting: $autoEndMeeting, autoEndGracePeriodMinutes: $autoEndGracePeriodMinutes, distributeFacilitatorsEvenly: $distributeFacilitatorsEvenly)';
   }
 
   @override
@@ -1426,8 +1448,7 @@ class _$_EventSettings implements _EventSettings {
             (identical(other.reminderEmails, reminderEmails) ||
                 other.reminderEmails == reminderEmails) &&
             (identical(other.chat, chat) || other.chat == chat) &&
-            (identical(other.showChatMessagesInRealTime,
-                    showChatMessagesInRealTime) ||
+            (identical(other.showChatMessagesInRealTime, showChatMessagesInRealTime) ||
                 other.showChatMessagesInRealTime ==
                     showChatMessagesInRealTime) &&
             (identical(other.talkingTimer, talkingTimer) ||
@@ -1454,9 +1475,12 @@ class _$_EventSettings implements _EventSettings {
                 other.agendaPreview == agendaPreview) &&
             (identical(other.autoEndMeeting, autoEndMeeting) ||
                 other.autoEndMeeting == autoEndMeeting) &&
-            (identical(other.autoEndGracePeriodMinutes,
-                    autoEndGracePeriodMinutes) ||
-                other.autoEndGracePeriodMinutes == autoEndGracePeriodMinutes));
+            (identical(other.autoEndGracePeriodMinutes, autoEndGracePeriodMinutes) ||
+                other.autoEndGracePeriodMinutes == autoEndGracePeriodMinutes) &&
+            (identical(other.distributeFacilitatorsEvenly,
+                    distributeFacilitatorsEvenly) ||
+                other.distributeFacilitatorsEvenly ==
+                    distributeFacilitatorsEvenly));
   }
 
   @JsonKey(ignore: true)
@@ -1476,7 +1500,8 @@ class _$_EventSettings implements _EventSettings {
       enablePrerequisites,
       agendaPreview,
       autoEndMeeting,
-      autoEndGracePeriodMinutes);
+      autoEndGracePeriodMinutes,
+      distributeFacilitatorsEvenly);
 
   @JsonKey(ignore: true)
   @override
@@ -1507,7 +1532,8 @@ abstract class _EventSettings implements EventSettings {
       final bool? enablePrerequisites,
       final bool? agendaPreview,
       final bool? autoEndMeeting,
-      final int? autoEndGracePeriodMinutes}) = _$_EventSettings;
+      final int? autoEndGracePeriodMinutes,
+      final bool? distributeFacilitatorsEvenly}) = _$_EventSettings;
 
   factory _EventSettings.fromJson(Map<String, dynamic> json) =
       _$_EventSettings.fromJson;
@@ -1541,6 +1567,11 @@ abstract class _EventSettings implements EventSettings {
   bool? get autoEndMeeting;
   @override
   int? get autoEndGracePeriodMinutes;
+  @override
+
+  /// When true (the default), facilitators, moderators and admins who join
+  /// breakouts are spread as evenly as possible across rooms.
+  bool? get distributeFacilitatorsEvenly;
   @override
   @JsonKey(ignore: true)
   _$$_EventSettingsCopyWith<_$_EventSettings> get copyWith =>

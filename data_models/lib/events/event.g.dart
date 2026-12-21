@@ -132,6 +132,8 @@ _$_EventSettings _$$_EventSettingsFromJson(Map<String, dynamic> json) =>
       agendaPreview: json['agendaPreview'] as bool?,
       autoEndMeeting: json['autoEndMeeting'] as bool?,
       autoEndGracePeriodMinutes: json['autoEndGracePeriodMinutes'] as int?,
+      distributeFacilitatorsEvenly:
+          json['distributeFacilitatorsEvenly'] as bool?,
     );
 
 Map<String, dynamic> _$$_EventSettingsToJson(_$_EventSettings instance) =>
@@ -150,6 +152,7 @@ Map<String, dynamic> _$$_EventSettingsToJson(_$_EventSettings instance) =>
       'agendaPreview': instance.agendaPreview,
       'autoEndMeeting': instance.autoEndMeeting,
       'autoEndGracePeriodMinutes': instance.autoEndGracePeriodMinutes,
+      'distributeFacilitatorsEvenly': instance.distributeFacilitatorsEvenly,
     };
 
 _$_LiveStreamInfo _$$_LiveStreamInfoFromJson(Map<String, dynamic> json) =>

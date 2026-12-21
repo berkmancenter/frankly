@@ -44,8 +44,10 @@ class _SettingsTabState extends State<SettingsTab> {
   Community get community => Provider.of<CommunityProvider>(context).community;
 
   // Store loading states for each toggle to prevent multiple rapid taps
-  final _updateLoading = List.filled(11, false);
-  final _updateLoadingDev = List.filled(24, false);
+  final _updateLoading = List.filled(12, false);
+  // Keyed by toggle index; the dev section builds one toggle per boolean
+  // field of the settings models, so the count is not fixed.
+  final _updateLoadingDev = <int, bool>{};
 
   Widget _buildSettingsToggle(
     String title,
@@ -89,7 +91,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 CustomInkWell(
                   hoverColor: Colors.transparent,
                   onTap: () => (devLoadingIndex > -1
-                          ? _updateLoadingDev[devLoadingIndex]
+                          ? (_updateLoadingDev[devLoadingIndex] ?? false)
                           : _updateLoading[loadingIndex])
                       ? null
                       : onUpdate(!value),
@@ -102,7 +104,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     val: value,
                     onUpdate: onUpdate,
                     loading: devLoadingIndex > -1
-                        ? _updateLoadingDev[devLoadingIndex]
+                        ? (_updateLoadingDev[devLoadingIndex] ?? false)
                         : _updateLoading[loadingIndex],
                   ),
                 ),
@@ -268,10 +270,9 @@ class _SettingsTabState extends State<SettingsTab> {
   ) {
     return Center(
       child: ActionButton(
-        text:
-            agreement.stripeConnectedAccountId == null
-                ? context.l10n.linkedPayeeAccountSet
-                : context.l10n.linkedPayeeAccountEdit,
+        text: agreement.stripeConnectedAccountId == null
+            ? context.l10n.linkedPayeeAccountSet
+            : context.l10n.linkedPayeeAccountEdit,
         onPressed: () =>
             alertOnError(context, () => _stripeButtonPressed(agreement)),
       ),
@@ -291,7 +292,8 @@ class _SettingsTabState extends State<SettingsTab> {
         .toList();
 
     int devLoadingIndexCommunity = -1;
-    int devLoadingIndexEvent = 11;
+    // Event toggles continue numbering after the community toggles.
+    int devLoadingIndexEvent = settings.length - 1;
 
     Widget togglesLayout(label, List<Widget> toggles) {
       return Flex(
@@ -478,8 +480,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     _buildSettingsToggle(
                       context.l10n.settingAllowMembersToCreateEvents,
                       !settings.dontAllowMembersToCreateMeetings,
-                      supportingText: context
-                          .l10n.settingHelperMemberEvents,
+                      supportingText: context.l10n.settingHelperMemberEvents,
                       loadingIndex: 0,
                       (val) => _toggleCommunitySetting(
                         settings.copyWith(
@@ -493,8 +494,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     _buildSettingsToggle(
                       context.l10n.settingAllowMembersToCreateTemplates,
                       settings.allowUnofficialTemplates,
-                      supportingText: context
-                          .l10n.settingHelperMemberTemplates,
+                      supportingText: context.l10n.settingHelperMemberTemplates,
                       loadingIndex: 1,
                       (val) => _toggleCommunitySetting(
                         settings.copyWith(
@@ -507,8 +507,8 @@ class _SettingsTabState extends State<SettingsTab> {
                     _buildSettingsToggle(
                       context.l10n.settingRequireApprovalForNewMembers,
                       settings.requireApprovalToJoin,
-                      supportingText: context
-                          .l10n.settingHelperRequireMembershipApproval,
+                      supportingText:
+                          context.l10n.settingHelperRequireMembershipApproval,
                       loadingIndex: 2,
                       (val) => _toggleCommunitySetting(
                         settings.copyWith(
@@ -521,8 +521,8 @@ class _SettingsTabState extends State<SettingsTab> {
                     _buildSettingsToggle(
                       context
                           .l10n.settingEnableWeeklyEmailDigestsOfUpcomingEvents,
-                      supportingText: context
-                          .l10n.settingHelperEnableWeeklyEmail,
+                      supportingText:
+                          context.l10n.settingHelperEnableWeeklyEmail,
                       !settings.disableEmailDigests,
                       loadingIndex: 3,
                       (val) => _toggleCommunitySetting(
@@ -558,7 +558,8 @@ class _SettingsTabState extends State<SettingsTab> {
                           child: HeightConstrainedText(
                             '* ${context.l10n.settingHelperDonationWarning}',
                             style: TextStyle(
-                                color: context.theme.colorScheme.error,),
+                              color: context.theme.colorScheme.error,
+                            ),
                           ),
                         ),
                       SizedBox(height: 8),
@@ -652,8 +653,23 @@ class _SettingsTabState extends State<SettingsTab> {
                         ),
                         loadingIndex: 9,
                       ),
-                      position: TogglePosition.bottom,
                       supportingText: context.l10n.settingHelperAgendaPreview,
+                    ),
+                    _buildSettingsToggle(
+                      context.l10n.distributeFacilitatorsEvenly,
+                      eventSettings.distributeFacilitatorsEvenly ?? true,
+                      loadingIndex: 10,
+                      (val) => _toggleEventSetting(
+                        eventSettings.copyWith(
+                          distributeFacilitatorsEvenly:
+                              !(eventSettings.distributeFacilitatorsEvenly ??
+                                  true),
+                        ),
+                        loadingIndex: 10,
+                      ),
+                      position: TogglePosition.bottom,
+                      supportingText: context
+                          .l10n.settingHelperDistributeFacilitatorsEvenly,
                     ),
                   ],
                 ),

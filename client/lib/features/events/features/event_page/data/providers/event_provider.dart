@@ -201,6 +201,13 @@ class EventProvider with ChangeNotifier {
   bool get agendaPreview =>
       _settingsValue((settings) => settings.agendaPreview);
 
+  /// Whether facilitators, moderators and admins who join breakouts are
+  /// spread evenly across rooms. On by default.
+  bool get distributeFacilitatorsEvenly => _settingsValue(
+        (settings) => settings.distributeFacilitatorsEvenly,
+        defaultValue: true,
+      );
+
   bool _settingsValue(
     bool? Function(EventSettings) getValue, {
     defaultValue = false,
@@ -330,6 +337,18 @@ class EventProvider with ChangeNotifier {
     return firestoreEventService.updateEvent(
       event: event.copyWith(eventSettings: newSettings),
       keys: [Event.kFieldEventSettings],
+    );
+  }
+
+  /// Saves [distributeFacilitatorsEvenly] on this event. If the event has no
+  /// settings of its own yet, the inherited template or community settings
+  /// are copied first so the other values keep their current effect.
+  Future<void> updateDistributeFacilitatorsEvenly(bool value) {
+    final currentSettings = event.eventSettings ??
+        template?.eventSettings ??
+        communityProvider.eventSettings;
+    return updateEventSettings(
+      currentSettings.copyWith(distributeFacilitatorsEvenly: value),
     );
   }
 

@@ -21,7 +21,9 @@ final orgName = functions.config.get('app.legal_entity_name') as String;
 final linkPrefix = functions.config.get('app.full_url') as String;
 final appName = functions.config.get('app.name') as String;
 final copyright = functions.config.get('app.copyright') as String;
-final legalStatement = '$appName is operated by $orgName.';
+// Inline the link color, since Gmail can override <style>.
+final legalStatement = '$appName is operated by $orgName.'
+    .replaceAll('<a ', '<a style="color:#8e9192;" ');
 final copyrightStatement = '© $copyright';
 
 class EventWithTemplate {
@@ -73,7 +75,7 @@ String generateEmailEventInfo({
       <hr/>
       <div class="section supplement-text">
           Still interested in joining an event? View other events in your space
-          <a href="$communityUrl" class="text-button">here</a>.
+          <a href="$communityUrl" class="text-button" style="color:#313030;">here</a>.
       </div>
       '''
       : '''
@@ -90,7 +92,7 @@ String generateEmailEventInfo({
       <hr/>
       <div class="section supplement-text">
           Deliberations rely on RSVPs to run smoothly. If you can no longer attend,
-          <a href="$cancelUrl" class="text-button">click here</a>
+          <a href="$cancelUrl" class="text-button" style="color:#313030;">click here</a>
           to cancel and let the other participants know.
       </div>
       ''';
@@ -119,7 +121,7 @@ String generateEmailEventInfo({
       final buttonHtml = !isButtonSectionShown
           ? ''
           : '''
-    <a href="$surveyUri">
+    <a href="$surveyUri" style="color:#313030;">
             <div style="font-family: Helvetica, Arial, sans-serif;       
             background: #d7d3d3;
             color: #313030;
@@ -596,7 +598,7 @@ String makeNewEventMessageBody({
                   </td>
                   <td>
                       <div class="event-more">
-                          <a href="$url" class="more-button view-button">Go to event</a>
+                          <a style="color:#d7d3d3;" href="$url" class="more-button view-button">Go to event</a>
                       </div>
                   </td>
               </tr>
@@ -1162,7 +1164,7 @@ String makeJoinApprovedBody({required Community community}) {
                                                         <tr>
                                                             <td align="center" valign="middle" class="buttonContent"><a
                                                                     href="$communityUrl"
-                                                                    target="_blank">Open Now</a></td>
+                                                                    target="_blank" style="color:#d7d3d3;">Open Now</a></td>
                                                         </tr>
                                                     </table>
                                                 </td>
@@ -1426,7 +1428,7 @@ String generateEventEndedContent({
                 <div style="color:#313030; font-weight: 900; font-size: 20px; padding-bottom: 6px; max-width: 280px;">
                     Check out more events from $communityNameSanitized
                 </div> 
-                <a class="button-community-inverse" href="$communityUrl">See upcoming events</a>
+                <a class="button-community-inverse" style="color:#d7d3d3;" href="$communityUrl">See upcoming events</a>
             </div>
         </div>
       ''';
@@ -1455,7 +1457,7 @@ String generateEventEndedContent({
       final buttonHtml = !isButtonSectionShown
           ? ''
           : '''
-        <a class="button-community" href="$surveyUri">
+        <a class="button-community" style="color:#313030;" href="$surveyUri">
                $buttonTextSanitized
         </a>''';
 
