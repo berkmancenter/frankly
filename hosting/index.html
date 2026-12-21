@@ -488,6 +488,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#region-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Region configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eu-deployment-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EU deployment checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -671,6 +693,17 @@
     <span class="md-ellipsis">
       
         Cloudinary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#media-uploads-in-firebase-storage-instead-of-cloudinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Media uploads in Firebase Storage (instead of Cloudinary)
       
     </span>
   </a>
@@ -1383,6 +1416,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#region-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Region configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#eu-deployment-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EU deployment checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1566,6 +1621,17 @@
     <span class="md-ellipsis">
       
         Cloudinary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#media-uploads-in-firebase-storage-instead-of-cloudinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Media uploads in Firebase Storage (instead of Cloudinary)
       
     </span>
   </a>
@@ -2014,31 +2080,116 @@ rewrites.</p>
 Because the calls are same-origin they are already covered by <code>connect-src
 'self'</code> in the CSP (below), so no CSP change is needed unless you move callables
 to a custom domain or a Cloud Run <code>*.run.app</code> host, in which case add that host
-to <code>connect-src</code> in <code>serve-index.js</code>.</p>
+to <code>connect-src</code> in <code>content-security-policy.js</code>.</p>
 <h3 id="content-security-policy-csp">Content Security Policy (CSP)</h3>
-<p>The CSP is set as an HTTP response header by <code>ServeIndex</code> (in <code>firebase/functions/js/serve-index.js</code>). It uses <code>'strict-dynamic'</code> with a per-request nonce, which means:</p>
+<p>The CSP is set as an HTTP response header by <code>ServeIndex</code> (in <code>firebase/functions/js/serve-index.js</code>); the policy itself is built in <code>firebase/functions/js/content-security-policy.js</code>. It uses <code>'strict-dynamic'</code> with a per-request nonce, which means:</p>
 <ul>
 <li>Every <code>&lt;script&gt;</code> tag in <code>index.html</code> must have <code>nonce="__SCRIPT_NONCE__"</code>. The function replaces this placeholder with a cryptographic random value on each request.</li>
 <li>Scripts dynamically created by trusted (nonced) parent scripts are automatically trusted via <code>strict-dynamic</code> propagation. This covers Firebase SDK internals, Cloudinary widget internals, etc.</li>
-<li><code>connect-src</code> restricts which domains the app can make fetch/XHR/WebSocket calls to. If you add a new backend service integration, add its domain to the <code>connect-src</code> list in <code>serve-index.js</code>.</li>
+<li><code>connect-src</code> restricts which domains the app can make fetch/XHR/WebSocket calls to. If you add a new backend service integration, add its domain to the <code>connect-src</code> list in <code>content-security-policy.js</code>.</li>
 <li><code>frame-ancestors 'self'</code> prevents the app from being embedded in iframes on other sites (clickjacking protection). This directive only works as an HTTP header, not a meta tag.</li>
 </ul>
 <h3 id="adding-a-new-third-party-script">Adding a new third-party script</h3>
 <ol>
 <li>Add the <code>&lt;script&gt;</code> tag to <code>client/web/index.html</code> with <code>nonce="__SCRIPT_NONCE__"</code>.</li>
 <li>Run <code>build-all.sh</code> or <code>run-dev.sh</code> (or let CI handle it) so <code>client/web/index.html</code> is copied to <code>firebase/functions/web/index.html</code> before building/deploying functions.</li>
-<li>If the script makes network requests to new domains, add those domains to <code>connect-src</code> in <code>serve-index.js</code>.</li>
+<li>If the script makes network requests to new domains, add those domains to <code>connect-src</code> in <code>content-security-policy.js</code>.</li>
 <li>If the script loads images or media from new domains, update <code>img-src</code> or <code>media-src</code> accordingly.</li>
 <li>If the script loads stylesheets or fonts from new domains, update <code>style-src</code> or <code>font-src</code> accordingly.</li>
 </ol>
 <h3 id="template-sync">Template sync</h3>
 <p><code>firebase/functions/web/index.html</code> is a copy of <code>client/web/index.html</code> used by the ServeIndex function. The CI/CD workflows, <code>build-all.sh</code>, and <code>run-dev.sh</code> all copy <code>client/web/index.html</code> to <code>firebase/functions/web/index.html</code> automatically before building functions. You should not need to sync these files manually.</p>
+<p><code>firebase.json</code> tells Hosting to ignore the built <code>index.html</code>, so every HTML
+request, including <code>/</code>, goes through <code>ServeIndex</code> and gets a CSP nonce. As a
+result, <code>__VERSION__</code> and <code>__GOOGLE_ID__</code> are filled in on the ServeIndex copy:
+the functions deploy workflows substitute them when they sync the template, and
+anything left falls back to the <code>app.version</code> and <code>app.google_id</code> runtime
+config. A change to <code>client/web/index.html</code> reaches users only after the
+functions (ServeIndex) are redeployed.</p>
 <p>If you are using multiple hosting targets (e.g. staging and production sites), configure them with:</p>
 <div class="highlight"><pre><span></span><code>firebase<span class="w"> </span>target:apply<span class="w"> </span>hosting<span class="w"> </span>staging<span class="w"> </span>your-staging-site-name
 firebase<span class="w"> </span>target:apply<span class="w"> </span>hosting<span class="w"> </span>prod<span class="w"> </span>your-production-site-name
 </code></pre></div>
 <p>Also configure your custom domains in Firebase Hosting for each target as needed.</p>
 <p>For more information, see <a href="https://firebase.google.com/docs/cli/targets#set-up-deploy-target-hosting">Firebase Hosting deploy targets</a>.</p>
+<h3 id="region-configuration">Region configuration</h3>
+<p>Frankly keeps the existing US defaults unless a deployment explicitly supplies a
+region. Set <code>FUNCTIONS_REGION</code> in the client build environment and set the same
+value as the <code>functions.region</code> runtime configuration for Firebase Functions.
+The Dart and JavaScript functions, callable clients, emulator URL, and Hosting
+rewrites all use this value. The default remains <code>us-central1</code>.</p>
+<p><code>FUNCTIONS_URL_PREFIX</code> (client) and <code>app.functions_url_prefix</code> (functions) also
+name a region. The standard shapes (<code>https://&lt;region&gt;-&lt;project&gt;.cloudfunctions.net</code>
+and the emulator's <code>http://127.0.0.1:5001/&lt;project&gt;/&lt;region&gt;</code>) are moved to the
+configured region automatically, so direct HTTP calls and Cloud Tasks callbacks
+reach the functions where they are deployed. A custom domain is used as given.
+<code>scripts/validate-client-config.mjs</code> still fails the client build when
+<code>FUNCTIONS_URL_PREFIX</code> names a different region than <code>FUNCTIONS_REGION</code>, so
+keep them in sync.</p>
+<p>Cloud Tasks can use a separate location through
+<code>functions.cloud_tasks_region</code>. If it is set, that value wins; otherwise the
+queue follows the configured Functions region, falling back to the existing
+<code>us-east4</code> location when neither value is set. Create the
+<code>scheduled-functions</code> queue in the selected location before deploying code
+that schedules work.</p>
+<p>To render Hosting rewrites for a local or CI deployment without changing the
+source configuration, run:</p>
+<div class="highlight"><pre><span></span><code>node<span class="w"> </span>scripts/render-firebase-config.mjs<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--region<span class="w"> </span>europe-west1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>firebase.generated.json
+</code></pre></div>
+<p>The renderer includes the region on every function-backed Hosting rewrite,
+including the <code>/api/*</code> callables and the <code>ServeIndex</code> catch-all. Deploy Hosting
+with the rendered file:</p>
+<div class="highlight"><pre><span></span><code>firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class="w"> </span>hosting<span class="w"> </span>--config<span class="w"> </span>firebase.generated.json
+</code></pre></div>
+<p>The client deploy workflows render <code>firebase.json</code> in place from the
+<code>FUNCTIONS_REGION</code> secret. Generated environment-specific files should not be
+committed.</p>
+<p>Firestore, Realtime Database, and Storage locations are selected when their
+resources are created and are generally not movable in place. Choose and verify
+those locations before bootstrapping a new environment; changing them later
+usually requires a new project or a data migration.</p>
+<h3 id="eu-deployment-checklist">EU deployment checklist</h3>
+<p>Every setting below defaults to the previous behaviour, so a deployment that
+sets none of them is unchanged. To keep data and processing in the EU:</p>
+<ol>
+<li><strong>Project resources.</strong> Create Firestore, the Realtime Database and the
+   default Storage bucket in EU locations (for example <code>eur3</code>/<code>europe-west1</code>
+   for Firestore, <code>europe-west1</code> for the Realtime Database and Storage). These
+   can't be moved later.</li>
+<li><strong>Functions region.</strong> <code>firebase functions:config:set functions.region="europe-west1"</code>
+   and set <code>app.functions_url_prefix</code> to
+   <code>https://europe-west1-&lt;project&gt;.cloudfunctions.net</code>.</li>
+<li><strong>Cloud Tasks.</strong> Create the queue in the same region:
+   <code>gcloud tasks queues create scheduled-functions --location=europe-west1</code>.
+   It follows <code>functions.region</code>; set <code>functions.cloud_tasks_region</code> only to use
+   a different location.</li>
+<li><strong>Client build.</strong> <code>FUNCTIONS_REGION=europe-west1</code> and
+   <code>FUNCTIONS_URL_PREFIX=https://europe-west1-&lt;project&gt;.cloudfunctions.net</code> in
+   <code>client/.env</code> (the <code>FUNCTIONS_REGION</code> secret in CI).</li>
+<li><strong>Hosting rewrites.</strong> Render <code>firebase.json</code> for the region before deploying
+   Hosting (see above). The CI workflows do this from the <code>FUNCTIONS_REGION</code>
+   secret.</li>
+<li><strong>Agora.</strong> <code>AGORA_AREA=EU</code> in the client build so media and signalling stay on
+   Agora's European servers, and <code>agora.recording_region="EU"</code> so Cloud
+   Recording runs in Agora's EU region. Point <code>agora.storage_bucket_name</code> at a
+   bucket in an EU location.</li>
+<li><strong>Media uploads.</strong> <code>MEDIA_UPLOAD_PROVIDER=firebase</code> and
+   <code>FIREBASE_STORAGE_BUCKET=&lt;EU bucket&gt;</code> in the client build,
+   <code>app.media_upload_provider="firebase"</code> and <code>app.cloudinary_enabled="false"</code>
+   in the Functions runtime config, and leave the <code>CLOUDINARY_*</code> values empty.
+   See <a href="#media-uploads-in-firebase-storage-instead-of-cloudinary">Media uploads in Firebase Storage</a>.</li>
+<li><strong>Storage rules.</strong> <code>firebase deploy --only storage</code> (or paste
+   <code>firebase/storage/storage.rules</code> into the bucket's Rules tab for a
+   non-default bucket).</li>
+<li><strong>Self-hosted images.</strong> Point <code>LOGO_URL</code> and <code>app.banner_image_url</code> at images
+   you host yourself; the examples are served from Cloudinary.</li>
+<li><strong>Check.</strong> Build the client (the config validator runs first), deploy, and
+    confirm in the browser's network tab that requests go to
+    <code>europe-west1-*.cloudfunctions.net</code>, Agora's EU edge and
+    <code>firebasestorage.googleapis.com</code>, and none to <code>*.cloudinary.com</code>.</li>
+</ol>
 <hr />
 <h2 id="5-configure-firebase-functions">5. Configure Firebase Functions</h2>
 <p>Frankly uses Firebase Functions. Before deploying, verify that the default service account for the Firebase project is enabled:</p>
@@ -2063,9 +2214,11 @@ dart<span class="w"> </span>run<span class="w"> </span>build_runner<span class="
 <h2 id="6-create-required-cloud-tasks-queue">6. Create Required Cloud Tasks Queue</h2>
 <p>Frankly uses Google Cloud Tasks for scheduled function work.</p>
 <div class="highlight"><pre><span></span><code>gcloud<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>project<span class="w"> </span>YOUR-FIREBASE-PROJECT-ID
-gcloud<span class="w"> </span>tasks<span class="w"> </span>queues<span class="w"> </span>create<span class="w"> </span>scheduled-functions
+gcloud<span class="w"> </span>tasks<span class="w"> </span>queues<span class="w"> </span>create<span class="w"> </span>scheduled-functions<span class="w"> </span>--location<span class="o">=</span>us-east4
 </code></pre></div>
-<p>Repeat for each environment as needed.</p>
+<p>The queue must be in the location the functions use: <code>functions.cloud_tasks_region</code>
+if set, otherwise <code>functions.region</code>, otherwise <code>us-east4</code>. Repeat for each
+environment as needed.</p>
 <hr />
 <h2 id="7-deploy-rules-and-indexes">7. Deploy Rules and Indexes</h2>
 <div class="highlight"><pre><span></span><code>firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class="w"> </span>firestore:rules
@@ -2116,7 +2269,9 @@ firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class=
 <li><code>app.copyright</code> — Copyright statement for outgoing emails</li>
 <li><code>app.unsubscribe_encryption_key</code> — Random string used for unsubscribe link signing</li>
 <li><code>app.google_id</code> — Google OAuth Client ID for Google Sign-In (substituted into the HTML by ServeIndex)</li>
-<li><code>app.version</code> — Application version string (substituted into the HTML by ServeIndex; typically set by CI/CD)</li>
+<li><code>app.version</code> — Application version string (substituted into the HTML by ServeIndex when the deploy workflow hasn't already filled it in)</li>
+<li><code>app.cloudinary_enabled</code> — Optional, default <code>"true"</code>. <code>"false"</code> removes every Cloudinary host from the Content-Security-Policy</li>
+<li><code>app.media_upload_provider</code> — Optional, default <code>"cloudinary"</code>. <code>"firebase"</code> allows Firebase Storage download URLs in the Content-Security-Policy; set it together with the client's <code>MEDIA_UPLOAD_PROVIDER=firebase</code></li>
 </ul>
 <p><strong>Calendar / XML namespace values</strong></p>
 <ul>
@@ -2128,6 +2283,11 @@ firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class=
 <ul>
 <li><code>functions.on_firestore.min_instances</code> — Minimum warm instances for the main Firestore function</li>
 <li><code>functions.update_live_stream_participant_count.min_instances</code> — Minimum warm instances for the participant count function</li>
+</ul>
+<p><strong>Regions</strong> (optional; see <a href="#region-configuration">Region configuration</a>)</p>
+<ul>
+<li><code>functions.region</code> — Region all functions deploy to. Default <code>us-central1</code></li>
+<li><code>functions.cloud_tasks_region</code> — Location of the <code>scheduled-functions</code> queue. Default: <code>functions.region</code>, else <code>us-east4</code></li>
 </ul>
 <p>These values may differ between staging and production.</p>
 <hr />
@@ -2149,11 +2309,14 @@ firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class=
 </code></pre></div>
 <p><strong>App connections:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="nv">FUNCTIONS_URL_PREFIX</span><span class="o">=</span>&lt;value&gt;<span class="w">   </span><span class="c1"># Base URL for your Google Cloud Run Functions</span>
+<span class="nv">FUNCTIONS_REGION</span><span class="o">=</span>us-central1<span class="w">   </span><span class="c1"># Optional. Must match functions.region.</span>
 <span class="nv">SHARE_LINK_URL</span><span class="o">=</span>&lt;value&gt;<span class="w">         </span><span class="c1"># URL prefix for share links, e.g. https://&lt;app-url&gt;/share</span>
 </code></pre></div>
 <p><strong>Agora</strong> (voice/video SDK):
-AGORA_APP_ID=<value>           # For client-side connections to Agora.</p>
-<p><strong>Cloudinary</strong> (for media uploads):</p>
+AGORA_APP_ID=<value>           # For client-side connections to Agora.
+AGORA_AREA=GLOBAL              # Optional. EU keeps media and signalling on Agora's European servers.</p>
+<p><strong>Media uploads</strong> go to Cloudinary by default (<code>MEDIA_UPLOAD_PROVIDER=cloudinary</code>). Set <code>MEDIA_UPLOAD_PROVIDER=firebase</code> to use Firebase Storage instead (see <a href="#media-uploads-in-firebase-storage-instead-of-cloudinary">Media uploads in Firebase Storage</a>).</p>
+<p><strong>Cloudinary</strong> (for media uploads; optional). Leave <code>CLOUDINARY_CLOUD_NAME</code> unset to turn off all image and video uploads, including profile pictures. The upload controls are then hidden and the Cloudinary upload widget is never loaded, so no data is sent to Cloudinary from the browser:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">CLOUDINARY_IMAGE_PRESET</span><span class="o">=</span>&lt;value&gt;
 <span class="nv">CLOUDINARY_VIDEO_PRESET</span><span class="o">=</span>&lt;value&gt;
 <span class="nv">CLOUDINARY_DEFAULT_PRESET</span><span class="o">=</span>&lt;value&gt;
@@ -2177,7 +2340,7 @@ AGORA_APP_ID=<value>           # For client-side connections to Agora.</p>
 <span class="nv">MATOMO_SITE_ID</span><span class="o">=</span>&lt;value&gt;
 </code></pre></div>
 <h3 id="google-sign-in-client-id">Google Sign-In Client ID</h3>
-<p>The file <code>client/web/index.html</code> contains the placeholder <code>__GOOGLE_ID__</code> in a <code>&lt;meta name="google-signin-client_id"&gt;</code> tag. Replace this with your Google OAuth client ID before building.</p>
+<p>The file <code>client/web/index.html</code> contains the placeholder <code>__GOOGLE_ID__</code> in a <code>&lt;meta name="google-signin-client_id"&gt;</code> tag. ServeIndex fills it in from <code>app.google_id</code> (or the deploy workflows fill it in from the <code>GOOGLE_SIGN_IN_ID</code> secret). You can also replace it directly before deploying the functions.</p>
 <hr />
 <h2 id="10-optional-third-party-integrations">10. Optional Third-Party Integrations</h2>
 <p>You only need to configure the services your instance will use.</p>
@@ -2191,6 +2354,7 @@ agora.storage_bucket_name<span class="o">=</span><span class="s2">"&lt;YOUR_VALU
 agora.storage_access_key<span class="o">=</span><span class="s2">"&lt;YOUR_VALUE_HERE&gt;"</span>
 agora.storage_secret_key<span class="o">=</span><span class="s2">"&lt;YOUR_VALUE_HERE&gt;"</span>
 agora.webhook_secret<span class="o">=</span><span class="s2">"&lt;YOUR_VALUE_HERE&gt;"</span>
+agora.recording_region<span class="o">=</span><span class="s2">"&lt;OPTIONAL: EU, NA, AP or CN&gt;"</span>
 </code></pre></div>
 <p>Setup summary:</p>
 <ul>
@@ -2208,6 +2372,48 @@ mux.secret<span class="o">=</span><span class="s2">"&lt;YOUR_VALUE_HERE&gt;"</sp
 <p>Also configure Mux webhooks in the Mux dashboard to POST to your deployed <code>MuxWebhooks</code> function URL.</p>
 <h3 id="cloudinary">Cloudinary</h3>
 <p>Cloudinary is used for media uploads. Configuration is done entirely via <code>client/.env</code> (see step 9). No source files need to be edited.</p>
+<p>The Cloudinary upload widget is loaded on first use, so visitors who never
+upload anything make no request to Cloudinary.</p>
+<p>To keep browsers away from Cloudinary entirely, also set
+<code>app.cloudinary_enabled="false"</code> in the Functions runtime config (default
+<code>"true"</code>). <code>ServeIndex</code> then drops every Cloudinary host from the
+Content-Security-Policy, so the browser refuses any request to Cloudinary.
+Images uploaded earlier keep their Cloudinary URLs and stop displaying. Point
+<code>LOGO_URL</code> and <code>app.banner_image_url</code> (used in emails) at images you host
+yourself, because their example values are served from Cloudinary.</p>
+<h3 id="media-uploads-in-firebase-storage-instead-of-cloudinary">Media uploads in Firebase Storage (instead of Cloudinary)</h3>
+<p>Set <code>MEDIA_UPLOAD_PROVIDER=firebase</code> in <code>client/.env</code> to store image and video
+uploads in the bucket named by <code>FIREBASE_STORAGE_BUCKET</code>, in the same Google
+Cloud project as the rest of the app. The Cloudinary upload widget is then never
+loaded, and the <code>CLOUDINARY_*</code> values can stay empty.</p>
+<ol>
+<li>In the Firebase console, open <strong>Storage</strong>. The default bucket's location is
+   set when it is created and can't be changed, so for an EU deployment create
+   it in an EU location (for example <code>europe-west1</code>), or add a second bucket
+   there and use its name as <code>FIREBASE_STORAGE_BUCKET</code>.</li>
+<li>Deploy the rules in <code>firebase/storage/storage.rules</code> with
+   <code>firebase deploy --only storage</code>. If you use a bucket that isn't the default
+   one, paste the same rules into that bucket's <strong>Rules</strong> tab instead. The rules
+   deny everything outside <code>media/</code>; server-side access (Admin SDK, signed URLs,
+   the HMAC keys Agora uses for recordings) isn't affected by them.</li>
+<li>Set <code>MEDIA_UPLOAD_PROVIDER=firebase</code> and make sure <code>FIREBASE_STORAGE_BUCKET</code>
+   names that bucket. <code>scripts/validate-client-config.mjs</code> fails the build if the
+   bucket is missing.</li>
+<li>Set <code>app.media_upload_provider="firebase"</code> in the Functions runtime config
+   (default <code>"cloudinary"</code>) and redeploy <code>ServeIndex</code>. This adds
+   <code>https://firebasestorage.googleapis.com</code> to <code>img-src</code> and <code>media-src</code> in the
+   Content-Security-Policy; without it, uploaded images and videos are blocked
+   by the browser.</li>
+</ol>
+<p>Signed-in (non-anonymous) users can upload to <code>media/{uid}/</code>: images (JPEG,
+PNG, GIF, WebP, up to 10 MB) and videos (MP4 and WebM, up to 500 MB). Files are
+shared through their download URLs. The client reads each file's type from its
+content, not its name, and the rules only accept those types with a matching
+extension, so nothing can be stored as HTML or SVG.</p>
+<p>Unlike Cloudinary there is no in-browser cropping and no video transcoding.
+QuickTime (<code>.mov</code>) videos are therefore rejected with a message asking the user
+to convert them to MP4 or WebM: storing them as MP4 would mislabel the file,
+and many of them (HEVC from recent phones) don't play in Chrome or Firefox.</p>
 <h3 id="stripe">Stripe</h3>
 <p>Stripe is currently disabled by default. If you enable it, set via <code>firebase functions:config:set</code>:</p>
 <div class="highlight"><pre><span></span><code>stripe.connected_account_webhook_key<span class="o">=</span><span class="s2">"&lt;YOUR_VALUE_HERE&gt;"</span>
@@ -2266,6 +2472,7 @@ firebase<span class="w"> </span>deploy<span class="w"> </span>--only<span class=
 <h3 id="step-4-build-the-flutter-client">Step 4: Build the Flutter client</h3>
 <p>From <code>client/</code>:</p>
 <div class="highlight"><pre><span></span><code>flutter<span class="w"> </span>pub<span class="w"> </span>get
+node<span class="w"> </span>../scripts/validate-client-config.mjs<span class="w"> </span>.env
 flutter<span class="w"> </span>build<span class="w"> </span>web<span class="w"> </span>--release<span class="w"> </span>--source-maps<span class="w"> </span>--web-renderer<span class="w"> </span>html<span class="w"> </span>-t<span class="w"> </span>lib/main.dart<span class="w"> </span>--dart-define-from-file<span class="o">=</span>.env
 </code></pre></div>
 <p>The built output goes to <code>client/build/web</code>, which is what Firebase Hosting serves (as configured in <code>firebase.json</code>).</p>
@@ -2357,7 +2564,8 @@ flutter<span class="w"> </span>build<span class="w"> </span>web<span class="w"> 
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Deploy Firestore rules, Realtime Database rules, and Firestore indexes</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Set required <code>firebase functions:config</code> values</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Build and deploy Firebase Functions</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create <code>scheduled-functions</code> Cloud Tasks queue</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Create <code>scheduled-functions</code> Cloud Tasks queue in the functions' location</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> For an EU deployment, work through the <a href="#eu-deployment-checklist">EU deployment checklist</a></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Copy <code>client/.env.hosted.example</code> to <code>client/.env</code> and fill in all values</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Replace <code>__GOOGLE_ID__</code> in <code>client/web/index.html</code> with your Google OAuth client ID</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox"/><span class="task-list-indicator"></span></label> Build Flutter client with <code>--dart-define-from-file=.env</code></li>
@@ -2390,6 +2598,7 @@ gcloud<span class="w"> </span>config<span class="w"> </span><span class="nb">set
 gcloud<span class="w"> </span>tasks<span class="w"> </span>queues<span class="w"> </span>create<span class="w"> </span>scheduled-functions
 
 <span class="c1"># Build the Flutter client (from client/)</span>
+node<span class="w"> </span>../scripts/validate-client-config.mjs<span class="w"> </span>.env
 flutter<span class="w"> </span>build<span class="w"> </span>web<span class="w"> </span>--release<span class="w"> </span>--source-maps<span class="w"> </span>--web-renderer<span class="w"> </span>html<span class="w"> </span>-t<span class="w"> </span>lib/main.dart<span class="w"> </span>--dart-define-from-file<span class="o">=</span>.env
 
 <span class="c1"># Deploy hosting</span>

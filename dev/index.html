@@ -1751,6 +1751,10 @@ second command safely appends to it.</p>
 <div class="highlight"><pre><span></span><code>firebase/functions/.runtimeconfig.json.local.example
 </code></pre></div>
 <p>Copy the example and fill in any required values.</p>
+<p>Set <code>FUNCTIONS_REGION</code> in <code>client/.env</code> when testing a non-default region. It
+defaults to <code>us-central1</code>, and the local callable URL is generated with the
+same region segment. Keep the Functions runtime configuration and the client
+build value aligned when moving from the emulator to a deployed environment.</p>
 <hr />
 <h3 id="running-everything-with-one-command">Running Everything with One Command</h3>
 <p>The recommended way to run the full local development environment is:</p>
@@ -1908,7 +1912,7 @@ overwrites the same documents.</p>
 <div class="admonition warning">
 <p class="admonition-title">CSP Whitelist</p>
 </div>
-<p>When adding a new external service, you must also add its domains to the Content Security Policy in <code>firebase/functions/js/serve-index.js</code>. The CSP is only enforced in deployed environments (not locally), so missing entries will silently break features in staging/production. Be sure to include both <code>https://</code> and <code>wss://</code> schemes if the service uses WebSockets. Internal contributors can see the 'Managing External Connections' working note for the full maintenance guide and <code>Hosting &gt; Content Security Policy</code> in <code>hosting.md</code> for the directive reference.</p>
+<p>When adding a new external service, you must also add its domains to the Content Security Policy in <code>firebase/functions/js/content-security-policy.js</code>. The CSP is only enforced in deployed environments (not locally), so missing entries will silently break features in staging/production. Be sure to include both <code>https://</code> and <code>wss://</code> schemes if the service uses WebSockets. Internal contributors can see the 'Managing External Connections' working note for the full maintenance guide and <code>Hosting &gt; Content Security Policy</code> in <code>hosting.md</code> for the directive reference.</p>
 <h3 id="agora">Agora</h3>
 <p>Sign up for Agora and open the <a href="https://console.agora.io/v2/">Agora console</a>. The following instructions are geared towards using V2 of the Agora console.</p>
 <p>The following instructions will guide you through retrieving the values to fill in the following command for setting Agora-related values in your Functions configuration:</p>
@@ -2091,6 +2095,7 @@ CLOUDINARY_CLOUD_NAME=&lt;value&gt;
 <h3 id="env-file">.env File</h3>
 <p>You will need to create a <strong>.env</strong> file for client configuration. Copy <code>client/.env.local.example</code> to <code>client/.env</code> and update the missing secrets marked with <code>&lt;value&gt;</code> accordingly. The VSCode profiles assume the .env file lives in the <code>client</code> directory.</p>
 <p>You can also add an <code>EMULATORS</code> environment variable to override the default Emulators profile behavior of running <code>firestore, auth, functions, database</code>. Set the value to any desired combination of emulators.</p>
+<p>If you set <code>MEDIA_UPLOAD_PROVIDER=firebase</code> locally, include <code>storage</code> in <code>EMULATORS</code> (for example <code>firestore,auth,functions,database,storage</code>) so uploads go to the Storage emulator instead of the real bucket. <code>emulators.sh</code> reads the same setting (from the environment, or else from <code>client/.env</code>) and only starts the Storage emulator when it includes <code>storage</code>; otherwise local functions, such as the recording functions, keep using the real bucket.</p>
 <h4 id="manual-instructions">Manual instructions</h4>
 <p>If you want to use emulators, ensure you start the emulators first. Then run the following commands in the <code>/client</code> directory.</p>
 <p>To run the app with backend pointing at staging.</p>
