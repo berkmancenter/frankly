@@ -1,0 +1,6 @@
+schemaVersion: 1
+id: homestar
+account:
+  email: homestar@frankly.test
+profile:
+  displayName: Homestar Runner
