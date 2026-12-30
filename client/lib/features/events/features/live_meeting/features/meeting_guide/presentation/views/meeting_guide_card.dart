@@ -12,6 +12,7 @@ import 'package:client/features/events/features/live_meeting/features/meeting_gu
 import 'package:client/features/events/features/live_meeting/features/meeting_guide/data/models/meeting_guide_card_model.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_guide/presentation/meeting_guide_card_presenter.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_guide/data/providers/meeting_guide_card_store.dart';
+import 'package:client/features/events/features/live_meeting/features/meeting_guide/presentation/widgets/agenda_item_timer.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_guide/presentation/widgets/raising_hand.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_agenda/data/providers/meeting_agenda_provider.dart';
 import 'package:client/features/community/data/providers/community_provider.dart';
@@ -198,34 +199,26 @@ class _MeetingGuideCardContentState extends State<MeetingGuideCardContent>
               ),
             ),
             if (agendaItem.timeInSeconds != null)
-              Container(
-                width: 120,
-                alignment: Alignment.centerRight,
-                child: PeriodicBuilder(
-                  period: const Duration(seconds: 1),
-                  builder: (context) {
-                    final timeRemaining = _presenter.getTimeRemainingInCard();
-                    final bool negativeTimeRemaining;
-                    final String formattedTime;
-                    if (timeRemaining == null) {
-                      negativeTimeRemaining = false;
-                      formattedTime = context.l10n.start;
-                    } else {
-                      negativeTimeRemaining = timeRemaining.isNegative;
-                      formattedTime = timeRemaining.getFormattedTime(
-                        showHours: timeRemaining.inHours.abs() > 0,
-                      );
-                    }
-                    return HeightConstrainedText(
-                      formattedTime,
-                      style: AppTextStyle.body.copyWith(
-                        color: negativeTimeRemaining
-                            ? context.theme.colorScheme.error
-                            : context.theme.colorScheme.onSurface,
-                      ),
+              PeriodicBuilder(
+                period: const Duration(seconds: 1),
+                builder: (context) {
+                  final timeRemaining = _presenter.getTimeRemainingInCard();
+                  final bool negativeTimeRemaining;
+                  final String formattedTime;
+                  if (timeRemaining == null) {
+                    negativeTimeRemaining = false;
+                    formattedTime = context.l10n.start;
+                  } else {
+                    negativeTimeRemaining = timeRemaining.isNegative;
+                    formattedTime = timeRemaining.getFormattedTime(
+                      showHours: timeRemaining.inHours.abs() > 0,
                     );
-                  },
-                ),
+                  }
+                  return AgendaItemTimer(
+                    formattedTime: formattedTime,
+                    isNegative: negativeTimeRemaining,
+                  );
+                },
               ),
             SizedBox(width: 10),
             ProxiedImage(null, asset: AppAsset.clock(), width: 20, height: 20),
