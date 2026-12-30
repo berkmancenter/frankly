@@ -327,7 +327,16 @@ class _CommunityHomeState extends State<CommunityHome> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Keep the share row first so adding or removing the optional
+        // contact email below it does not move the sharing links. The Row
+        // keeps ShareSection at its intrinsic width, as before.
+        Row(
+          children: [
+            _buildShare(),
+          ],
+        ),
         if (email != null && email.isNotEmpty) ...[
+          SizedBox(height: 20),
           Text(
             context.l10n.contact,
             style: AppTextStyle.headline4
@@ -342,14 +351,7 @@ class _CommunityHomeState extends State<CommunityHome> {
                   .copyWith(color: context.theme.colorScheme.secondary),
             ),
           ),
-          SizedBox(height: 10),
         ],
-        Row(
-          children: [
-            _buildShare(),
-            Spacer(),
-          ],
-        ),
         SizedBox(height: 30),
         _buildEngagementButtons(showDonations),
       ],
