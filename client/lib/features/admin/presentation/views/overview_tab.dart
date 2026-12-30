@@ -12,6 +12,7 @@ import 'package:client/services.dart';
 import 'package:data_models/analytics/analytics_entities.dart';
 import 'package:data_models/cloud_functions/requests.dart';
 import 'package:flutter/material.dart';
+import 'package:client/features/admin/presentation/widgets/save_button_bar.dart';
 import 'package:client/features/community/data/providers/community_provider.dart';
 import 'package:client/styles/styles.dart';
 
@@ -239,7 +240,6 @@ class _OverviewTabState extends State<OverviewTab> {
                             setLightColor: (val) => _community =
                                 _community.copyWith(themeLightColor: val),
                           ),
-                          if (mobile) SizedBox(height: 90),
                         ],
                       ),
                     ),
@@ -251,10 +251,9 @@ class _OverviewTabState extends State<OverviewTab> {
           );
         },
       ),
-      floatingActionButton: ActionButton(
-        onPressed: () => alertOnError(context, _submitFunction),
-        text: context.l10n.save,
-        color: Theme.of(context).primaryColor,
+      bottomNavigationBar: SaveButtonBar(
+        saveLabel: context.l10n.save,
+        onSave: () => alertOnError(context, _submitFunction),
       ),
     );
   }
