@@ -191,29 +191,33 @@ export function CreatePostDialog({
           py: "10px",
           display: "flex",
           alignItems: "center",
+          justifyContent: "flex-end",
           gap: "10px",
         }}
       >
-        <Box
-          sx={{
-            flex: 1,
-            display: "flex",
-            overflowX: "auto",
-            height: 40,
-            alignItems: "center",
-          }}
-        >
-          {EMOTIONS.map((e, i) => (
-            <ButtonBase
-              key={e.id}
-              aria-label={t`Insert ${i18n._(e.label)}`}
-              onClick={() => insertAtCursor(EMOJI_CHARS[i])}
-              sx={{ p: "6px", borderRadius: "8px", flexShrink: 0 }}
-            >
-              <img src={`/media/${e.src}`} alt="" width={24} height={24} />
-            </ButtonBase>
-          ))}
-        </Box>
+        {/* Mobile keyboards already provide emoji, so the shortcut row is desktop only. */}
+        {!isMobile && (
+          <Box
+            sx={{
+              flex: 1,
+              display: "flex",
+              overflowX: "auto",
+              height: 40,
+              alignItems: "center",
+            }}
+          >
+            {EMOTIONS.map((e, i) => (
+              <ButtonBase
+                key={e.id}
+                aria-label={t`Insert ${i18n._(e.label)}`}
+                onClick={() => insertAtCursor(EMOJI_CHARS[i])}
+                sx={{ p: "6px", borderRadius: "8px", flexShrink: 0 }}
+              >
+                <img src={`/media/${e.src}`} alt="" width={24} height={24} />
+              </ButtonBase>
+            ))}
+          </Box>
+        )}
         <ActionButton
           text={editing ? t`Update` : t`Post`}
           disabled={isBlank(text)}
