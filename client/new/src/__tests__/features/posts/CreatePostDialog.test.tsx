@@ -283,6 +283,15 @@ describe("CreatePostDialog (new post)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("hides the emoji shortcuts on a phone, where the keyboard provides emoji", async () => {
+    setup({}, { mobile: true });
+    await postText();
+    expect(
+      screen.queryByRole("button", { name: /^Insert / }),
+    ).not.toBeInTheDocument();
+    expect(submit()).toBeInTheDocument();
+  });
+
   it("works on a phone", async () => {
     const user = userEvent.setup();
     const { api, onClose } = setup({}, { mobile: true });
