@@ -230,6 +230,8 @@ class EventSettings with _$EventSettings {
   static const kFieldAgendaPreview = 'agendaPreview';
   static const kFieldAutoEndMeeting = 'autoEndMeeting';
   static const kFieldAutoEndGracePeriodMinutes = 'autoEndGracePeriodMinutes';
+  static const kFieldDistributeFacilitatorsEvenly =
+      'distributeFacilitatorsEvenly';
 
   static const EventSettings defaultSettings = EventSettings(
     reminderEmails: true,
@@ -246,6 +248,7 @@ class EventSettings with _$EventSettings {
     agendaPreview: true,
     autoEndMeeting: false,
     autoEndGracePeriodMinutes: 0,
+    distributeFacilitatorsEvenly: true,
   );
 
   const factory EventSettings({
@@ -265,6 +268,10 @@ class EventSettings with _$EventSettings {
     bool? agendaPreview,
     bool? autoEndMeeting,
     int? autoEndGracePeriodMinutes,
+
+    /// When true (the default), facilitators, moderators and admins who join
+    /// breakouts are spread as evenly as possible across rooms.
+    bool? distributeFacilitatorsEvenly,
   }) = _EventSettings;
 
   factory EventSettings.fromJson(Map<String, dynamic> json) =>
@@ -302,6 +309,7 @@ class Participant with _$Participant implements SerializeableRequest {
   static const String kFieldCurrentBreakoutRoomId = 'currentBreakoutRoomId';
   static const String kFieldLastUpdatedTime = 'lastUpdatedTime';
   static const String kFieldMostRecentPresentTime = 'mostRecentPresentTime';
+  static const String kFieldFirstPresentTime = 'firstPresentTime';
   static const String kFieldBreakoutRoomSurveyQuestions =
       'breakoutRoomSurveyQuestions';
   static const String kFieldZipCode = 'zipCode';
@@ -339,6 +347,11 @@ class Participant with _$Participant implements SerializeableRequest {
     @Default([]) List<BreakoutQuestion> breakoutRoomSurveyQuestions,
     @JsonKey(fromJson: dateTimeFromTimestamp, toJson: serverTimestampOrNull)
     DateTime? mostRecentPresentTime,
+
+    /// Time the participant was first marked present in the live meeting. Set
+    /// once by the EventParticipantOnWrite function and never overwritten.
+    @JsonKey(fromJson: dateTimeFromTimestamp, toJson: timestampFromDateTime)
+    DateTime? firstPresentTime,
     String? zipCode,
     String? email,
     String? name,

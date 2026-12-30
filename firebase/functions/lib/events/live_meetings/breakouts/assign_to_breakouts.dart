@@ -435,6 +435,82 @@ class AssignToBreakouts {
     return adjustedTargetParticipantsPerRoom;
   }
 
+  /// Spreads support members (facilitators, moderators, admins and owners)
+  /// as evenly as possible across [rooms].
+  ///
+  /// Only the surplus is moved: a support member leaves a room only when that
+  /// room has at least two more support members than another room, so matched
+  /// groups stay intact wherever possible. Afterwards no room has a second
+  /// support member while another room has none. When there are fewer support
+  /// members than rooms, some rooms end up without one.
+  @visibleForTesting
+  static List<BreakoutRoom> distributeSupportMembersEvenly({
+    required List<BreakoutRoom> rooms,
+    required Set<String> supportMemberIds,
+  }) {
+    if (rooms.length < 2 || supportMemberIds.isEmpty) {
+      return rooms;
+    }
+
+    final roomParticipants = [
+      for (final room in rooms) room.participantIds.toList(),
+    ];
+    List<String> supportIn(int roomIndex) =>
+        roomParticipants[roomIndex].where(supportMemberIds.contains).toList();
+
+    print('Initial room participants: $roomParticipants');
+
+    while (true) {
+      var maxIndex = 0;
+      var minIndex = 0;
+      for (var i = 1; i < roomParticipants.length; i++) {
+        final support = supportIn(i).length;
+        final size = roomParticipants[i].length;
+
+        // Take from the room with the most support members, preferring the
+        // larger room so room sizes stay balanced too.
+        final maxSupport = supportIn(maxIndex).length;
+        if (support > maxSupport ||
+            (support == maxSupport &&
+                size > roomParticipants[maxIndex].length)) {
+          maxIndex = i;
+          print('New maxIndex: $maxIndex');
+        }
+
+        // Give to the room with the fewest support members, preferring the
+        // smaller room.
+        final minSupport = supportIn(minIndex).length;
+        if (support < minSupport ||
+            (support == minSupport &&
+                size < roomParticipants[minIndex].length)) {
+          minIndex = i;
+          print('New minIndex: $minIndex');
+        }
+      }
+
+      if (supportIn(maxIndex).length - supportIn(minIndex).length <= 1) {
+        print(
+          'Support members are balanced: maxIndex $maxIndex, minIndex $minIndex',
+        );
+        break;
+      }
+
+      final moved = supportIn(maxIndex).last;
+      roomParticipants[maxIndex].remove(moved);
+      roomParticipants[minIndex].add(moved);
+      print('Moved $moved from room $maxIndex to room $minIndex');
+    }
+
+    print('Final room participants: $roomParticipants');
+    return [
+      for (var i = 0; i < rooms.length; i++)
+        rooms[i].copyWith(
+          participantIds: roomParticipants[i],
+          originalParticipantIdsAssignment: roomParticipants[i],
+        ),
+    ];
+  }
+
   @visibleForTesting
   Future<void> writeDocumentsToCollection({
     required CollectionReference breakoutSessionCollection,
@@ -524,6 +600,7 @@ class AssignToBreakouts {
           Participant.kFieldStatus,
           Participant.kFieldIsPresent,
           Participant.kAvailableForBreakoutSessionId,
+          Participant.kFieldMembershipStatus,
           Participant.kFieldBreakoutRoomSurveyQuestions,
           Participant.kFieldEmail,
           Participant.kFieldName,
@@ -699,6 +776,23 @@ class AssignToBreakouts {
     } else {
       throw Exception(
         'Unknown breakout rooms request assignment method: $assignmentMethod',
+      );
+    }
+
+    final distributeFacilitatorsEvenly =
+        event.eventSettings?.distributeFacilitatorsEvenly ?? true;
+    if (distributeFacilitatorsEvenly) {
+      final supportMemberIds = {
+        for (final participant in presentParticipants)
+          if (participant.membershipStatus?.isFacilitator ?? false)
+            participant.id,
+      };
+      profile(
+        'distributing ${supportMemberIds.length} support members evenly across ${breakoutRooms.length} rooms',
+      );
+      breakoutRooms = distributeSupportMembersEvenly(
+        rooms: breakoutRooms,
+        supportMemberIds: supportMemberIds,
       );
     }
 

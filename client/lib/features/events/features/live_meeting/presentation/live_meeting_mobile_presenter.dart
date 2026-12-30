@@ -264,7 +264,7 @@ class LiveMeetingMobilePresenter {
   }
 
   bool get isDismissableTabOpen {
-    final fullScreenTabs = [TabType.chat, TabType.suggestions, TabType.admin];
+    final fullScreenTabs = [TabType.chat, TabType.admin];
     return fullScreenTabs
         .any((tab) => _eventTabsControllerState.isTabOpen(tab));
   }

@@ -21,7 +21,7 @@ void main() {
     final time = DateTime(2026, 5, 1, 14, 30);
     await tester.pumpWidget(buildTestWidget(time: time));
 
-    expect(find.text('2:30p'), findsOneWidget);
+    expect(find.text('2:30PM'), findsOneWidget);
     expect(find.textContaining('-'), findsNothing);
   });
 
@@ -30,6 +30,6 @@ void main() {
     final endTime = DateTime(2026, 5, 1, 15, 30);
     await tester.pumpWidget(buildTestWidget(time: time, endTime: endTime));
 
-    expect(find.text('2:30p - 3:30p'), findsOneWidget);
+    expect(find.text('2:30PM - 3:30PM'), findsOneWidget);
   });
 }

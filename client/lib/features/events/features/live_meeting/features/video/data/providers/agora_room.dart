@@ -24,6 +24,27 @@ enum AgoraRoomState {
   DISCONNECTED,
 }
 
+/// Maps the AGORA_AREA build setting to an Agora area code. Unknown values
+/// fall back to global routing.
+int agoraAreaCode(String area) {
+  switch (area.trim().toUpperCase()) {
+    case 'EU':
+      return AreaCode.areaCodeEu.value();
+    case 'NA':
+      return AreaCode.areaCodeNa.value();
+    case 'AS':
+      return AreaCode.areaCodeAs.value();
+    case 'JP':
+      return AreaCode.areaCodeJp.value();
+    case 'IN':
+      return AreaCode.areaCodeIn.value();
+    case 'CN':
+      return AreaCode.areaCodeCn.value();
+    default:
+      return AreaCode.areaCodeGlob.value();
+  }
+}
+
 class AgoraRoom with ChangeNotifier {
   /// Nullable because a room can be disposed before [connect] has created the
   /// engine (a breakout transition can tear the room down mid-init). [dispose]
@@ -127,6 +148,7 @@ class AgoraRoom with ChangeNotifier {
     await engine.initialize(
       RtcEngineContext(
         appId: Environment.agoraAppId,
+        areaCode: agoraAreaCode(Environment.agoraArea),
       ),
     );
     if (_isDisposed) return;
@@ -356,6 +378,7 @@ class AgoraRoom with ChangeNotifier {
     // the video/audio being enabled with the wrong device.
     await engine.enableLocalVideo(false);
     await engine.enableLocalAudio(false);
+    await engine.muteLocalAudioStream(true);
     if (_isDisposed) return;
 
     await engine.joinChannel(
@@ -452,6 +475,10 @@ class AgoraParticipant with ChangeNotifier {
   bool audioIsStreaming = false;
   bool videoIsStreaming = false;
 
+  // Mic capture has been started on the engine. Once started it stays on.
+  bool _localAudioCaptureOn = false;
+  String? _appliedAudioDeviceId;
+
   // This local preview is used for displaying user's video to self.
   bool videoLocalPreviewStarted = false;
 
@@ -467,6 +494,7 @@ class AgoraParticipant with ChangeNotifier {
       await _rtcEngine.getAudioDeviceManager().setRecordingDevice(
             deviceId,
           );
+      _appliedAudioDeviceId = deviceId;
     } catch (e) {
       print('Error setting device ID $deviceId. $e');
     }
@@ -485,22 +513,21 @@ class AgoraParticipant with ChangeNotifier {
   }
 
   Future<void> enableAudio({required bool setEnabled}) async {
-    if (setEnabled) {
+    // Capture is started once and kept running. enableLocalAudio(false)
+    // releases the mic, which makes Bluetooth headsets drop out of HFP.
+    final selectedAudioDeviceId = mediaDeviceService.selectedAudioInputId;
+    if (setEnabled &&
+        (!_localAudioCaptureOn ||
+            selectedAudioDeviceId != _appliedAudioDeviceId)) {
       await updateAgoraAudioDevice();
-      await _rtcEngine.enableLocalAudio(true);
-      await _rtcEngine.updateChannelMediaOptions(
-        ChannelMediaOptions(
-          publishMicrophoneTrack: true,
-        ),
-      );
-    } else {
-      await _rtcEngine.enableLocalAudio(false);
-      await _rtcEngine.updateChannelMediaOptions(
-        ChannelMediaOptions(
-          publishMicrophoneTrack: false,
-        ),
-      );
+      if (!_localAudioCaptureOn) {
+        await _rtcEngine.enableLocalAudio(true);
+        _localAudioCaptureOn = true;
+      }
     }
+    // Mute only stops publishing; capture stays on.
+    await _rtcEngine.muteLocalAudioStream(!setEnabled);
+
     audioTrackEnabled = setEnabled;
     audioIsStreaming = setEnabled;
   }

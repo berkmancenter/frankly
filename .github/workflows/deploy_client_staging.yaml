@@ -24,6 +24,9 @@ jobs:
           filters: |
             client:
               - 'client/**'
+              - 'firebase.json'
+              - 'scripts/render-firebase-config.mjs'
+              - 'scripts/validate-client-config.mjs'
 
       - name: Set Up Flutter
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
@@ -49,18 +52,13 @@ jobs:
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         run: |
           curl -sL https://sentry.io/get-cli | bash
-          sentry-cli releases new -p $SENTRY_PROJECT $(sentry-cli releases propose-version)
-          echo "CURRENT_RELEASE=$(sentry-cli releases propose-version)" >> "$GITHUB_ENV"
+          CURRENT_RELEASE=$(sentry release propose-version --json | jq -r .version)
+          sentry release create "$CURRENT_RELEASE" --project "$SENTRY_PROJECT"
+          echo "CURRENT_RELEASE=$CURRENT_RELEASE" >> "$GITHUB_ENV"
 
-      - name: Update Product Version
-        if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
-        run: |
-          sed -i 's/__VERSION__/${{ github.sha }}/g' ${{ github.workspace }}/client/web/index.html
-
-      - name: Update Google Auth Client ID
-        if: steps.changes.outputs.client == 'true'  || github.event_name== 'workflow_dispatch'
-        run: |
-          sed -i 's/__GOOGLE_ID__/${{ secrets.GOOGLE_SIGN_IN_ID }}/g' ${{ github.workspace }}/client/web/index.html
+      # __VERSION__ and __GOOGLE_ID__ in index.html are filled in by the
+      # functions deploy (ServeIndex serves every HTML page; Hosting ignores the
+      # built index.html), so there is nothing to substitute here.
 
       - name: Create .env file
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
@@ -75,12 +73,15 @@ jobs:
           envkey_FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
           envkey_FIREBASE_MEASUREMENT_ID: ${{ secrets.FIREBASE_MEASUREMENT_ID }}
           envkey_FUNCTIONS_URL_PREFIX: ${{ secrets.FUNCTIONS_URL_PREFIX }}
+          envkey_FUNCTIONS_REGION: ${{ secrets.FUNCTIONS_REGION || 'us-central1' }}
           envkey_SHARE_LINK_URL: ${{ secrets.APP_STAGING_FULL_URL }}/share
           envkey_ENABLE_FAKE_PARTICIPANTS: true
           envkey_ENABLE_DEV_EVENT_SETTINGS: true
           envkey_ENABLE_DEV_ADMIN_SETTINGS: true
           envkey_ENABLE_TRACE_LOG: true
           envkey_AGORA_APP_ID: ${{ secrets.AGORA_APP_ID }}
+          envkey_AGORA_AREA: ${{ secrets.AGORA_AREA || 'GLOBAL' }}
+          envkey_MEDIA_UPLOAD_PROVIDER: ${{ secrets.MEDIA_UPLOAD_PROVIDER || 'cloudinary' }}
           envkey_SENTRY_RELEASE: ${{ env.CURRENT_RELEASE }}
           envkey_SENTRY_ENVIRONMENT: staging
           envkey_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
@@ -108,13 +109,19 @@ jobs:
           envkey_SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
           envkey_BYPASS_EMAIL_VERIFICATION: ${{ secrets.BYPASS_EMAIL_VERIFICATION }}
 
+      - name: Validate client configuration
+        if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
+        working-directory: ${{ github.workspace }}
+        run: node scripts/validate-client-config.mjs .env
+
       - name: Build the Flutter App
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
         run: flutter build web --release --source-maps --web-renderer html -t lib/main.dart --dart-define-from-file=${{ github.workspace }}/.env
 
-      - name: Replace Service Worker with Cache Switch
+      - name: Render Firebase hosting config
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
-        run: cp web_overrides/flutter_service_worker.js build/web/flutter_service_worker.js
+        working-directory: ${{ github.workspace }}
+        run: node scripts/render-firebase-config.mjs --region "${{ secrets.FUNCTIONS_REGION || 'us-central1' }}" --in-place
 
       - name: Upload sourcemaps to Sentry
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
@@ -123,6 +130,24 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
         run: flutter packages pub run sentry_dart_plugin --sentry-define=release=$CURRENT_RELEASE
+
+      # Keeps the live token so this deploy does not reset client caches.
+      # Fails if missing; run Cache Bust Client once to initialize.
+      - name: Carry Over Live Cache Epoch
+        if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'
+        env:
+          SITE_URL: ${{ secrets.APP_STAGING_FULL_URL }}
+        run: |
+          set -euo pipefail
+          type=$(curl -fsS --retry 3 -o epoch.json -w '%{content_type}' "$SITE_URL/cache_epoch.json?ts=$(date +%s)")
+          if [[ "$type" != application/json* ]]; then
+            echo "::error::No cache_epoch.json on live site (got '$type'). Run Cache Bust Client to initialize."
+            exit 1
+          fi
+          jq -e '.token | type == "string" and test("^[A-Za-z0-9_-]{1,64}$")' epoch.json > /dev/null \
+            || { echo "::error::Live cache_epoch.json has an invalid token."; exit 1; }
+          jq -c '{token: .token}' epoch.json > build/web/cache_epoch.json
+          rm epoch.json
 
       - name: Deploy to Firebase Hosting
         if: steps.changes.outputs.client == 'true' || github.event_name== 'workflow_dispatch'

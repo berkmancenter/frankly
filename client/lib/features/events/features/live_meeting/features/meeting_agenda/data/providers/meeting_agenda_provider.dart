@@ -3,8 +3,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:client/config/environment.dart';
-import 'package:client/features/events/features/event_page/presentation/widgets/event_tabs.dart';
-import 'package:client/features/events/features/event_page/presentation/event_tabs_model.dart';
 import 'package:client/features/events/features/live_meeting/data/providers/live_meeting_provider.dart';
 import 'package:client/features/events/features/live_meeting/features/meeting_guide/data/providers/meeting_guide_card_store.dart';
 import 'package:client/core/widgets/buttons/action_button.dart';
@@ -505,17 +503,6 @@ class AgendaProvider with ChangeNotifier {
     }
 
     return totalDuration;
-  }
-
-  void viewSuggestions(BuildContext context) {
-    try {
-      final tabController =
-          Provider.of<EventTabsControllerState>(context, listen: false);
-      tabController.openTab(TabType.suggestions);
-    } on ProviderNotFoundException {
-      loggingService
-          .log('View suggestions clicked outside of event page. Doing nothing');
-    }
   }
 
   Future<void> checkReadyToAdvance({

@@ -1,12 +1,12 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:client/core/localization/localization_helper.dart';
 import 'package:intl/intl.dart';
 import 'package:client/features/chat/data/providers/chat_model.dart';
 import 'package:client/features/events/features/event_page/presentation/widgets/event_tabs.dart';
 import 'package:client/features/events/features/event_page/presentation/event_tabs_model.dart';
 import 'package:client/features/events/features/live_meeting/data/providers/live_meeting_provider.dart';
-import 'package:client/features/events/features/live_meeting/features/meeting_agenda/data/providers/user_submitted_agenda_provider.dart';
 import 'package:client/features/community/data/providers/community_provider.dart';
 import 'package:client/core/widgets/proxied_image.dart';
 import 'package:client/core/widgets/custom_ink_well.dart';
@@ -149,28 +149,20 @@ class _HostlessMeetingInfoState extends State<HostlessMeetingInfo> {
         _buildTab(
           tabType: TabType.guide,
           icon: Icons.book_outlined,
-          text: 'Agenda',
+          text: context.l10n.agendaTitle,
         ),
       if (provider.enableChat)
         _buildTab(
           tabType: TabType.chat,
           unreadMessages: Provider.of<ChatModel>(context).numUnreadMessages,
           icon: Icons.comment_outlined,
-          text: 'Chat',
-        ),
-      if (provider.enableUserSubmittedAgenda)
-        _buildTab(
-          tabType: TabType.suggestions,
-          unreadMessages: Provider.of<UserSubmittedAgendaProvider>(context)
-              .numUnreadSuggestions,
-          icon: Icons.book_outlined,
-          text: 'Suggest',
+          text: context.l10n.chat,
         ),
       if (provider.enableAdminPanel)
         _buildTab(
           tabType: TabType.admin,
           icon: Icons.settings_outlined,
-          text: 'Admin',
+          text: context.l10n.admin,
         ),
     ];
 

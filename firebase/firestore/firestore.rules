@@ -30,15 +30,6 @@ service cloud.firestore {
             return getOrDefault(statusDoc, 'status', 'nonmember');
         }
 
-        function isCommunityCreator(communityId) {
-            return hasAuth()
-                   && getAfter(/databases/$(database)/documents/community/$(communityId)).data.get('creatorId', '') == request.auth.uid;
-        }
-
-        function isOwner(status) {
-            return status in ['owner'];
-        }
-
         function isAdmin(status) {
             return status in ['owner', 'admin'];
         }
@@ -50,17 +41,6 @@ service cloud.firestore {
 
         function isFacilitator(status) {
             return status in ['owner', 'admin', 'moderator', 'mod', 'facilitator'];
-        }
-
-        function requiresApprovalToJoin(communityId) {
-            return 'requireApprovalToJoin' in getOrDefault(get(/databases/$(database)/documents/community/$(communityId)), 'enabledFeatureFlags', []);
-        }
-
-        // TODO: Figure out why this is causing updating membership to fail on communities that require
-        // approval
-        function hasApprovalToJoin(communityId) {
-            // let approvalStatus = getOrDefault(get(/databases/$(database)/documents/community/$(communityId)/join-requests/$(request.auth.uid)), 'status', '');
-            return true;
         }
 
         match /testing/{testDoc} {
@@ -216,6 +196,20 @@ service cloud.firestore {
             match /community-tags/{tagId} {
                 allow write: if isCommunityAdmin();
                 allow read: if hasAuth();
+            }
+
+            // External integrations (webhooks). Display info is readable so
+            // participants can see where recordings are sent. All writes go
+            // through Cloud Functions, which validate URLs and manage secrets.
+            match /external-integrations/{integrationId} {
+                allow read: if hasAuth();
+                allow write: if false;
+            }
+
+            // Webhook URLs are visible to community admins only.
+            match /external-integration-endpoints/{integrationId} {
+                allow read: if isCommunityAdmin();
+                allow write: if false;
             }
 
             match /templates/{templateId} {
@@ -398,6 +392,27 @@ service cloud.firestore {
                         allow read: if hasAuth() && isCommunityAdmin();
                         allow create: if hasAuth() && isCommunityAdmin();
                     }
+
+                    // Per-event switch for an external integration, set by the
+                    // event host or community moderators.
+                    match /external-integration-settings/{integrationId} {
+                        function isValidIntegrationSettings() {
+                            let data = request.resource.data;
+                            return data.keys().hasOnly(['integrationId', 'enabled', 'externalReference', 'updatedBy', 'updatedAt'])
+                                   && data.get('integrationId', null) == integrationId
+                                   && data.get('enabled', null) is bool
+                                   && data.get('updatedBy', request.auth.uid) == request.auth.uid
+                                   && (data.get('updatedAt', null) == null || data.updatedAt is timestamp)
+                                   && (data.get('externalReference', null) == null
+                                       || (data.externalReference is string && data.externalReference.size() <= 500));
+                        }
+
+                        allow read: if hasAuth();
+                        allow create, update: if hasAuth()
+                                                 && (isDocCreator(getEventData()) || isCommunityMod())
+                                                 && isValidIntegrationSettings();
+                        allow delete: if hasAuth() && (isDocCreator(getEventData()) || isCommunityMod());
+                    }
                 }
             }
 
@@ -431,32 +446,9 @@ service cloud.firestore {
         }
 
         match /memberships/{userId}/community-membership/{communityId} {
-            // Verify user can make more elevated membership changes
-            function canChangeElevatedMembership(targetStatus) {
-                let requesterStatus = getMembershipStatus(communityId);
-                let currentStatus = getOrDefault(resource, 'status', 'nonmember');
-
-                // Owners can modify existing members
-                return  (currentStatus != 'nonmember' && (isOwner(requesterStatus) || (isAdmin(requesterStatus) && !('owner' in [targetStatus, currentStatus]))));
-            }
-
-            
-
-            function canChangeSelfStatus(targetStatus) {
-                // Statuses that can be self-set by anyone
-                let requiresApproval = requiresApprovalToJoin(communityId) && !hasApprovalToJoin(communityId);
-                let selfStatuses = (requiresApproval == true) ? ['attendee', 'nonmember'] : ['member', 'attendee', 'nonmember'];
-
-                return (targetStatus in selfStatuses) || (targetStatus == 'owner' && resource == null && isCommunityCreator(communityId));
-            }
-
-            function isValidMemberUpdate() {
-                let targetStatus = getOrDefault(request.resource, 'status', null);
-                return (userId == request.auth.uid && canChangeSelfStatus(targetStatus)) || canChangeElevatedMembership(targetStatus);
-            }
-
             allow read: if request.auth.uid != null;
-            allow write: if hasAuth() && isValidMemberUpdate();
+            // Write only through cloud functions, such as updateMembership.
+            allow write: if false;
         }
 
         match /external-partners/{partnerId} {
@@ -496,6 +488,18 @@ service cloud.firestore {
         }
 
         match /recording-sessions/{sessionId} {
+            allow read: if hasAuth() && isMod(getMembershipStatus(resource.data.communityId));
+            allow write: if false;
+        }
+
+        // Webhook signing secrets for external integrations. Server only:
+        // created, rotated and read by Cloud Functions with admin access.
+        match /external-integration-secrets/{integrationId} {
+            allow read, write: if false;
+        }
+
+        // Webhook delivery status, written by Cloud Functions.
+        match /external-integration-deliveries/{deliveryId} {
             allow read: if hasAuth() && isMod(getMembershipStatus(resource.data.communityId));
             allow write: if false;
         }

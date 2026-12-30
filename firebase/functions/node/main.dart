@@ -74,6 +74,7 @@ import 'package:functions/admin/payments/stripe_webhooks.dart';
 import 'package:functions/community/trigger_email_digests.dart';
 import 'package:functions/events/live_meetings/update_live_stream_participant_count.dart';
 import 'package:functions/utils/infra/firestore_utils.dart';
+import 'package:functions/utils/infra/function_region.dart';
 import 'package:node_interop/node.dart';
 import 'package:uuid/uuid.dart';
 
@@ -184,17 +185,43 @@ void _registerJsFunctions() {
       require('../js/agora-recording-webhook.js');
   functions['imageProxy'] = require('../js/image-proxy.js');
   functions['ServeIndex'] = require('../js/serve-index.js');
+  functions['upsertExternalIntegration'] =
+      require('../js/upsert-external-integration.js');
+  functions['rotateExternalIntegrationSecret'] =
+      require('../js/rotate-external-integration-secret.js');
+  functions['deleteExternalIntegration'] =
+      require('../js/delete-external-integration.js');
+  functions['resendExternalIntegrationDelivery'] =
+      require('../js/resend-external-integration-delivery.js');
+  functions['externalIntegrationDeliveryTask'] =
+      require('../js/external-integration-delivery-task.js');
+}
+
+String _configValueOrEmpty(String key) {
+  try {
+    final value = functions.config.get(key);
+    if (value == null) return '';
+    return value.toString().trim();
+  } catch (_) {
+    return '';
+  }
+}
+
+String _functionsRegion() {
+  final configuredRegion = _configValueOrEmpty('functions.region');
+  return functionRegionOrDefault(configuredRegion);
 }
 
 void main() {
   _registerServices();
+  final regionalFunctions = functions.region(_functionsRegion());
 
   for (var function in _cloudFunctions) {
-    function.register(functions);
+    function.register(regionalFunctions);
   }
 
   for (var function in _eventFunctions) {
-    function.register(functions);
+    function.register(regionalFunctions);
   }
 
   _registerJsFunctions();

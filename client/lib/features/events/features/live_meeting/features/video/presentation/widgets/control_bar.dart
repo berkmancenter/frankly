@@ -29,10 +29,10 @@ import 'package:provider/provider.dart';
 
 class ControlBar extends StatefulWidget {
   @override
-  _ControlBarState createState() => _ControlBarState();
+  ControlBarState createState() => ControlBarState();
 }
 
-class _ControlBarState extends State<ControlBar> {
+class ControlBarState extends State<ControlBar> {
   LiveMeetingProvider get _liveMeetingProvider =>
       Provider.of<LiveMeetingProvider>(context);
 
@@ -68,6 +68,7 @@ class _ControlBarState extends State<ControlBar> {
                         .event
                         .isHosted,
                 isMirrorCheck: true,
+                isSelfView: true,
               );
             },
           );
@@ -98,7 +99,9 @@ class _ControlBarState extends State<ControlBar> {
 
     return _IconButton(
       onTap: enabled ? handleVideoToggle : () async {},
-      text: _conferenceRoom.videoIsStreaming ? 'Stop Video' : 'Start Video',
+      text: _conferenceRoom.videoIsStreaming
+          ? context.l10n.stopVideo
+          : context.l10n.startVideo,
       icon: _conferenceRoom.videoIsStreaming
           ? Icons.videocam_outlined
           : Icons.videocam_off_outlined,
@@ -120,11 +123,12 @@ class _ControlBarState extends State<ControlBar> {
                   shouldShowVideoPreview:
                       !(defaultTargetPlatform == TargetPlatform.iOS ||
                           defaultTargetPlatform == TargetPlatform.android),
+                  isSelfView: true,
                 );
               },
             ),
             child: HeightConstrainedText(
-              'Audio/Video Settings',
+              context.l10n.audioVideoSettings,
             ),
           ),
         ],
@@ -167,7 +171,9 @@ class _ControlBarState extends State<ControlBar> {
                     toastType: ToastType.success,
                   );
                 },
-          text: _conferenceRoom.audioIsStreaming ? 'Mute' : 'Unmute',
+          text: _conferenceRoom.audioIsStreaming
+              ? context.l10n.mute
+              : context.l10n.unmute,
           icon: _conferenceRoom.audioIsStreaming
               ? Icons.mic_outlined
               : Icons.mic_off_outlined,
@@ -197,7 +203,7 @@ class _ControlBarState extends State<ControlBar> {
       padding: padding,
       child: ActionButton(
         onPressed: () => LiveMeetingProvider.read(context).leaveMeeting(),
-        text: 'Leave',
+        text: context.l10n.leave,
         color: context.theme.colorScheme.error,
         textColor: context.theme.colorScheme.onPrimary,
       ),
@@ -269,7 +275,7 @@ class _ChatAndEmojisInputState extends State<ChatAndEmojisInput> {
               child: CustomPointerInterceptor(
                 child: ChatInput(
                   controller: _controller,
-                  messageInputHint: 'Say something',
+                  messageInputHint: context.l10n.saySomething,
                   shouldGuardCommunityMember: false,
                 ),
               ),
@@ -297,10 +303,10 @@ class EmojiButton extends StatefulWidget {
   const EmojiButton({required this.emoji});
 
   @override
-  _EmojiButtonState createState() => _EmojiButtonState();
+  EmojiButtonState createState() => EmojiButtonState();
 }
 
-class _EmojiButtonState extends State<EmojiButton> {
+class EmojiButtonState extends State<EmojiButton> {
   Future<void>? _currentNetworkCall;
 
   @override

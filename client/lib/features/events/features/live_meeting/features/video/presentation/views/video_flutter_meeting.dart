@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:client/features/external_integrations/presentation/widgets/recording_destination_notice.dart';
 import 'package:client/core/utils/toast_utils.dart';
 import 'package:client/core/widgets/custom_loading_indicator.dart';
 import 'package:client/features/community/utils/community_theme_utils.dart';
@@ -103,6 +104,10 @@ class _VideoFlutterMeetingState extends State<VideoFlutterMeeting> {
 
   void _showRecordingAlert(BuildContext context) {
     final liveMeetingProvider = LiveMeetingProvider.read(context);
+    final event = EventProvider.read(context).event;
+    // Continue stays off until the participant can see where the recordings
+    // are sent.
+    final destinationsLoaded = ValueNotifier(false);
     showDialog(
       context: context,
       builder: (dialogContext) {
@@ -111,8 +116,16 @@ class _VideoFlutterMeetingState extends State<VideoFlutterMeeting> {
             dialogContext.l10n.thisEventIsNowBeingRecorded,
             softWrap: true,
           ),
-          content: Text(
-            dialogContext.l10n.hostBeganRecording,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(dialogContext.l10n.hostBeganRecording),
+              RecordingDestinationNotice(
+                event: event,
+                onLoaded: () => destinationsLoaded.value = true,
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -125,9 +138,13 @@ class _VideoFlutterMeetingState extends State<VideoFlutterMeeting> {
               ),
               child: Text(dialogContext.l10n.leave),
             ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(dialogContext.l10n.continueButton),
+            ValueListenableBuilder<bool>(
+              valueListenable: destinationsLoaded,
+              builder: (context, loaded, _) => TextButton(
+                onPressed:
+                    loaded ? () => Navigator.of(dialogContext).pop() : null,
+                child: Text(dialogContext.l10n.continueButton),
+              ),
             ),
           ],
         );
@@ -183,8 +200,8 @@ class _VideoFlutterMeetingState extends State<VideoFlutterMeeting> {
     return CustomStreamBuilder(
       entryFrom: '_VideoFlutterMeetingState.build',
       stream: Stream.fromFuture(_conferenceRoom.connectionFuture),
-      errorMessage: 'Something went wrong loading room. Please refresh!',
-      loadingMessage: 'Connecting to room...',
+      errorMessage: context.l10n.somethingWentWrongLoadingRoom,
+      loadingMessage: context.l10n.connectingToRoom,
       textStyle: TextStyle(color: context.theme.colorScheme.onSurface),
       builder: (context, agoraRoom) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -373,6 +390,7 @@ class _ParticipantWidgetViewState extends State<_ParticipantWidgetView> {
                               maxWidth: math.max(600, constraints.maxWidth / 2),
                             ),
                             child: GlobalKeyedSubtree(
+                              // ignore: hardcoded_string -- widget key, not user-visible
                               label: 'meeting-guide-card',
                               child: MeetingGuideCard(
                                 onMinimizeCard: () => alertOnError(
@@ -435,6 +453,7 @@ class _ParticipantWidgetViewState extends State<_ParticipantWidgetView> {
                   padding: EdgeInsets.symmetric(vertical: 45, horizontal: 10),
                   alignment: Alignment.center,
                   child: GlobalKeyedSubtree(
+                    // ignore: hardcoded_string -- widget key, not user-visible
                     label: 'meeting-guide-card',
                     child: MeetingGuideCard(
                       onMinimizeCard: () => alertOnError(
@@ -552,7 +571,7 @@ class _GetHelpButtonState extends State<GetHelpButton> {
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
               child: HeightConstrainedText(
-                'Need Help?',
+                context.l10n.needHelpButton,
                 style: TextStyle(
                   fontWeight: FontWeight.w300,
                   color: Theme.of(context).isDark

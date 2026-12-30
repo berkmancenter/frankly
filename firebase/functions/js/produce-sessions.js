@@ -1,5 +1,6 @@
 const functions = require('firebase-functions')
 const admin = require('firebase-admin')
+const { regionalFunctions } = require('./function-region')
 
 const {
     VTT_FLUSH_WAIT_MS,
@@ -13,6 +14,7 @@ const {
     mergeTranscript,
     reconcileArtifacts,
 } = require('./session-artifacts')
+const { deliverSessionArtifacts } = require('./external-integrations')
 
 const firestore = admin.firestore()
 const storage = admin.storage()
@@ -21,7 +23,7 @@ const bucketName = functions.config().agora.storage_bucket_name
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 // On stop, register MP4/VTT artifacts and merge the transcript.
-const produceSessions = functions
+const produceSessions = regionalFunctions()
     .runWith({ timeoutSeconds: 300 })
     .firestore.document('recording-sessions/{sessionId}')
     .onUpdate(async (change, context) => {
@@ -161,6 +163,10 @@ const produceSessions = functions
                 console.error(`Error in late reconcile for session ${sessionId}:`, err)
             }
         }
+
+        // --- Send ready artifacts to external integrations ---
+        // Runs last and never throws, so it cannot block artifact processing.
+        await deliverSessionArtifacts({ sessionId, sessionRef: ref })
 
         return null
     })

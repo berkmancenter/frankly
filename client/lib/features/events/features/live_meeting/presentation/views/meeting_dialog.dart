@@ -23,7 +23,6 @@ import 'package:client/core/widgets/navbar/nav_bar_provider.dart';
 import 'package:client/services.dart';
 import 'package:client/core/widgets/height_constained_text.dart';
 import 'package:data_models/cloud_functions/requests.dart';
-import 'package:data_models/events/event.dart';
 import 'package:data_models/events/live_meetings/live_meeting.dart';
 import 'package:provider/provider.dart';
 
@@ -133,9 +132,6 @@ class MeetingDialogState extends State<MeetingDialog> {
                     displayLocation: MeetingAgendaDisplayLocation.meetingPage,
                   ),
                   enableGuide: enableGuide,
-                  enableUserSubmittedAgenda:
-                      eventProvider.event.eventType == EventType.livestream &&
-                          !liveMeetingProvider.isInBreakout,
                   enableChat: (permissions.canChat && eventProvider.enableChat),
                   enableAdminPanel: permissions.canAccessAdminTabInEvent,
                   child: _ConferenceRoomWrapper(
@@ -169,20 +165,20 @@ class _StreamLoadingWrapper extends StatelessWidget {
       child: CustomStreamBuilder(
         entryFrom: 'MeetingDialogState._buildLoading1',
         stream: eventProvider.eventStream,
-        errorMessage: 'There was an error loading event details.',
+        errorMessage: context.l10n.errorLoadingEventDetails,
         builder: (_, __) => CustomStreamBuilder(
           entryFrom: 'MeetingDialogState._buildLoading2',
           stream: eventProvider.selfParticipantStream,
-          errorMessage: 'There was an error loading event details.',
+          errorMessage: context.l10n.errorLoadingEventDetails,
           builder: (_, __) => CustomStreamBuilder(
             entryFrom: 'MeetingDialogState._buildLoading3',
             stream: eventProvider.eventParticipantsStream,
-            errorMessage: 'There was an error loading event details.',
+            errorMessage: context.l10n.errorLoadingEventDetails,
             builder: (_, __) => CustomStreamBuilder(
               entryFrom: 'MeetingDialogState._buildLoading4',
               stream:
                   Provider.of<LiveMeetingProvider>(context).liveMeetingStream,
-              errorMessage: 'There was an error loading event details.',
+              errorMessage: context.l10n.errorLoadingEventDetails,
               builder: (context, __) => child,
             ),
           ),
@@ -228,7 +224,7 @@ class _ConferenceRoomWrapper extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 HeightConstrainedText(
-                  'There was an error connecting to the room.',
+                  context.l10n.errorConnectingToRoom,
                 ),
                 SizedBox(height: 24),
                 ActionButton(
@@ -238,7 +234,7 @@ class _ConferenceRoomWrapper extends StatelessWidget {
               ],
             ),
           ),
-          loadingMessage: 'Loading room. Please wait...',
+          loadingMessage: context.l10n.loadingRoomPleaseWait,
           buildWhileLoading: true,
           builder: (_, response) {
             if (response == null) {

@@ -1,7 +1,7 @@
 node_modules/
 build/
 .env
-.runtimeconfig.json
+.runtimeconfig*.json
 service-account-key.json
 *.log
 # Ignore personal emulator snapshots
@@ -9,3 +9,5 @@ emulators_exports_local/
 .dart_tool
 # Auto-generated Firestore Coverage HTML file
 firestore-coverage.html
+# Backups written by seed-emulator.sh
+data.bak-*/
